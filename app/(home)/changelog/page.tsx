@@ -12,6 +12,17 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-11-28',
+    entries: [
+      <>
+        <Link href="/docs/power-bi-service/deployment-pipelines#deployment-rules">Deployment Pipelines</Link> gets a
+        diagram of what a deployment copies, what a rule overrides, and what never moves (data, credentials, refresh
+        schedule, RLS role members, the app). The page also now says pipelines allow 2 to 10 stages, and that a rule
+        only takes effect at the next deployment.
+      </>,
+    ],
+  },
+  {
     date: '2026-11-27',
     entries: [
       <>

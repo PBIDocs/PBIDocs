@@ -41,6 +41,8 @@ Production
 
 Each stage is a separate workspace, with its own workspace roles and, optionally, its own data source connections.
 
+Three stages is the default, not a limit: a pipeline can have anywhere from 2 to 10. Choose carefully when you create it, because the number of stages and their names can't be changed afterward.
+
 ---
 
 ## Creating a Pipeline
@@ -105,6 +107,10 @@ Data source = prod-server.database.windows.net
 
 Without deployment rules, deploying to Production would carry over the Development connection string, pointing Production reports at development data.
 
+Three details catch people out. A rule is set on the item in the target stage, so there are no rules in Development. Only the item's owner can create one. And a rule takes effect at the **next** deployment to that stage, not when it's saved: after the first deployment to Test or Production, add the rules, then deploy again before anyone relies on that stage.
+
+<DeploymentPipelineDiagram />
+
 ---
 
 ## Comparing Pipeline Stages
@@ -133,7 +139,7 @@ This makes it easy to see whether Production is running the latest tested versio
 ## Best Practices
 
 - Never edit Production content directly; all changes should flow through Development and Test first.
-- Set up deployment rules for every stage-specific connection before the first deployment, not after a broken Production report is discovered.
+- Add deployment rules for every stage-specific connection right after the first deployment to each stage, then redeploy so they take effect, rather than finding out from a broken Production report.
 - Review the diff comparison carefully before deploying to Production — it's the last checkpoint before end users see the change.
 - Keep Test data representative of Production data volume, so performance issues surface before release.
 
@@ -149,6 +155,10 @@ Bypassing the pipeline to fix something "just this once" in Production defeats t
 
 Deploying a dataset to Production without a rule overriding its data source can silently point live reports at development or test data.
 
+### Expecting Data, Credentials, or the Schedule to Come Along
+
+A deployment copies definitions, not data. A semantic model deployed to an empty stage arrives with no data, no stored credentials, and no refresh schedule; RLS role members and the app aren't copied either. Set credentials, run a refresh, and set the schedule in each stage after its first deployment, and update the app separately.
+
 ### Treating Test as Optional
 
 Skipping straight from Development to Production removes the one checkpoint designed to catch problems before real users see them.
@@ -160,7 +170,8 @@ Skipping straight from Development to Production removes the one checkpoint desi
 Before deploying to Production:
 
 - Changes have been validated in the Test stage first.
-- Deployment rules are configured for every stage-specific data source.
+- Deployment rules are configured for every stage-specific data source, and a deployment has run since they were added.
+- Each stage has its own credentials, refresh schedule, and RLS role members set, since none of these are copied.
 - The diff comparison has been reviewed and matches what's expected.
 - Report consumers have been notified of significant changes, if relevant.
 
