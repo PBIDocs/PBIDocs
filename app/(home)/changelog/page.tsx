@@ -20,6 +20,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         schedule, RLS role members, the app). The page also now says pipelines allow 2 to 10 stages, and that a rule
         only takes effect at the next deployment.
       </>,
+      <>
+        <Link href="/docs/visuals/slicers#when-a-slicer-doesnt-filter-a-visual">Slicers</Link> gets a new section and
+        diagram for &quot;my slicer doesn&apos;t filter that visual&quot;: one slicer, five visuals, and the reason
+        each one is or isn&apos;t filtered (edit interactions, relationship direction, ALL in the measure, and a
+        synced slicer hidden on another page).
+      </>,
     ],
   },
   {

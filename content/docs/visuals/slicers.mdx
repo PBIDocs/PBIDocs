@@ -122,6 +122,14 @@ Enabled from the Format pane under **Slicer header**, this saves users from manu
 
 ---
 
+## When a Slicer Doesn't Filter a Visual
+
+A slicer filters the data model, not the visuals directly, so whether a visual responds depends on three things: whether its interaction with the slicer is on, whether a relationship carries the filter from the slicer's table to the visual's data, and whether the visual's measure keeps the filter or removes it.
+
+<SlicerReachDiagram />
+
+---
+
 ## Best Practices
 
 - Use a small, consistent set of slicers rather than one for every possible field.
