@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const summary = [
   {
     icon: Mail,
-    text: 'We collect your email only if you sign up for the newsletter — nothing else, ever.',
+    text: 'We collect your email only if you give it to us: the newsletter, or the optional AI review in the model health check.',
   },
   {
     icon: Cookie,
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
         <p className="text-lg text-fd-muted-foreground mb-2">
           A plain description of what this site actually collects, stores, and does with it.
         </p>
-        <p className="text-sm text-fd-muted-foreground/70 mb-10">Last updated: August 29, 2026</p>
+        <p className="text-sm text-fd-muted-foreground/70 mb-10">Last updated: November 29, 2026</p>
       </div>
 
       <div className="flex flex-col gap-10 lg:flex-row">
@@ -79,6 +79,15 @@ export default function PrivacyPage() {
                 <li>
                   <strong className="text-fd-foreground">Newsletter subscribers:</strong> just an
                   email address, submitted voluntarily through the signup form.
+                </li>
+                <li>
+                  <strong className="text-fd-foreground">Model health check:</strong> your .vpax
+                  file is read in your browser and never uploaded. If you run the optional AI
+                  review, we receive your email, the role you pick (if any), the model&apos;s name
+                  and size statistics, the titles of the findings, and your measure names and DAX
+                  formulas. Never table rows: a .vpax doesn&apos;t contain them. To enforce the
+                  limit of 5 AI reviews a day, we also store a one-way hash of your IP address,
+                  not the address itself.
                 </li>
                 <li>
                   <strong className="text-fd-foreground">Page feedback</strong> (the &quot;Was this
@@ -110,6 +119,14 @@ export default function PrivacyPage() {
                 the same infrastructure that hosts the rest of the site — and isn&apos;t used for
                 anything else, analyzed, or shared with any third party.
               </p>
+              <p>
+                An email address entered for the health check&apos;s AI review is stored by
+                askstack, the AI service behind the health check. askstack is run by the people
+                behind PBIDocs and also runs on Cloudflare, so this isn&apos;t sharing with a third
+                party. We use that email to send you news about the full model review when it
+                launches, and occasional related updates, which you can opt out of at any time. It
+                is never sold, rented, or given to anyone else.
+              </p>
             </section>
 
             <section>
@@ -126,8 +143,8 @@ export default function PrivacyPage() {
             <section>
               <h2 id="removing-your-data">Removing Your Data</h2>
               <p>
-                There isn&apos;t a self-service unsubscribe link for the newsletter yet. To have
-                an email address removed, email{' '}
+                There isn&apos;t a self-service unsubscribe link for the newsletter or the health
+                check yet. To have an email address, or a health check you ran, removed, email{' '}
                 <a href="mailto:contact@pbidocs.com" className="text-fd-primary hover:underline">
                   contact@pbidocs.com
                 </a>{' '}
@@ -152,7 +169,10 @@ export default function PrivacyPage() {
                 are billed through Stripe, which handles and stores all payment details
                 directly — PBIDocs never sees or stores your card information. AI tool prompts
                 (DAX Formula Builder and Ask AI) are sent to Anthropic&apos;s API to generate a
-                response. Each provider&apos;s own privacy practices apply to the data it
+                response. For the health check&apos;s AI review, the model details listed above
+                (statistics, finding titles, measure names and formulas, but not your email) go
+                through askstack to Anthropic&apos;s API, which writes the summary and measure
+                descriptions. Each provider&apos;s own privacy practices apply to the data it
                 processes on PBIDocs&apos; behalf.
               </p>
             </section>
