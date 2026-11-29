@@ -1,0 +1,107 @@
+---
+title: "Auto Date/Time"
+description: "What Power BI's Auto date/time option does, why its hidden LocalDateTable tables bloat models and make time intelligence inconsistent, how to turn it off for the current file and for new files, and what breaks when you do."
+---
+
+# Auto Date/Time
+
+**Auto date/time** is a Power BI Desktop option, switched on by default, that quietly adds a hidden calendar table for date columns. It's why a date field shows a Year > Quarter > Month > Day hierarchy without you building one.
+
+```text
+Sales[OrderDate]   ->  LocalDateTable_8c1f...  (hidden)
+Sales[ShipDate]    ->  LocalDateTable_2b94...  (hidden)
+Customer[BirthDate] -> LocalDateTable_f03a...  (hidden)
+```
+
+It helps on day one, then costs you in every model that grows.
+
+---
+
+## What It Creates
+
+Power BI adds one hidden table, named `LocalDateTable_` followed by a GUID, for each date or date/time column in an Import table, unless that column is on the "many" side of a relationship. It also adds one `DateTableTemplate_` table that the others are copied from.
+
+Each hidden table covers **whole calendar years**, from the earliest to the latest date in its column. That's where the size problems come from:
+
+```text
+Column           Earliest     Latest       Hidden table rows
+OrderDate        2021-01-03   2025-12-30   1,826  (5 years)
+BirthDate        1931-04-12   2006-09-30   27,759 (76 years)
+ContractEnd      2023-02-01   9999-12-31   ~2.9 million (a placeholder date)
+```
+
+A single placeholder date such as `9999-12-31` or `1900-01-01` makes Power BI build a calendar thousands of years long, for one column.
+
+---
+
+## Why It's a Problem
+
+- **Size and refresh time.** Every date column gets its own calendar. Models with many date columns, or one placeholder date, can spend a large part of their memory on tables nobody sees. The [model health check](/health-check) shows exactly how much.
+- **Inconsistent time intelligence.** Each column has its own calendar, so "year" in one visual and "year" in another come from different tables. Slicing two fact tables by one date needs one shared [date table](/docs/modeling/date-tables), which auto date/time can't give you.
+- **No fiscal years or custom columns.** The hidden tables only have calendar year, quarter, month and day. Fiscal calendars, week numbers and holiday flags need your own date table.
+
+---
+
+## How to Turn It Off
+
+For the file you have open:
+
+1. **File > Options and settings > Options**.
+2. Under **Current File**, choose **Data Load**.
+3. Under **Time intelligence**, clear **Auto date/time**.
+
+For every new file you create, also go to **Global > Data Load** and clear **Auto date/time for new files**.
+
+The hidden tables are removed when you apply the change, and the model shrinks after the next save.
+
+---
+
+## What Breaks When You Turn It Off
+
+Check these before you switch it off in a published report:
+
+- **Visuals using the automatic hierarchy.** A visual that shows `OrderDate > Year > Month` falls back to the plain date column. Rebuild it with columns from your own date table.
+- **DAX that uses the `.[Date]` syntax.** Measures written against the automatic hierarchy, such as:
+
+```dax
+Sales YTD = TOTALYTD([Total Sales], Sales[OrderDate].[Date])
+```
+
+stop working, because `Sales[OrderDate].[Date]` only exists while the hidden table does. Rewrite them against a marked date table:
+
+```dax
+Sales YTD = TOTALYTD([Total Sales], 'Date'[Date])
+```
+
+Search your measures for `].[Date]` to find these before you turn the option off.
+
+---
+
+## What to Use Instead
+
+Build one date table, relate it to every fact table's date column, and mark it as a date table. [Date Tables](/docs/modeling/date-tables) walks through it, or the [Date Table Generator](/tools/date-table-generator) writes the DAX or Power Query for you, with fiscal years and week columns included.
+
+---
+
+## Common Mistakes
+
+### Turning It Off Only for the Current File
+
+The global setting is separate. Without clearing **Auto date/time for new files**, the next model starts with it switched on again.
+
+### Keeping Placeholder Dates
+
+Even with auto date/time off, a `9999-12-31` "no end date" value makes your own date table, or `CALENDARAUTO()`, far longer than it needs to be. Replace placeholders with blank, or cap them at the end of your real date range.
+
+### Leaving Date/Time Columns That Don't Need a Time
+
+A date/time column with a time part has many more distinct values than a date column. Change it to **Date** in Power Query unless the time matters. See [Reduce Model Size](/docs/modeling/model-size#split-date-and-time-columns).
+
+---
+
+## Next Steps
+
+- [Date Tables](/docs/modeling/date-tables)
+- [Time Intelligence](/docs/dax/time-intelligence)
+- [Reduce Model Size](/docs/modeling/model-size)
+- [Check whether your model has hidden date tables](/health-check)

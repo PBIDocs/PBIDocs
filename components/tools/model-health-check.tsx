@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState, type DragEvent, type FormEvent } from 'react';
-import { Check, Copy, Download, Loader2, RotateCcw, Upload } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Check, Copy, Download, Loader2, RotateCcw, Upload } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { analyzeVpax, fmtBytes, fmtInt, type Finding, type HealthReport, type Severity } from '@/lib/health-check-rules';
 
@@ -378,6 +379,17 @@ function FindingCard({ f }: { f: Finding }) {
           ))}
         </ul>
       )}
+      {f.learn && (
+        <Link
+          href={f.learn}
+          target="_blank"
+          className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-fd-primary hover:underline"
+        >
+          Why this matters and how to fix it
+          <ArrowRight className="size-3.5" aria-hidden />
+          <span className="sr-only">(opens in a new tab)</span>
+        </Link>
+      )}
     </article>
   );
 }
@@ -608,6 +620,7 @@ function downloadMarkdown(r: HealthReport, ai: AiResult | null) {
   if (!r.findings.length) L.push('No problems found by the automated checks.', '');
   for (const f of r.findings) {
     L.push(`### [${f.severity.toUpperCase()}] ${f.title}`, '', f.detail, '', `**Fix:** ${f.fix}`, '');
+    if (f.learn) L.push(`More: https://pbidocs.com${f.learn}`, '');
     if (f.list) {
       f.list.forEach((x) => L.push(`- \`${x}\``));
       L.push('');

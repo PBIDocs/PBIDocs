@@ -1,0 +1,159 @@
+---
+title: "Reduce Model Size"
+description: "How Power BI stores Import data, why the number of distinct values in a column matters more than the number of rows, and the fixes that shrink a model the most: removing unused columns, splitting date/time columns, and dealing with IDs, free text and auto date/time."
+---
+
+# Reduce Model Size
+
+A smaller model refreshes faster, answers queries faster and fits more comfortably in your capacity's memory. Most of the size usually sits in a few columns, and the fixes for those are simple once you know which ones they are.
+
+```text
+Model size
+     |
+     +-- A few large columns (usually 60-90% of the total)
+     +-- Hidden auto date/time tables
+     +-- Everything else
+```
+
+---
+
+## How Import Data Is Stored
+
+Import models store data **column by column**, not row by row. For each column, Power BI keeps a list of the column's distinct values (its *dictionary*) and a compressed record of which value each row has.
+
+```text
+Country column, 10 million rows
+  Dictionary: 25 distinct values         -> tiny
+  Row data: compresses very well         -> small
+
+TransactionID column, 10 million rows
+  Dictionary: 10 million distinct values -> large
+  Row data: barely compresses            -> large
+```
+
+That's why the number of **distinct values** (cardinality) in a column matters much more than the number of rows. A 10-million-row table of low-cardinality columns can be smaller than one near-unique column in the same table.
+
+---
+
+## Find the Big Columns First
+
+Don't guess. Measure:
+
+- The [model health check](/health-check) lists the largest tables and columns, and flags the fixes on this page automatically.
+- In DAX Studio, **Advanced > View Metrics** opens VertiPaq Analyzer. Sort the **Columns** tab by **Total Size**.
+
+Then work down the list from the top. Fixing the three largest columns usually beats tidying up fifty small ones.
+
+---
+
+## Remove Unused Columns
+
+Every column you load is stored, whether a report uses it or not. **Hiding** a column only removes it from the field list. It still takes the same memory.
+
+The health check (and VertiPaq Analyzer) can tell you which columns aren't referenced by any measure, relationship or calculated column. They can't see which columns your **visuals** use, so before removing one:
+
+1. Check the reports built on this model, including other reports connected to the same published semantic model.
+2. Remove the column in Power Query: **Home > Choose Columns**, or right-click the column > **Remove**.
+
+```powerquery
+let
+    Source = Sales,
+    Kept = Table.SelectColumns(Source, {"OrderDate", "ProductKey", "StoreKey", "Quantity", "Amount"})
+in
+    Kept
+```
+
+`Table.SelectColumns` keeps only the columns you name, so a new column added to the source later doesn't quietly get loaded too.
+
+---
+
+## Split Date and Time Columns
+
+A date/time column stores the date **and** the time, often down to the second. Over a few years that can mean almost one distinct value per row, which is the worst case for compression.
+
+```text
+OrderDateTime (date/time)    ~ 1 distinct value per order
+OrderDate (date)             ~ 365 distinct values per year
+OrderTime (time, to minute)  at most 1,440 distinct values
+```
+
+If you need the time, split it into a date column and a time column rounded to the minute or the hour. If you don't need it, keep only the date.
+
+```powerquery
+let
+    Source = Sales,
+    WithDate = Table.AddColumn(Source, "OrderDate", each DateTime.Date([OrderDateTime]), type date),
+    WithTime = Table.AddColumn(
+        WithDate,
+        "OrderTime",
+        each #time(Time.Hour([OrderDateTime]), Time.Minute([OrderDateTime]), 0),
+        type time
+    ),
+    Result = Table.RemoveColumns(WithTime, {"OrderDateTime"})
+in
+    Result
+```
+
+Relate `OrderDate` to your [date table](/docs/modeling/date-tables). If you need time-of-day analysis, add a small time table (1,440 rows, one per minute) and relate `OrderTime` to it.
+
+---
+
+## High-Cardinality Columns
+
+Columns that are unique, or nearly unique, per row barely compress:
+
+- Transaction, order line and invoice numbers
+- GUIDs and other system IDs
+- Free-text columns such as comments or descriptions
+- Decimal numbers with many digits, such as unrounded calculated prices
+
+What to do, in order of preference:
+
+- **Remove it** if no report really needs it. Order numbers are often loaded "just in case".
+- **Reduce its precision.** Round decimals to the precision anyone reads (two decimals for money), or use the **Fixed decimal number** type.
+- **Move the detail out.** If people need the column only when they drill into a few rows, keep it in a separate detail table, or in a DirectQuery table in a [composite model](/docs/modeling/composite-models), rather than in the main fact table.
+
+Relationship keys are high-cardinality by nature, and that's fine: you need them. Prefer whole-number keys over long text keys where you can choose.
+
+---
+
+## Other Big Wins
+
+- **Turn off auto date/time.** It adds a hidden calendar for each date column. See [Auto Date/Time](/docs/modeling/auto-date-time).
+- **Load only the rows you need.** Filter out years nobody reports on, test data and cancelled records in Power Query.
+- **Move calculated columns upstream.** [Calculated columns](/docs/dax/calculated-columns) are computed at refresh and often compress worse than the same column created in Power Query or in the source.
+
+---
+
+## Common Mistakes
+
+### Hiding Columns Instead of Removing Them
+
+Hidden columns are still loaded, stored and refreshed. Only removing them in Power Query saves space.
+
+### Removing a Column a Visual Still Uses
+
+The "unused" lists from the health check and VertiPaq Analyzer don't include visuals. Check the reports first, especially when several reports share one semantic model.
+
+### Optimizing Small Columns First
+
+Fifty columns that each take 0.1% of the model add up to 5%. One date/time column can be 30%. Start from the top of the size list.
+
+---
+
+## Checklist
+
+- You've looked at the size of every column, sorted largest first.
+- Unused columns are removed in Power Query, not hidden.
+- Date/time columns are split, or changed to date, unless the full timestamp is really needed.
+- IDs, GUIDs and free text are removed, rounded or moved out of the main fact table.
+- Auto date/time is off.
+
+---
+
+## Next Steps
+
+- [Auto Date/Time](/docs/modeling/auto-date-time)
+- [Storage Modes](/docs/modeling/storage-modes)
+- [DAX Performance Optimization](/docs/dax/performance)
+- [Find the biggest columns in your own model](/health-check)

@@ -1,0 +1,179 @@
+---
+title: "Unmatched Keys and the (Blank) Row"
+description: "Why a (Blank) row appears in your Power BI visuals and the per-item figures don't add up to the total: fact rows whose key has no match in the dimension. How to find the missing keys with DAX Studio, a DAX query or Power Query, and how to fix them with an Unknown member."
+---
+
+# Unmatched Keys and the (Blank) Row
+
+A visual sliced by Store shows every store, plus a row called **(Blank)**. Or the stores add up to less than the total. Both have the same cause: some rows in the fact table have a key that doesn't exist in the dimension table.
+
+```text
+Sales                        Store
+StoreKey  Amount             StoreKey  StoreName
+--------  ------             --------  ---------
+1         100                1         Seattle
+2         250                2         Portland
+9         80   <- no store 9
+          60   <- blank key
+```
+
+Rows with key `9` and the row with no key can't reach any store, so Power BI can't put them under a store name. This is called a **referential integrity violation**: the fact table refers to something the dimension doesn't have.
+
+---
+
+## What Power BI Does With Unmatched Rows
+
+In an Import model with a regular one-to-many relationship, Power BI doesn't drop those rows. It adds a hidden **blank row** to the dimension table and attaches every unmatched fact row to it.
+
+```text
+StoreName    Sales
+Seattle       100
+Portland      250
+(Blank)       140   <- key 9 + blank key
+Total         490
+```
+
+That has three effects people usually notice as "wrong numbers":
+
+- A **(Blank)** item appears in slicers, tables and charts.
+- If you filter (Blank) out, or a visual hides it, the visible stores add up to **less than the total**.
+- Counting dimension members goes up by one: `COUNTROWS(VALUES(Store[StoreKey]))` includes the blank row.
+
+```dax
+Store Count (with blank row) = COUNTROWS(VALUES(Store[StoreKey]))
+Store Count (real stores only) = COUNTROWS(DISTINCT(Store[StoreKey]))
+```
+
+`VALUES()` returns the blank row that a relationship adds; `DISTINCT()` and `ALLNOBLANKROW()` don't. If those two measures differ, the model has unmatched keys somewhere on that relationship.
+
+Other relationship types behave differently, which can be worse because nothing shows up at all:
+
+- In **DirectQuery** with **Assume referential integrity** turned on, Power BI uses an inner join, so unmatched rows silently disappear from both the stores and the total.
+- A **limited relationship** (for example across [composite model](/docs/modeling/composite-models) source groups) also drops unmatched rows instead of showing (Blank).
+
+---
+
+## Finding the Missing Keys
+
+### With the Health Check or DAX Studio
+
+The [free model health check](/health-check) lists every relationship with unmatched rows, how many rows are affected and how many distinct keys are missing. It reads a `.vpax` file exported from DAX Studio (**Advanced > Export Metrics**).
+
+In DAX Studio itself, **Advanced > View Metrics** opens VertiPaq Analyzer. Its **Relationships** tab shows **Missing Keys** and **Invalid Rows** for each relationship.
+
+### With a DAX Query
+
+In DAX Studio, or the DAX query view in Power BI Desktop, this lists the keys that are in Sales but not in Store:
+
+```dax
+EVALUATE
+EXCEPT(DISTINCT(Sales[StoreKey]), DISTINCT(Store[StoreKey]))
+```
+
+To see how many rows each missing key affects:
+
+```dax
+EVALUATE
+FILTER(
+    ADDCOLUMNS(
+        EXCEPT(DISTINCT(Sales[StoreKey]), DISTINCT(Store[StoreKey])),
+        "Rows", CALCULATE(COUNTROWS(Sales))
+    ),
+    [Rows] > 0
+)
+```
+
+### With Power Query
+
+Merge the fact query with the dimension on the key column and choose **Left Anti** as the join kind. The result is every fact row with no match. This is the easiest way to show the source system's owner exactly which rows are wrong.
+
+---
+
+## Fixing It
+
+### 1. Fix the Source if You Can
+
+The cleanest fix is upstream: load the missing stores into the dimension, or correct the keys in the fact data. Missing dimension rows often mean the dimension is loaded from a different system, or refreshed less often than the facts.
+
+### 2. Add an Unknown Member
+
+When the source can't be fixed, make the unmatched rows visible on purpose. Add one **Unknown** row to the dimension, and point every unmatched or blank key at it.
+
+```text
+Store
+StoreKey  StoreName
+--------  ---------
+-1        Unknown
+1         Seattle
+2         Portland
+```
+
+In Power Query, add the row to the dimension:
+
+```powerquery
+let
+    Source = Store,
+    Unknown = #table(
+        type table [StoreKey = Int64.Type, StoreName = text],
+        {{-1, "Unknown"}}
+    ),
+    Result = Table.Combine({Source, Unknown})
+in
+    Result
+```
+
+Then replace keys in the fact table that don't match:
+
+```powerquery
+let
+    Source = Sales,
+    StoreKeys = List.Buffer(Store[StoreKey]),
+    Fixed = Table.TransformColumns(
+        Source,
+        {{"StoreKey", each if _ <> null and List.Contains(StoreKeys, _) then _ else -1, Int64.Type}}
+    )
+in
+    Fixed
+```
+
+Now the visual shows **Unknown** instead of (Blank), the stores add up to the total, and anyone can click Unknown to see which rows need attention.
+
+`List.Contains` on a buffered list is fine for dimensions with a few thousand keys. For large dimensions or very large fact tables, do the same lookup in the source query (a `LEFT JOIN` with `COALESCE(store_key, -1)` in SQL) so the refresh stays fast.
+
+### 3. Don't Just Hide (Blank)
+
+Filtering (Blank) out of a visual or slicer hides the symptom, but the total still includes those rows, so the visible items and the total disagree. Hidden problems tend to resurface as "the report doesn't match finance".
+
+---
+
+## Common Mistakes
+
+### Assuming (Blank) Means Missing Data in the Fact Table
+
+The amounts under (Blank) are real. The rows exist and are counted in the total; it's the link to the dimension that's missing.
+
+### Blank Keys in the Fact Table
+
+A fact row with an empty key also goes to the blank row, even when every non-empty key matches. Check the key column for nulls and empty strings as well as wrong values.
+
+### Text Keys That Look the Same
+
+`"0042"` and `"42"`, or `"ABC"` and `"ABC "` with a trailing space, are different keys. Trim and standardize text keys in Power Query, or switch to integer keys.
+
+---
+
+## Checklist
+
+- Every relationship shows zero missing keys in the health check or VertiPaq Analyzer.
+- Dimensions that can't be complete have an **Unknown** member, and unmatched fact keys point to it.
+- No slicer or visual hides (Blank) to make numbers look right.
+- Text keys are trimmed and consistently formatted on both sides.
+
+---
+
+## Next Steps
+
+- [Relationships](/docs/modeling/relationships)
+- [Dimension Tables](/docs/modeling/dimension-tables)
+- [BLANK vs. Zero](/docs/dax/blank-vs-zero)
+- [Check your own model for unmatched keys](/health-check)

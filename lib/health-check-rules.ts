@@ -13,6 +13,8 @@ export interface Finding {
   title: string;
   detail: string;
   fix: string;
+  // pbidocs page that explains the problem and the fix
+  learn?: string;
   list?: string[];
   saving?: number;
 }
@@ -61,6 +63,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
     const share = fromRows ? ` (${fmtPct((100 * r.InvalidRows) / fromRows)} of the table)` : "";
     add({
       id: "ri-" + r.FromFullColumnName,
+      learn: "/docs/modeling/referential-integrity",
       severity: "high",
       area: "Wrong numbers",
       title: `${fmtInt(r.InvalidRows)} rows in ${from} don't match ${r.ToTableName}`,
@@ -76,6 +79,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
     const size = sum(autoDate, "TableSize");
     add({
       id: "auto-date",
+      learn: "/docs/modeling/auto-date-time",
       severity: size > 0.05 * totalSize ? "high" : "medium",
       area: "Size",
       title: `Auto date/time created ${autoDate.length} hidden date table${autoDate.length === 1 ? "" : "s"}`,
@@ -86,6 +90,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
   } else if (tiAnnotation && tiAnnotation.value === "1") {
     add({
       id: "auto-date-on",
+      learn: "/docs/modeling/auto-date-time",
       severity: "low",
       area: "Size",
       title: "Auto date/time is switched on",
@@ -101,6 +106,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
     const top = [...unref].sort((a, b) => b.TotalSize - a.TotalSize).slice(0, 8);
     add({
       id: "unreferenced",
+      learn: "/docs/modeling/model-size#remove-unused-columns",
       severity: unrefSize > 0.2 * totalSize ? "high" : "medium",
       area: "Size",
       title: `${unref.length} columns aren't used by any measure or relationship`,
@@ -118,6 +124,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
     if (c.ColumnCardinality > 20000 && pct(c.TotalSize) > 1) {
       add({
         id: "datetime-" + c.FullColumnName,
+        learn: "/docs/modeling/model-size#split-date-and-time-columns",
         severity: pct(c.TotalSize) > 5 ? "high" : "medium",
         area: "Size",
         title: `${c.FullColumnName} stores date and time together`,
@@ -135,6 +142,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
     if (pct(c.TotalSize) > 10 && rows > 500000 && c.ColumnCardinality > 0.5 * rows && !relCols.has(c.FullColumnName) && c.IsReferenced !== false) {
       add({
         id: "highcard-" + c.FullColumnName,
+        learn: "/docs/modeling/model-size#high-cardinality-columns",
         severity: pct(c.TotalSize) > 25 ? "high" : "medium",
         area: "Size",
         title: `${c.FullColumnName} alone is ${fmtPct(pct(c.TotalSize))} of the model`,
@@ -149,6 +157,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
   if (bidi.length) {
     add({
       id: "bidi",
+      learn: "/docs/modeling/relationships#both-direction-filtering",
       severity: bidi.length > 2 ? "medium" : "low",
       area: "Wrong numbers",
       title: `${bidi.length} relationship${bidi.length === 1 ? " filters" : "s filter"} in both directions`,
@@ -161,6 +170,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
   if (m2m.length) {
     add({
       id: "m2m",
+      learn: "/docs/modeling/many-to-many",
       severity: "medium",
       area: "Wrong numbers",
       title: `${m2m.length} many-to-many relationship${m2m.length === 1 ? "" : "s"}`,
@@ -174,6 +184,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
   if (islands.length) {
     add({
       id: "islands",
+      learn: "/docs/modeling/relationships#missing-relationships",
       severity: "low",
       area: "Model design",
       title: `${islands.length} table${islands.length === 1 ? " has" : "s have"} no relationships`,
@@ -188,6 +199,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
   if (calcBig.length) {
     add({
       id: "calc-cols",
+      learn: "/docs/dax/calculated-columns#performance-considerations",
       severity: "low",
       area: "Performance",
       title: `${calcBig.length} calculated column${calcBig.length === 1 ? "" : "s"} on tables over 1M rows`,
@@ -199,16 +211,17 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
 
   // 8. Measure patterns
   const patterns = [
-    { id: "div", test: (e: string) => /[^\/*]\/(?![\/*])/.test(e), title: "divide with / instead of DIVIDE", detail: "A / B returns an error or infinity when B is zero or blank.", fix: "Use DIVIDE(A, B), which returns blank instead." },
-    { id: "iferror", test: (e: string) => /\b(IFERROR|ISERROR)\s*\(/i.test(e), title: "use IFERROR or ISERROR", detail: "Error handling forces slow, cell-by-cell evaluation.", fix: "Prevent the error instead, for example with DIVIDE or by checking for blanks." },
-    { id: "filter-table", test: (e: string) => /\bFILTER\s*\(\s*(?!ALL|VALUES|KEEPFILTERS|ALLSELECTED|ALLNOBLANKROW)'?[\w ]+'?\s*,/i.test(e) && /\bCALCULATE(TABLE)?\s*\(/i.test(e), title: "filter a whole table inside CALCULATE", detail: "FILTER(Table, …) iterates every row of the table and can change the result through context transition.", fix: "Filter the column instead: CALCULATE([Measure], Table[Column] = value)." },
-    { id: "all-table", test: (e: string) => /\bALL\s*\(\s*'?[\w ]+'?\s*\)/i.test(e), title: "remove every filter from a table with ALL(Table)", detail: "ALL('Table') also removes slicer and page filters on that table, a common reason a percentage ignores your slicers.", fix: "Remove filters from specific columns with ALL(Table[Column]) or ALLEXCEPT, or use ALLSELECTED to respect slicers." },
+    { id: "div", test: (e: string) => /[^\/*]\/(?![\/*])/.test(e), learn: "/docs/dax/divide", title: "divide with / instead of DIVIDE", detail: "A / B returns an error or infinity when B is zero or blank.", fix: "Use DIVIDE(A, B), which returns blank instead." },
+    { id: "iferror", test: (e: string) => /\b(IFERROR|ISERROR)\s*\(/i.test(e), learn: "/docs/dax/iferror", title: "use IFERROR or ISERROR", detail: "Error handling forces slow, cell-by-cell evaluation.", fix: "Prevent the error instead, for example with DIVIDE or by checking for blanks." },
+    { id: "filter-table", test: (e: string) => /\bFILTER\s*\(\s*(?!ALL|VALUES|KEEPFILTERS|ALLSELECTED|ALLNOBLANKROW)'?[\w ]+'?\s*,/i.test(e) && /\bCALCULATE(TABLE)?\s*\(/i.test(e), learn: "/docs/dax/filter#filter-vs-simple-calculate-filters", title: "filter a whole table inside CALCULATE", detail: "FILTER(Table, …) iterates every row of the table and can change the result through context transition.", fix: "Filter the column instead: CALCULATE([Measure], Table[Column] = value)." },
+    { id: "all-table", test: (e: string) => /\bALL\s*\(\s*'?[\w ]+'?\s*\)/i.test(e), learn: "/docs/dax/filter-functions#removing-a-single-column-filter", title: "remove every filter from a table with ALL(Table)", detail: "ALL('Table') also removes slicer and page filters on that table, a common reason a percentage ignores your slicers.", fix: "Remove filters from specific columns with ALL(Table[Column]) or ALLEXCEPT, or use ALLSELECTED to respect slicers." },
   ];
   for (const p of patterns) {
     const hits = measures.filter((m) => m.MeasureExpression && p.test(stripDax(m.MeasureExpression)));
     if (!hits.length) continue;
     add({
       id: "measure-" + p.id,
+      learn: p.learn,
       severity: p.id === "all-table" || p.id === "filter-table" ? "medium" : "low",
       area: p.id === "all-table" ? "Wrong numbers" : "Measures",
       title: `${hits.length} measure${hits.length === 1 ? "" : "s"} ${p.title}`,
@@ -223,6 +236,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
   if (measures.length >= 5 && undocumented.length > measures.length / 2) {
     add({
       id: "no-descriptions",
+      learn: "/docs/dax/measures#descriptions-and-display-folders",
       severity: "low",
       area: "Documentation",
       title: `${undocumented.length} of ${measures.length} measures have no description`,
@@ -234,6 +248,7 @@ export function analyzeVpax(view: any, bim: any): HealthReport {
   if (measures.length >= 20 && noFolder.length > measures.length * 0.7) {
     add({
       id: "no-folders",
+      learn: "/docs/dax/measures#descriptions-and-display-folders",
       severity: "low",
       area: "Documentation",
       title: `${noFolder.length} measures aren't in display folders`,

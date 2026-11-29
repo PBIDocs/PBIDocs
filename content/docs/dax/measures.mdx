@@ -292,6 +292,27 @@ A well-organized model is easier for report developers to navigate.
 
 ---
 
+## Descriptions and Display Folders
+
+Both are properties of the measure, set in the same place:
+
+1. Open **Model view** (or select the measure in the **Data** pane).
+2. Select the measure.
+3. In the **Properties** pane, fill in **Description** and **Display folder**.
+
+The **description** appears as a tooltip when someone hovers over the measure in the Data pane, and Copilot can read it, so it should say what the measure calculates in business terms:
+
+```text
+Total Sales    Sales amount after discounts, excluding returns. Respects all report filters.
+Margin %       Gross margin as a share of sales. Blank when there are no sales.
+```
+
+The **display folder** groups measures in the Data pane. Use a backslash for subfolders, for example `Sales\Time Intelligence`.
+
+The [model health check](/health-check) flags models where most measures have no description or folder, and its optional AI review drafts a description for each measure, ready to paste in.
+
+---
+
 ## Common Beginner Mistakes
 
 Avoid these common issues:
