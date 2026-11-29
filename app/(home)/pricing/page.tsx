@@ -4,6 +4,7 @@ import { Check, Sparkles } from 'lucide-react';
 import { Faq } from '@/components/faq';
 import { UpgradeBanner } from '@/components/upgrade-banner';
 import { ManageBillingLink } from '@/components/manage-billing-link';
+import { reviewPriceLabel } from '@/lib/model-review';
 
 export const metadata: Metadata = {
   title: 'Pricing',
@@ -139,16 +140,21 @@ export default function PricingPage() {
 
       <div className="mt-10 rounded-2xl border border-fd-border p-6 text-sm sm:flex sm:items-center sm:justify-between sm:gap-6">
         <div>
-          <h2 className="text-base font-semibold">Model health check and full review</h2>
+          <h2 className="text-base font-semibold">Model health check and expert review</h2>
           <p className="mt-1 text-fd-muted-foreground">
-            The model health check is free. A full review of your model, checked by a person, is coming soon.
+            The automated{' '}
+            <Link href="/health-check?utm_source=pbidocs&utm_medium=pricing" className="text-fd-primary hover:underline">
+              model health check
+            </Link>{' '}
+            is free. For a Power BI developer to review your model, with the fixes written out and a 30-minute
+            call: {reviewPriceLabel}, one-off.
           </p>
         </div>
         <Link
-          href="/health-check?utm_source=pbidocs&utm_medium=pricing"
+          href="/model-review?utm_source=pbidocs&utm_medium=pricing"
           className="mt-4 block shrink-0 rounded-lg border border-fd-border px-5 py-2.5 text-center font-semibold hover:bg-fd-accent sm:mt-0"
         >
-          Check your model free
+          See the model review
         </Link>
       </div>
 

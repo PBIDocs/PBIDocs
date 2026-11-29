@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const summary = [
   {
     icon: Mail,
-    text: 'We collect your email only if you give it to us: the newsletter, or the optional AI review in the model health check.',
+    text: "We collect your email only if you give it to us: the newsletter, the health check's optional AI review, or booking a model review.",
   },
   {
     icon: Cookie,
@@ -35,6 +35,7 @@ const toc = [
   { title: 'What We Collect', url: '#what-we-collect', depth: 2 },
   { title: "What We Don't Do", url: '#what-we-dont-do', depth: 2 },
   { title: 'How Your Email Is Used', url: '#how-your-email-is-used', depth: 2 },
+  { title: 'Paid Model Reviews', url: '#model-reviews', depth: 2 },
   { title: 'The Subscriber Cookie', url: '#the-subscriber-cookie', depth: 2 },
   { title: 'Removing Your Data', url: '#removing-your-data', depth: 2 },
   { title: 'Third-Party Services', url: '#third-party-services', depth: 2 },
@@ -123,9 +124,19 @@ export default function PrivacyPage() {
                 An email address entered for the health check&apos;s AI review is stored by
                 askstack, the AI service behind the health check. askstack is run by the people
                 behind PBIDocs and also runs on Cloudflare, so this isn&apos;t sharing with a third
-                party. We use that email to send you news about the full model review when it
-                launches, and occasional related updates, which you can opt out of at any time. It
-                is never sold, rented, or given to anyone else.
+                party. We may use that email to tell you about the expert model review and related
+                PBIDocs updates, which you can opt out of at any time. It is never sold, rented, or
+                given to anyone else.
+              </p>
+            </section>
+
+            <section>
+              <h2 id="model-reviews">Paid Model Reviews</h2>
+              <p>
+                If you book a model review, Stripe handles the payment and gives us your name,
+                email and the details you enter at checkout. The .vpax file you email us (and the
+                .pbix, only if we ask and you agree) is used only to do your review. It is never
+                shared, and we delete the files once the review is finished, or sooner if you ask.
               </p>
             </section>
 

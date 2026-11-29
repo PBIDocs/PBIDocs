@@ -4,6 +4,7 @@ import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Copy, Download, Loader2, RotateCcw, Upload } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { REVIEW_TURNAROUND, reviewPriceLabel } from '@/lib/model-review';
 import { analyzeVpax, fmtBytes, fmtInt, type Finding, type HealthReport, type Severity } from '@/lib/health-check-rules';
 
 // The AI review runs on the askstack Worker (it holds the API key, the 5-a-day
@@ -343,13 +344,22 @@ function Report({
         </button>
       </div>
 
-      <div className="mt-8 rounded-2xl border border-fd-border p-8 text-center">
-        <h2 className="text-2xl font-bold tracking-tight">Want help fixing these?</h2>
+      <div className="mt-8 rounded-2xl border-2 border-fd-primary p-8 text-center">
+        <h2 className="text-2xl font-bold tracking-tight">
+          {r.findings.length ? 'Want an expert to go through these with you?' : 'Want a second pair of eyes anyway?'}
+        </h2>
         <p className="mx-auto mt-2 max-w-xl text-fd-muted-foreground">
-          A full review of your model, checked by a person, is coming soon, followed by a desktop tool that traces a
-          wrong number to its cause and applies the fix inside your model. Run the AI review above and you&apos;ll be
-          the first to hear.
+          A Power BI developer reviews your model, works out which problems really affect your numbers, and sends the
+          exact DAX and Power Query changes in priority order, followed by a 30-minute call. Report within{' '}
+          {REVIEW_TURNAROUND}. {reviewPriceLabel}.
         </p>
+        <Link
+          href="/model-review?utm_source=pbidocs&utm_medium=health-check"
+          className={cn(primaryButton, 'mt-5')}
+        >
+          See the model review
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
       </div>
     </div>
   );
@@ -513,8 +523,8 @@ function AiReview({ report: r, ai, onAi }: { report: HealthReport; ai: AiResult 
           </form>
           <p className="mt-2.5 text-xs text-fd-muted-foreground">
             This sends your measure names and formulas plus the findings above to our AI service (askstack, powered by
-            Claude). Never table rows. We&apos;ll also email you when the full model review launches; unsubscribe any
-            time. 5 AI reviews a day.
+            Claude). Never table rows. We may also email you about our expert model review; unsubscribe any time. 5 AI
+            reviews a day.
           </p>
           <p role="status" className={cn('mt-3 text-sm', error ? 'text-red-500' : 'text-fd-muted-foreground')}>
             {error ||
