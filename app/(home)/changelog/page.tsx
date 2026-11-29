@@ -21,6 +21,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         and two update traps: Selection-pane changes that revert, and a new slicer that gets cleared. Every docs page
         that needed a diagram now has one.
       </>,
+      <>
+        The site&apos;s first screenshots, from current Power BI Desktop: the{' '}
+        <Link href="/docs/visuals/bookmarks#creating-a-bookmark">Bookmarks pane</Link>, and a bookmark&apos;s More
+        options menu, which shows that Data, Display, and Current page are all ticked by default.
+      </>,
     ],
   },
   {

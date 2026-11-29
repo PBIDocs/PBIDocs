@@ -387,3 +387,10 @@ figure.shiki[data-wrap] pre {
     display: none;
   }
 }
+
+/* Screenshots in docs content (markdown images). A Power BI screenshot's light-grey
+   background is nearly the same as the light theme's page, so give it an edge. */
+.prose img {
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.5rem;
+}
