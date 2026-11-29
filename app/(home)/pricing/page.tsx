@@ -137,6 +137,21 @@ export default function PricingPage() {
         Already subscribed? <ManageBillingLink />
       </p>
 
+      <div className="mt-10 rounded-2xl border border-fd-border p-6 text-sm sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div>
+          <h2 className="text-base font-semibold">Model health check and full review</h2>
+          <p className="mt-1 text-fd-muted-foreground">
+            The model health check is free. A full review of your model, checked by a person, is coming soon.
+          </p>
+        </div>
+        <Link
+          href="/health-check?utm_source=pbidocs&utm_medium=pricing"
+          className="mt-4 block shrink-0 rounded-lg border border-fd-border px-5 py-2.5 text-center font-semibold hover:bg-fd-accent sm:mt-0"
+        >
+          Check your model free
+        </Link>
+      </div>
+
       <Faq items={faqItems} showHeading />
     </div>
   );

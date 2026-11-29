@@ -8,6 +8,7 @@ import { PageToc } from '@/components/page-toc';
 import { Faq } from '@/components/faq';
 import { AskAi } from '@/components/ask-ai';
 import { DocsCodeBlock } from '@/components/wrappable-codeblock';
+import { HealthCheckCta } from '@/components/health-check-cta';
 
 function formatDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -98,6 +99,8 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
             <DocsBody>
               <MDX components={getMDXComponents({ pre: DocsCodeBlock })} />
             </DocsBody>
+
+            <HealthCheckCta from="blog" />
 
             {post.faq && post.faq.length > 0 && <Faq items={post.faq} />}
           </article>

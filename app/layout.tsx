@@ -52,7 +52,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* Dismissible; changing the id shows it again to people who closed it */}
           <Banner id="askstack-health-check-1" className="text-sm">
             <a
-              href="https://askstack.dev/health-check?utm_source=pbidocs&utm_medium=banner"
+              href="/health-check?utm_source=pbidocs&utm_medium=banner"
               className="underline-offset-4 hover:underline"
             >
               <span className="font-semibold">New: free Power BI model health check.</span>{' '}

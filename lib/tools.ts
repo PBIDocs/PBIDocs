@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, Gauge, Grid3x3, Hash, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, type LucideIcon } from 'lucide-react';
 
 // Shared by the /tools hub, the homepage tools section, and the nav's Tools menu.
 export interface Tool {
@@ -26,6 +26,16 @@ export const tools: Tool[] = [
     icon: Sparkles,
     iconName: 'sparkles',
     ai: true,
+  },
+  {
+    href: '/health-check',
+    group: 'model',
+    title: 'Model Health Check',
+    description:
+      "Drop in a .vpax from DAX Studio to see what's making your numbers wrong and your model slow, scored and with a fix for each problem. Runs in your browser.",
+    badge: 'Free · AI review optional',
+    icon: HeartPulse,
+    iconName: 'heart-pulse',
   },
   {
     href: '/tools/dax-syntax-checker',

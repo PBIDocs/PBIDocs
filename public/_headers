@@ -10,3 +10,6 @@
 # Pages allows only one * per path, so the tool folder is a named placeholder.
 /tools/:tool/opengraph-image-*
   Content-Type: image/png
+
+/health-check/opengraph-image-*
+  Content-Type: image/png

@@ -9,6 +9,7 @@ import { Faq } from '@/components/faq';
 import { extractText } from '@/lib/extract-text';
 import { AskAi } from '@/components/ask-ai';
 import { DocsCodeBlock } from '@/components/wrappable-codeblock';
+import { HealthCheckCta } from '@/components/health-check-cta';
 
 function formatDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -106,6 +107,8 @@ export default async function TutorialPage(props: { params: Promise<{ slug: stri
             <DocsBody>
               <MDX components={getMDXComponents({ pre: DocsCodeBlock })} />
             </DocsBody>
+
+            <HealthCheckCta from="tutorial" />
 
             {tutorial.faq && tutorial.faq.length > 0 && <Faq items={tutorial.faq} />}
           </article>

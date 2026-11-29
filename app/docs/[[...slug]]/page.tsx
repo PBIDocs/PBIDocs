@@ -15,6 +15,7 @@ import { gitConfig } from '@/lib/shared';
 import { PageFeedback } from '@/components/page-feedback';
 import { AskAi } from '@/components/ask-ai';
 import { DocsCodeBlock } from '@/components/wrappable-codeblock';
+import { HealthCheckCta } from '@/components/health-check-cta';
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
 
 export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
@@ -84,6 +85,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
             pre: DocsCodeBlock,
           })}
         />
+        <HealthCheckCta from="docs" />
       </DocsBody>
     </DocsPage>
   );
