@@ -29,7 +29,10 @@ import {
   Weight,
   Dumbbell,
   GraduationCap,
+  HeartPulse,
+  UserCheck,
 } from 'lucide-react';
+import { REVIEW_TURNAROUND, reviewPriceLabel } from '@/lib/model-review';
 import { NewsletterForm } from '@/components/newsletter-form';
 import { HeroSearch } from '@/components/hero-search';
 import { SpotlightCard } from '@/components/spotlight-card';
@@ -297,6 +300,54 @@ export default function HomePage() {
       {/* Function Ticker */}
       <section className="mt-16 w-full max-w-5xl">
         <FunctionTicker />
+      </section>
+
+      {/* Check your model: free health check, then the paid expert review */}
+      <section className="mt-16 w-full max-w-5xl">
+        <div className="grid gap-6 md:grid-cols-2">
+          <SpotlightCard className="rounded-2xl border border-fd-border bg-fd-card/40">
+            <div className="flex h-full flex-col p-8 text-left">
+              <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-fd-primary/10 px-3 py-1 text-xs font-semibold text-fd-primary">
+                <HeartPulse className="size-3.5" />
+                Free · runs in your browser
+              </span>
+              <h2 className="mb-3 text-2xl font-bold tracking-tight">Check your model&apos;s health</h2>
+              <p className="mb-6 flex-1 text-fd-muted-foreground">
+                Drop in a .vpax from DAX Studio and see what&apos;s making your numbers wrong and your model slow:
+                unmatched keys, hidden date tables, unused columns, risky DAX. Scored in under a minute, and your
+                file is never uploaded.
+              </p>
+              <Link
+                href="/health-check?utm_source=pbidocs&utm_medium=home"
+                className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-fd-primary px-5 py-2.5 text-sm font-semibold text-fd-primary-foreground hover:bg-fd-primary/90"
+              >
+                Run the free health check
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
+          </SpotlightCard>
+          <SpotlightCard className="rounded-2xl border border-fd-border bg-fd-card/40">
+            <div className="flex h-full flex-col p-8 text-left">
+              <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-fd-primary/10 px-3 py-1 text-xs font-semibold text-fd-primary">
+                <UserCheck className="size-3.5" />
+                Expert review
+              </span>
+              <h2 className="mb-3 text-2xl font-bold tracking-tight">Get an expert to fix it with you</h2>
+              <p className="mb-6 flex-1 text-fd-muted-foreground">
+                A Power BI developer reviews your model, sends the exact DAX and Power Query changes in priority
+                order, and walks you through them on a 30-minute call. Report within {REVIEW_TURNAROUND}.{' '}
+                {reviewPriceLabel}.
+              </p>
+              <Link
+                href="/model-review?utm_source=pbidocs&utm_medium=home"
+                className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-fd-border px-5 py-2.5 text-sm font-semibold hover:bg-fd-muted"
+              >
+                See the model review
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
+          </SpotlightCard>
+        </div>
       </section>
 
       {/* Live Playground CTA */}

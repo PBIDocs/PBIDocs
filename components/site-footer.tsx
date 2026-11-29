@@ -12,6 +12,8 @@ const columns: { title: string; links: { label: string; href: string; external?:
       { label: 'Tools', href: '/tools' },
       { label: 'DAX Formula Builder', href: '/tools/dax-formula-builder' },
       { label: 'Interactive Examples', href: '/playground' },
+      { label: 'Model Health Check', href: '/health-check' },
+      { label: 'Model Review', href: '/model-review' },
       { label: 'Pricing', href: '/pricing' },
     ],
   },
