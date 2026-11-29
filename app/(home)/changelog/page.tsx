@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-11-29',
+    entries: [
+      <>
+        <Link href="/docs/visuals/bookmarks#bookmark-options">Bookmarks</Link> gets a diagram of the most common
+        bookmark bug: a show/hide toggle saved with Data on resets the reader&apos;s slicers every time it&apos;s
+        clicked. The options table now lists everything Data, Display, and Current page save, plus Selected visuals,
+        and two update traps: Selection-pane changes that revert, and a new slicer that gets cleared. Every docs page
+        that needed a diagram now has one.
+      </>,
+    ],
+  },
+  {
     date: '2026-11-28',
     entries: [
       <>

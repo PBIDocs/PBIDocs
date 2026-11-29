@@ -60,11 +60,15 @@ Each bookmark can optionally capture:
 
 | Option | Captures |
 |---|---|
-| Data | Filters, slicers, and selections |
-| Display | Which visuals are shown or hidden |
-| Current page | Which report page is active |
+| Data | Filters, slicers (type and selection), cross-highlighting, sort order, drill location |
+| Display | Which visuals are shown or hidden, and spotlight / focus mode |
+| Current page | Which report page is active; off means the bookmark applies to whatever page you're on |
 
-Turning off **Data** creates a bookmark that only changes visual layout, without altering filters — useful for building simple show/hide toggles.
+Turning off **Data** creates a bookmark that only changes visual layout, without altering filters — useful for building simple show/hide toggles. Leaving it on is the most common bookmark bug: every click quietly resets the reader's slicers.
+
+<BookmarkDataDiagram />
+
+A bookmark can also apply to **All visuals** on the page or only to **Selected visuals** (the ones selected when you create or update it), so different bookmarks can control different parts of the same page.
 
 ---
 
@@ -174,7 +178,11 @@ A second button, paired with a second bookmark, can toggle back to the summary s
 
 ### Forgetting to Update Bookmarks
 
-Bookmarks capture a snapshot. Adding a new visual or filter to a page later does not automatically appear in bookmarks created before the change — they need to be updated manually.
+Bookmarks capture a snapshot. After changing a page, select each bookmark, set the page the way it should look, and choose **Update** from its **More options (…)** menu. Two specific traps: a visual whose visibility you change in the Selection pane reverts when a bookmark is clicked until the bookmark is updated, and adding a new slicer to a page that already has bookmarks clears that slicer's selection.
+
+### Leaving Data On for a Show/Hide Toggle
+
+A view-switching bookmark saved with **Data** on restores the filters and slicers from when it was saved, overwriting whatever the reader had selected. Turn Data off for any bookmark whose only job is to change which visuals are visible.
 
 ### Overusing Report Page Tooltips
 
