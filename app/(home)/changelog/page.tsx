@@ -15,6 +15,14 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-11-29',
     entries: [
       <>
+        New: <Link href="/tutorials/build-a-tpm-mass-budget-dashboard">Build a TPM Mass Budget Dashboard</Link> and
+        the <Link href="/docs/dax-patterns/tpm-margin">Technical Performance Measures</Link> pattern. Track a
+        spacecraft&apos;s mass against its launch limit: current best estimates plus a growth allowance by design
+        maturity, margin against a planned profile, green/amber/red status, and subsystem allocations. The example
+        program never exceeds its limit, yet runs amber from PDR to CDR, and its system margin hides two subsystems
+        over their allocations.
+      </>,
+      <>
         <Link href="/docs/visuals/bookmarks#bookmark-options">Bookmarks</Link> gets a diagram of the most common
         bookmark bug: a show/hide toggle saved with Data on resets the reader&apos;s slicers every time it&apos;s
         clicked. The options table now lists everything Data, Display, and Current page save, plus Selected visuals,

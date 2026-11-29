@@ -1,6 +1,6 @@
 ---
 title: "Systems & Program Engineering DAX Patterns Cheat Sheet"
-description: "A fast, scannable reference for the DAX patterns systems and program engineers actually need in Power BI: EVM (CPI/SPI/EAC) and Earned Schedule (SPI(t), forecast finish), risk scoring, FMEA/RPN, requirements coverage, reliability metrics (MTBF/MTTR, Weibull B10), SPC control charts (limits, run rules, Cpk), and Pareto analysis (cumulative %, vital few)."
+description: "A fast, scannable reference for the DAX patterns systems and program engineers actually need in Power BI: EVM (CPI/SPI/EAC) and Earned Schedule (SPI(t), forecast finish), TPM mass and power margins, risk scoring, FMEA/RPN, requirements coverage, reliability metrics (MTBF/MTTR, Weibull B10), SPC control charts (limits, run rules, Cpk), and Pareto analysis (cumulative %, vital few)."
 date: "2026-10-04"
 tags: ["DAX", "Cheat Sheet", "Data Modeling"]
 card:
@@ -96,6 +96,37 @@ CONVERT (
 ```
 
 On a line chart with `FinishCalendar[Date]` on the axis, `Probability Finished By` draws the S-curve. The plan you get by adding up most-likely durations usually lands well below 50% on it, because estimates skew late and parallel paths merge. DAX can't walk a task network, but it can add up a list of paths: [Build a Monte Carlo Schedule Risk Dashboard](/tutorials/build-a-schedule-risk-monte-carlo-dashboard) runs the whole simulation in calculated tables. For networks too big to list, run it in the [Schedule Risk Simulator](/tools/schedule-risk-simulator) and download the runs as CSV.
+
+## Technical Performance Measures (TPM Margin)
+
+```dax lineNumbers
+Predicted Mass (kg) =
+VAR LatestDate = MAX(Reports[ReportDate])
+RETURN
+    CALCULATE(
+        SUMX(
+            MassReports,
+            MassReports[CBE_kg] * (1 + RELATED(Maturity[GrowthAllowance]))
+        ),
+        Reports[ReportDate] = LatestDate
+    )
+
+Margin % =
+DIVIDE([Mass Limit (kg)] - [Predicted Mass (kg)], [Mass Limit (kg)])
+
+TPM Status =
+VAR Actual = [Margin %]
+VAR Planned = [Planned Margin %]
+RETURN
+    SWITCH(TRUE(), Actual < 0, "Red", Actual < Planned, "Amber", "Green")
+```
+
+```text
+Predicted = current best estimate x (1 + growth allowance for its maturity)
+Margin    = limit - predicted          Red: over the limit   Amber: below the planned profile
+```
+
+Each report is a full snapshot, so every measure filters to one report date rather than summing across them. Compare margin with a **planned profile** that steps down at each milestone, not just with the limit, and report subsystem allocations next to the system margin. See [Technical Performance Measures](/docs/dax-patterns/tpm-margin) and [Build a TPM Mass Budget Dashboard](/tutorials/build-a-tpm-mass-budget-dashboard).
 
 ## Risk Score & Heat Map
 
@@ -288,6 +319,7 @@ Each cause's cumulative is everything ranked at or above it, with ties broken by
 | What will this program actually cost? | EVM: `EAC` |
 | How many days behind is it, and when will it finish at this pace? | Earned Schedule: `SV(t)`, `Forecast Finish` |
 | When will it realistically finish? | Schedule risk: `P80 Finish`, `Probability Finished By` |
+| Is a design parameter (mass, power) running out of margin early? | TPM: `Margin %` vs `Planned Margin %` |
 | Where do risks cluster by severity? | Risk Score & Heat Map |
 | Is a low-probability failure mode still dangerous? | FMEA: `Severity` override on `RPN` |
 | Did a corrective action actually help? | FMEA: `RPN Reduction %` |

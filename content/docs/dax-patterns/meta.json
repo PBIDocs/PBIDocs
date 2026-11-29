@@ -9,6 +9,7 @@
     "semi-additive",
     "evm-metrics",
     "earned-schedule",
+    "tpm-margin",
     "risk-score-heat-map",
     "fmea-rpn-scoring",
     "coverage-verification",

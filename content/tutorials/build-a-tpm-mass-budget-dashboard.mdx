@@ -1,0 +1,291 @@
+---
+title: "Build a Technical Performance Measure (TPM) Mass Budget Dashboard in Power BI"
+description: "An end-to-end tutorial for systems engineers: track spacecraft mass against its launch limit with current best estimates, growth allowances by maturity, margin against a planned profile, green/amber/red status, and subsystem allocations, all in DAX."
+date: "2026-11-29"
+tags: ["Tutorial", "DAX", "Data Modeling"]
+faq:
+  - question: "What is a technical performance measure (TPM)?"
+    answer: "A critical design parameter, such as mass, power, or data rate, tracked against its limit throughout a program. Each report records the current best estimate, adds a growth allowance for the uncertainty in it, and compares the remaining margin with a planned margin profile."
+  - question: "What is the difference between current best estimate and predicted mass?"
+    answer: "The current best estimate (CBE) is today's estimate of an item's mass. Predicted mass adds a growth allowance on top, larger for items that are only estimated than for ones that have been calculated or measured, because estimates tend to grow as a design matures."
+  - question: "What is a planned margin profile?"
+    answer: "The margin a program expects to still hold at each milestone, stepping down as the design matures. Comparing actual margin with the profile, not just with the limit, shows that a TPM is drifting while there's still time to act: below the profile is amber, over the limit is red."
+  - question: "Why does my TPM total show several times the real mass?"
+    answer: "Each report is a full snapshot, so summing the fact table across reporting dates adds the snapshots together. Restrict each measure to one report, for example with a variable holding the latest report date and CALCULATE filtering to it."
+---
+
+Systems engineers track a handful of numbers that can sink a program if they drift: mass against the launch vehicle's capability, power against what the arrays produce, data against the downlink. These are **technical performance measures**, and the question they answer isn't "what does it weigh" but "how much margin is left, once the estimates are allowed to grow, and is that where the plan said it would be by now?"
+
+```text
+Quarterly mass reports (CBE and maturity, per subsystem)
+        |
+        | + growth allowance by maturity
+        |
+Predicted mass  ->  Margin = Limit - Predicted
+        |
+        | compared with the planned margin profile
+        |
+Status (Green / Amber / Red), margin burn-down chart, subsystem allocations
+```
+
+Download the data: [mass_reports.csv](/downloads/tpm-mass-budget-dashboard/mass_reports.csv), [subsystems.csv](/downloads/tpm-mass-budget-dashboard/subsystems.csv), and [reports.csv](/downloads/tpm-mass-budget-dashboard/reports.csv).
+
+---
+
+## What You're Building
+
+A one-page mass status dashboard answering the questions a design review asks:
+
+- How much mass margin do we have against the 500 kg launch limit?
+- Is that margin where the plan says it should be at this milestone?
+- How has it moved since the last review, and which subsystems are driving it?
+- Is any subsystem over its own allocation?
+
+```text
++---------------------------------------------------------------+
+|  Predicted mass  |  Margin (kg)  |  Margin %  |  TPM Status    |
++---------------------------------------------------------------+
+|  Margin % vs. planned margin, by milestone (the burn-down)     |
++---------------------------------------------------------------+
+|  Subsystems: CBE, maturity, predicted, allocation, margin      |
++---------------------------------------------------------------+
+```
+
+---
+
+## Step 1: The Raw Data
+
+A spacecraft with a 500 kg launch limit, seven subsystems, and six quarterly mass reports from the System Requirements Review (SRR) through Critical Design Review (CDR) and one quarter beyond.
+
+`reports.csv` lists the reporting dates and the planned margin profile, the margin the program expects to still hold at each one:
+
+```text
+ReportDate,Milestone,PlannedMarginPct
+2026-01-31,SRR,0.2
+2026-04-30,Q2,0.18
+2026-07-31,PDR,0.15
+2026-10-31,Q4,0.12
+2027-01-31,CDR,0.09
+2027-04-30,Q6,0.06
+```
+
+`subsystems.csv` holds each subsystem's mass allocation. They add up to 450 kg; the other 50 kg of the limit is the system reserve.
+
+```text
+Subsystem,Allocation_kg
+Structure,110
+Power,80
+Avionics,45
+Propulsion,70
+Thermal,30
+Payload,90
+Harness,25
+```
+
+`mass_reports.csv` has one row per subsystem per report: the current best estimate (CBE) and how mature it is. Here are the first report's rows:
+
+```text
+ReportDate,Subsystem,CBE_kg,Maturity
+2026-01-31,Structure,84,Estimated
+2026-01-31,Power,58,Estimated
+2026-01-31,Avionics,31,Estimated
+2026-01-31,Propulsion,54,Estimated
+2026-01-31,Thermal,20,Estimated
+2026-01-31,Payload,62,Estimated
+2026-01-31,Harness,15,Estimated
+```
+
+Over the six reports, items move from Estimated to Calculated to Measured, and the payload grows from 62 kg to 99 kg at CDR before a lightweighting action brings it back to 86 kg.
+
+---
+
+## Step 2: Load and Relate the Tables
+
+Load all three files with **Get Data > Text/CSV**. Set `ReportDate` to **Date** in both `reports` and `mass_reports`, `PlannedMarginPct` to **Decimal Number**, and `CBE_kg` and `Allocation_kg` to **Decimal Number**. Rename the tables `Reports`, `Subsystems`, and `MassReports`.
+
+Relate them in Model view, one-to-many from each lookup table to the fact table:
+
+```text
+Reports[ReportDate]      1 --> *  MassReports[ReportDate]
+Subsystems[Subsystem]    1 --> *  MassReports[Subsystem]
+```
+
+Then select `Reports[Milestone]` and set **Column tools > Sort by column** to `ReportDate`, so the chart shows SRR, Q2, PDR in that order rather than alphabetically. Each milestone has exactly one date, which is what [Sort by column](/blog/sort-by-column-more-than-one-value-error) needs.
+
+---
+
+## Step 3: Add the Growth Allowance Table
+
+Estimates grow. A mass properties plan sets an allowance for each level of design maturity, added on top of the CBE. Create it as a calculated table:
+
+```dax lineNumbers
+Maturity =
+DATATABLE(
+    "Maturity", STRING,
+    "GrowthAllowance", DOUBLE,
+    {
+        { "Estimated", 0.20 },
+        { "Calculated", 0.10 },
+        { "Measured", 0.02 }
+    }
+)
+```
+
+Relate `Maturity[Maturity]` to `MassReports[Maturity]`, one-to-many. These percentages are illustrative; a real program takes them from its mass properties control plan, often based on the ANSI/AIAA S-120A standard.
+
+---
+
+## Step 4: Write the TPM Measures
+
+Create a measures table, then the core measures. Every report is a complete snapshot of the spacecraft, so each measure works on **one** report: the latest date in the current filter context.
+
+```dax lineNumbers
+CBE (kg) =
+VAR LatestDate = MAX(Reports[ReportDate])
+RETURN
+    CALCULATE(SUM(MassReports[CBE_kg]), Reports[ReportDate] = LatestDate)
+
+Predicted Mass (kg) =
+VAR LatestDate = MAX(Reports[ReportDate])
+RETURN
+    CALCULATE(
+        SUMX(
+            MassReports,
+            MassReports[CBE_kg] * (1 + RELATED(Maturity[GrowthAllowance]))
+        ),
+        Reports[ReportDate] = LatestDate
+    )
+
+Growth Allowance (kg) =
+[Predicted Mass (kg)] - [CBE (kg)]
+
+Mass Limit (kg) = 500
+
+Margin (kg) =
+[Mass Limit (kg)] - [Predicted Mass (kg)]
+
+Margin % =
+DIVIDE([Margin (kg)], [Mass Limit (kg)])
+
+Planned Margin % =
+LOOKUPVALUE(
+    Reports[PlannedMarginPct],
+    Reports[ReportDate], MAX(Reports[ReportDate])
+)
+
+TPM Status =
+VAR Actual = [Margin %]
+VAR Planned = [Planned Margin %]
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK([Predicted Mass (kg)]), BLANK(),
+        Actual < 0, "Red",
+        Actual < Planned, "Amber",
+        "Green"
+    )
+```
+
+On a chart with `Reports[Milestone]` on the axis, `MAX(Reports[ReportDate])` is that milestone's date, so each point is its own report. On a card with no filter, it's the latest report. The [Technical Performance Measures](/docs/dax-patterns/tpm-margin) pattern page explains each measure on its own.
+
+Format `Margin %` and `Planned Margin %` as percentages with one decimal place.
+
+---
+
+## Step 5: Subsystem Allocations
+
+```dax lineNumbers
+Allocation (kg) =
+SUM(Subsystems[Allocation_kg])
+
+Allocation Margin (kg) =
+[Allocation (kg)] - [Predicted Mass (kg)]
+
+TPM Status Color =
+SWITCH(
+    [TPM Status],
+    "Red", "#D64545",
+    "Amber", "#D99A00",
+    "Green", "#2E9E5B"
+)
+```
+
+`Allocation Margin (kg)` belongs on subsystem rows; `Margin %` and `TPM Status` compare against the whole spacecraft's limit, so they only make sense at system level. `TPM Status Color` is for conditional formatting: apply it to the status card's background with **Format style: Field value**.
+
+---
+
+## Step 6: Lay Out the Report
+
+```text
+Page: "Mass TPM"
+
+Row 1 (cards):
+  [Predicted Mass (kg)]  [Margin (kg)]  [Margin %]  [TPM Status] (background: TPM Status Color)
+
+Row 2 (line chart, the margin burn-down):
+  X-axis: Reports[Milestone]
+  Y-axis: [Margin %], [Planned Margin %]
+
+Row 3 (table):
+  Subsystems[Subsystem], [CBE (kg)], [Predicted Mass (kg)], [Allocation (kg)], [Allocation Margin (kg)]
+  Conditional formatting: Allocation Margin (kg) red below zero
+```
+
+The burn-down tells the story of the program:
+
+| Milestone | CBE | Predicted | Margin % | Planned | Status |
+|---|---:|---:|---:|---:|---|
+| SRR | 324 kg | 388.8 kg | 22.2% | 20% | Green |
+| Q2 | 340 kg | 408.0 kg | 18.4% | 18% | Green |
+| PDR | 379 kg | 429.2 kg | 14.2% | 15% | Amber |
+| Q4 | 404 kg | 446.7 kg | 10.7% | 12% | Amber |
+| CDR | 426 kg | 459.8 kg | 8.0% | 9% | Amber |
+| Q6 | 413 kg | 430.1 kg | 14.0% | 6% | Green |
+
+Margin never goes negative, so the spacecraft is never over the limit. But from PDR it's below the plan, and the gap grows to CDR, where predicted mass reaches 459.8 kg. That's the amber the planned profile exists to catch: early enough that a payload lightweighting action can bring Q6 back to 14.0%.
+
+<TpmAnatomyDiagram inTutorial />
+
+The subsystem table at Q6 shows what the system number hides: the cards are green, but Payload is predicted at 94.6 kg against a 90 kg allocation and Harness at 27.5 kg against 25 kg. They're covered by the 50 kg system reserve for now, which is exactly the conversation the table should prompt.
+
+See [Charts](/docs/visuals/charts) and [Tables](/docs/visuals/tables) for configuring these visuals.
+
+---
+
+## Common Mistakes
+
+### Adding Reports Together
+
+`SUM(MassReports[CBE_kg])` on a card with no date filter adds all six reports: 2,286 kg of CBE, and 2,562.6 kg predicted, for a 430 kg spacecraft. Every report is a full snapshot, so measures need the `LatestDate` filter. See [Semi-Additive Measures](/docs/dax-patterns/semi-additive) for the same problem with account balances.
+
+### Leaving Out the Growth Allowance
+
+On current best estimates alone, CDR shows 74 kg, 14.8% margin, comfortably green. With the allowance for everything still estimated or calculated, it's 40.2 kg and 8.0%, below the 9% plan. Early in a program, most of the eventual growth is in that allowance.
+
+### A Status With No Planned Profile
+
+If status only turns red when predicted mass passes 500 kg, this program is green at every report, including CDR with 8% margin and the payload still growing. The planned profile is what makes amber possible while there's still time to act.
+
+### Reading Only the System Margin
+
+At Q6 the system is green while two subsystems are over their allocations. Show the subsystem table alongside the cards, and treat a subsystem over its allocation as a draw on the system reserve that someone has to approve.
+
+---
+
+## Tutorial Checklist
+
+- `MassReports` has one row per subsystem per report, with each item's maturity.
+- Every TPM measure filters to one report with `LatestDate`; no card adds reports together.
+- Predicted mass includes the growth allowance for each row's maturity.
+- `TPM Status` compares margin with the planned profile, not only with the limit.
+- The subsystem table shows each subsystem against its allocation.
+
+---
+
+## Next Steps
+
+- [Technical Performance Measures (TPM Margin Tracking)](/docs/dax-patterns/tpm-margin) — the measures on their own, for any TPM with a limit
+- [Semi-Additive Measures](/docs/dax-patterns/semi-additive) — the snapshot logic behind `LatestDate`
+- [Build an EVM Dashboard](/tutorials/build-an-evm-dashboard) — cost and schedule performance for the same kind of program
+- [Build a Risk Register and Risk Matrix Dashboard](/tutorials/build-a-risk-register-dashboard) — mass growth is often a tracked program risk
+- [Systems & Program Engineering DAX Patterns Cheat Sheet](/blog/systems-engineering-dax-patterns-cheat-sheet)

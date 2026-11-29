@@ -113,6 +113,7 @@ import { RefreshAnatomyDiagram } from './refresh-anatomy-diagram';
 import { DeploymentPipelineDiagram } from './deployment-pipeline-diagram';
 import { SlicerReachDiagram } from './slicer-reach-diagram';
 import { BookmarkDataDiagram } from './bookmark-data-diagram';
+import { TpmAnatomyDiagram } from './tpm-anatomy-diagram';
 import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
@@ -234,6 +235,7 @@ export function getMDXComponents(components?: MDXComponents) {
     DeploymentPipelineDiagram,
     SlicerReachDiagram,
     BookmarkDataDiagram,
+    TpmAnatomyDiagram,
     RlsMatrixAnatomyDiagram,
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,

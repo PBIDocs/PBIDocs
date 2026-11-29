@@ -26,6 +26,7 @@ import {
   ChartLine,
   ChartColumnDecreasing,
   ChartScatter,
+  Weight,
   Dumbbell,
   GraduationCap,
 } from 'lucide-react';
@@ -202,6 +203,12 @@ const engineeringTutorials = [
     title: 'Weibull Reliability',
     hook: 'MTBF said 11,087 hours. β 2.76 says 3 in 4 pumps fail before the 10,000-hour swap.',
     icon: ChartScatter,
+  },
+  {
+    href: '/tutorials/build-a-tpm-mass-budget-dashboard',
+    title: 'TPM Mass Budget',
+    hook: 'Never over the 500 kg limit, yet amber from PDR: 8.0% margin at CDR against a 9% plan.',
+    icon: Weight,
   },
 ];
 
