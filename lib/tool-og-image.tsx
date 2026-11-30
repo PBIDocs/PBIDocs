@@ -15,6 +15,7 @@ import { __iconNode as shieldAlert } from 'lucide-react/dist/esm/icons/shield-al
 import { __iconNode as sparkles } from 'lucide-react/dist/esm/icons/sparkles.mjs';
 import { __iconNode as spellCheck } from 'lucide-react/dist/esm/icons/spell-check.mjs';
 import { __iconNode as trendingUp } from 'lucide-react/dist/esm/icons/trending-up.mjs';
+import { __iconNode as weight } from 'lucide-react/dist/esm/icons/weight.mjs';
 import { tools } from '@/lib/tools';
 
 // Shared social-share image for the tool pages. Each tool folder has a
@@ -43,6 +44,7 @@ const ICONS: Record<string, [string, Record<string, string>][]> = {
   sparkles,
   'spell-check': spellCheck,
   'trending-up': trendingUp,
+  weight,
 };
 
 function ToolIcon({ name }: { name: string }) {

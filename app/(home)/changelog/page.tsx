@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-11-30',
+    entries: [
+      <>
+        New tool: the <Link href="/tools/tpm-margin-calculator">TPM Margin Calculator</Link>. Paste a mass or power
+        budget, one row per item per report, and get predicted value with a growth allowance by maturity, margin
+        against a planned profile, green/amber/red status for every report, each item against its allocation, and the
+        DAX with your own limit and allowances. It flags reports that leave items out, since a missing row quietly
+        shrinks the total.
+      </>,
+    ],
+  },
+  {
     date: '2026-11-29',
     entries: [
       <>

@@ -44,6 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/tools/field-parameter-generator`, lastModified: new Date() },
     { url: `${baseUrl}/tools/evm-calculator`, lastModified: new Date() },
     { url: `${baseUrl}/tools/schedule-risk-simulator`, lastModified: new Date() },
+    { url: `${baseUrl}/tools/tpm-margin-calculator`, lastModified: new Date() },
     { url: `${baseUrl}/tools/reliability-calculator`, lastModified: new Date() },
     { url: `${baseUrl}/tools/control-chart-builder`, lastModified: new Date() },
     { url: `${baseUrl}/tools/pareto-chart-builder`, lastModified: new Date() },

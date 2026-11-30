@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
 
 // Shared by the /tools hub, the homepage tools section, and the nav's Tools menu.
 export interface Tool {
@@ -108,6 +108,17 @@ export const tools: Tool[] = [
     badge: 'Free · unlimited',
     icon: CalendarClock,
     iconName: 'calendar-clock',
+  },
+  {
+    href: '/tools/tpm-margin-calculator',
+    group: 'engineering',
+    area: 'project',
+    title: 'TPM Margin Calculator',
+    description:
+      'Paste a mass or power budget history for predicted value with growth allowance, margin against a planned profile, green/amber/red status, item allocations, and the DAX.',
+    badge: 'Free · unlimited',
+    icon: Weight,
+    iconName: 'weight',
   },
   {
     href: '/tools/reliability-calculator',
