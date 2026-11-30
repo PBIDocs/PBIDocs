@@ -511,6 +511,21 @@ const MORE: Exercise[] = [
     ],
     learn: { href: '/docs/dax/datediff', label: 'DATEDIFF' },
   },
+  {
+    id: 'latest-sale-total',
+    level: 'Filter context',
+    title: 'The latest sale, on the total row',
+    setup:
+      'A table visual with Sales[Region] on the rows. North shows 100 (Gizmo, Feb 14, 2026) and South shows 100 (Widget, Mar 22, 2025), each region\'s most recent sale.',
+    code: 'Latest Sale =\nVAR LatestDate = MAX ( Sales[Date] )\nRETURN\n    CALCULATE ( [Total Sales], Sales[Date] = LatestDate )',
+    question: 'What does the total row show?',
+    options: [
+      { text: '200', why: 'That is the two rows added up, but the total row doesn\'t add rows. It runs the measure again with no Region filter, so LatestDate is the latest date across both regions.' },
+      { text: '100', correct: true, why: 'With no Region filter, MAX ( Sales[Date] ) is Feb 14, 2026, and only North sold that day: 100. South\'s latest sale is from 2025, so it drops out. To add each region\'s latest instead, use SUMX ( VALUES ( Sales[Region] ), [Latest Sale] ), which gives 200.' },
+      { text: '1,600', why: 'The CALCULATE filter keeps one date, so the total can\'t be all sales. It\'s the latest date for whatever the cell can see, and the total row sees both regions.' },
+    ],
+    learn: { href: '/docs/dax-patterns/semi-additive', label: 'Semi-Additive Measures' },
+  },
 ];
 
 // Sorted by level, keeping the original order within each level.
