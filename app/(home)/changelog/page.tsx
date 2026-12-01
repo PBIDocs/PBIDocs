@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-01',
+    entries: [
+      <>
+        New: the <Link href="/docs/dax-patterns/reliability-growth">Reliability Growth (Crow-AMSAA)</Link> pattern,
+        for designs in test-fix-test. Fit β and λ by maximum likelihood in DAX, compare instantaneous MTBF (the design
+        as it stands) with cumulative MTBF (the whole test, averaged), and project the test hours left to reach an MTBF
+        requirement. In the example, cumulative MTBF of 133 hours looks like half the 250-hour requirement; the design
+        is actually at 220 hours and about 770 test hours away.
+      </>,
+    ],
+  },
+  {
     date: '2026-11-30',
     entries: [
       <>

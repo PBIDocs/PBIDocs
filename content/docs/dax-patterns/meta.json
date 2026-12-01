@@ -13,6 +13,7 @@
     "risk-score-heat-map",
     "fmea-rpn-scoring",
     "coverage-verification",
-    "reliability-mtbf-mttr"
+    "reliability-mtbf-mttr",
+    "reliability-growth"
   ]
 }

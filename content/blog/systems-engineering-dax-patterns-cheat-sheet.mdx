@@ -228,6 +228,28 @@ DIVIDE([MTBF (Hours)], [MTBF (Hours)] + [MTTR (Hours)])
 
 `Total Uptime Hours` itself needs a calculated column first — the gap between one failure and the *previous* repair for that same asset, with the asset's commissioning date as a fallback for its first-ever failure. See [Reliability Metrics (MTBF, MTTR & Availability)](/docs/dax-patterns/reliability-mtbf-mttr) for that calculated column and [Build a Reliability Dashboard](/tutorials/build-a-reliability-mtbf-mttr-dashboard) for a complete walkthrough. To get the numbers from a failure log without building a model, paste it into the [Reliability Calculator](/tools/reliability-calculator).
 
+## Reliability Growth (Crow-AMSAA)
+
+```dax lineNumbers
+Growth Beta =
+VAR T = [Total Test Hours]
+VAR N = [Relevant Failures]
+RETURN
+    DIVIDE(N, SUMX(Failures, LN(DIVIDE(T, Failures[TestHours]))))
+
+Instantaneous MTBF =
+DIVIDE([Total Test Hours], [Relevant Failures] * [Growth Beta])
+
+Test Hours to Reach Target =
+VAR Target = 250
+VAR B = [Growth Beta]
+VAR L = DIVIDE([Relevant Failures], POWER([Total Test Hours], B))
+RETURN
+    IF(B < 1, POWER(Target * L * B, DIVIDE(1, 1 - B)))
+```
+
+`Failures[TestHours]` is the cumulative test time at each relevant failure, and `Total Test Hours` is how long the test ran, which is usually past the last failure. β below 1 means the fixes are working. In a test-fix-test program, compare **instantaneous** MTBF with the requirement: cumulative MTBF (test hours ÷ failures) averages in failures that were fixed long ago. See [Reliability Growth (Crow-AMSAA)](/docs/dax-patterns/reliability-growth).
+
 ## Weibull Life Analysis (β, η, B10)
 
 ```dax lineNumbers
@@ -326,6 +348,7 @@ Each cause's cumulative is everything ranked at or above it, with ties broken by
 | Has every requirement been tested? | Coverage & Verification: `Coverage %` |
 | Has every requirement's test actually passed? | Coverage & Verification: `Verified %` |
 | How often does an asset fail, and for how long? | Reliability: `MTBF`, `MTTR` |
+| Is a design in test getting more reliable? When will it meet its MTBF? | Reliability growth: `Growth Beta`, `Instantaneous MTBF` |
 | Do failures come early, at random, or from wear-out? When to replace? | Weibull: `Weibull Beta`, `B10 Life` |
 | Has the process changed, or is it just noise? | SPC: `UCL` / `LCL`, `Signal Rules` |
 | Will the process keep making parts in spec? | SPC: `Cpk` |

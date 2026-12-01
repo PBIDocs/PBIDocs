@@ -1,0 +1,205 @@
+---
+title: "Reliability Growth (Crow-AMSAA)"
+description: "DAX patterns for tracking reliability growth in a test-fix-test program: the Crow-AMSAA beta and lambda by maximum likelihood, cumulative versus instantaneous MTBF, and the test hours needed to reach an MTBF requirement."
+---
+
+# Reliability Growth (Crow-AMSAA)
+
+In a test-fix-test program, a new design runs on test, fails, gets a fix, and goes back on test. If the fixes are working, failures arrive further and further apart. Reliability growth analysis measures that: how reliable the design is **now**, not on average over the whole test, and how many more test hours it needs to meet its MTBF requirement.
+
+The standard model is **Crow-AMSAA**: the expected number of failures after `t` cumulative test hours follows a power law.
+
+```text
+Expected failures by t     N(t) = λ × t^β
+Failure rate at t          ρ(t) = λ × β × t^(β−1)
+Instantaneous MTBF at t    1 / ρ(t)
+
+β < 1   failures arrive more slowly over time: reliability is growing
+β ≈ 1   a constant failure rate: no growth
+β > 1   failures arrive faster: reliability is getting worse
+```
+
+The examples below use one prototype's test log: 15 relevant failures in 2,000 test hours, against a 250-hour MTBF requirement.
+
+<ReliabilityGrowthDiagram />
+
+---
+
+## The Model
+
+```text
+Failures (FailureID, TestHours, Description)    one row per relevant failure
+```
+
+`TestHours` is the cumulative test time on the clock when the failure happened, not the time since the previous failure. Only **relevant** failures belong in the table: the program's failure definition and scoring criteria decide which ones count, and failures caused by test equipment or operator error normally don't. A column to flag them, with a filter on the measures, keeps the full log and the analysis in one table.
+
+The test log for the example:
+
+```text
+12, 46, 71, 147, 255, 351, 443, 594, 721, 935, 1092, 1213, 1513, 1679, 1934
+```
+
+---
+
+## β and λ by Maximum Likelihood
+
+For a test that stops at a set time `T` (time terminated), the maximum likelihood estimates have a closed form:
+
+```text
+β = n / Σ ln(T / tᵢ)        λ = n / T^β
+```
+
+`T` is the **total test time**, which usually runs past the last failure: the example test stopped at 2,000 hours, 66 hours after the last failure. Using the last failure time instead overstates the failure rate.
+
+```dax lineNumbers
+Relevant Failures =
+COUNTROWS(Failures)
+
+Total Test Hours = 2000
+
+Growth Beta =
+VAR T = [Total Test Hours]
+VAR N = [Relevant Failures]
+RETURN
+    DIVIDE(N, SUMX(Failures, LN(DIVIDE(T, Failures[TestHours]))))
+
+Growth Lambda =
+DIVIDE([Relevant Failures], POWER([Total Test Hours], [Growth Beta]))
+```
+
+Reading `T` and `N` into variables first keeps them as plain numbers inside `SUMX`, rather than measures evaluated once per row. In the example, β is 0.61: clear growth. The older Duane method reports the same thing as a growth rate, `α = 1 − β`, so this program's growth rate is 0.39.
+
+If the test log lives in a table that's updated as testing goes on, `Total Test Hours` can come from that table instead of a constant, for example `MAX(TestLog[CumulativeHours])`.
+
+---
+
+## Cumulative versus Instantaneous MTBF
+
+```dax lineNumbers
+Cumulative MTBF =
+DIVIDE([Total Test Hours], [Relevant Failures])
+
+Instantaneous MTBF =
+DIVIDE([Total Test Hours], [Relevant Failures] * [Growth Beta])
+```
+
+With λ = n / T^β, the instantaneous MTBF at the end of the test, `1 / (λ × β × T^(β−1))`, simplifies to `T / (n × β)`.
+
+```text
+Cumulative MTBF      2,000 / 15            = 133 h   the whole test, averaged
+Instantaneous MTBF   2,000 / (15 × 0.61)   = 220 h   the design as it stands today
+```
+
+Cumulative MTBF is a fair summary of the test so far, but it includes every early failure whose cause has since been fixed. For a growing design, the instantaneous figure is the one to compare with the requirement. When β is close to 1, the two are about the same.
+
+---
+
+## Test Hours to Reach the Requirement
+
+Setting the instantaneous MTBF equal to the target and solving for `t`:
+
+```dax lineNumbers
+Test Hours to Reach Target =
+VAR Target = 250
+VAR B = [Growth Beta]
+VAR L = [Growth Lambda]
+RETURN
+    IF(B < 1, POWER(Target * L * B, DIVIDE(1, 1 - B)))
+
+Additional Test Hours =
+VAR Reach = [Test Hours to Reach Target]
+RETURN
+    IF(NOT ISBLANK(Reach), MAX(0, Reach - [Total Test Hours]))
+```
+
+The example reaches 250 hours at about 2,770 test hours: roughly 770 more. With no growth (β of 1 or more), both measures return blank, since more testing alone won't get there. The `ISBLANK` check matters: without it, a blank minus the test hours is negative and `MAX` turns it into 0, which reads as "already there".
+
+The projection assumes failures keep being found and fixed at the same rate. Fixes that are deferred to the end of a phase, a change to the test conditions, or a new configuration all break that assumption. Treat the projection as a planning figure, and refit as new failures come in.
+
+---
+
+## Plotting the Growth Curve
+
+A line chart of the fitted curve needs an axis of test hours that isn't filtered by the failure data:
+
+```dax lineNumbers
+Hours Axis =
+GENERATESERIES(0, 3000, 100)
+```
+
+Leave `Hours Axis` unrelated to `Failures`, so the fit uses every failure at every point on the axis:
+
+```dax lineNumbers
+Instantaneous MTBF at Hours =
+VAR H = MAX('Hours Axis'[Value])
+VAR B = [Growth Beta]
+VAR L = [Growth Lambda]
+RETURN
+    IF(H > 0, DIVIDE(POWER(H, 1 - B), L * B))
+
+MTBF Requirement = 250
+```
+
+Put `'Hours Axis'[Value]` on the X-axis with both measures as lines. Adding the cumulative MTBF at each failure as a calculated column, plotted as points, shows the gap between the two views:
+
+```dax lineNumbers
+Cumulative MTBF at Failure =
+VAR ThisHours = Failures[TestHours]
+VAR FailuresSoFar = COUNTROWS(FILTER(Failures, Failures[TestHours] <= ThisHours))
+RETURN
+    DIVIDE(ThisHours, FailuresSoFar)
+```
+
+---
+
+## Common Mistakes
+
+### Reporting Cumulative MTBF as Today's Reliability
+
+Cumulative MTBF averages over the whole test, including failures from configurations that no longer exist. In the example, it says 133 hours, barely half the requirement, while the design as it stands is at 220 hours.
+
+### Using the Last Failure Time as the Test Time
+
+`T` is how long the test ran, not when the last failure happened. Test hours after the last failure are evidence of reliability too.
+
+### Counting Every Failure in the Log
+
+Failures caused by test equipment, operator error, or a failure already counted (a secondary failure) aren't part of the design's reliability. Score each failure against the program's failure definition before it goes into the fit.
+
+### Fitting Across Different Test Phases or Configurations
+
+The power law describes one continuous test-fix-test effort. A major redesign, a change in test environment, or a batch of fixes installed all at once starts a new curve. Fit each phase separately.
+
+### Trusting a Fit From a Handful of Failures
+
+With few failures, β is uncertain, and the maximum likelihood estimate is biased for small samples. Statistical tools give bias-corrected estimates and confidence bounds; as a check in Power BI, plot cumulative failures against cumulative test hours on log scales: the points should fall roughly on a straight line with slope β.
+
+---
+
+## Best Practices
+
+- Record cumulative test hours at each failure, and total test hours separately.
+- Score failures as relevant or not before they reach the analysis, and keep the flag in the table.
+- Report instantaneous MTBF against the requirement, with cumulative MTBF alongside for context.
+- Refit at each test milestone, and fit each test phase on its own.
+- Show the projection as a planning estimate, with the assumption that the fix rate continues.
+
+---
+
+## Reliability Growth Checklist
+
+- `T` is total test time, not the last failure time.
+- Only relevant failures are counted.
+- β below 1 before any growth is claimed.
+- Instantaneous MTBF, not cumulative, is compared with the requirement.
+- The projection is labelled as one, and refitted as testing continues.
+
+---
+
+## Next Steps
+
+- [Reliability Metrics (MTBF, MTTR & Availability)](/docs/dax-patterns/reliability-mtbf-mttr) — MTBF and availability for fielded assets with a constant failure rate
+- [Build a Weibull Reliability Dashboard](/tutorials/build-a-weibull-reliability-dashboard) — life data for non-repairable parts: early failure, random, or wear-out
+- [FMEA & RPN Scoring](/docs/dax-patterns/fmea-rpn-scoring) — rank the failure modes behind the fixes
+- [SUMX](/docs/dax/sumx)
+- [Systems & Program Engineering DAX Patterns Cheat Sheet](/blog/systems-engineering-dax-patterns-cheat-sheet)

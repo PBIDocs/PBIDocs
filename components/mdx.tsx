@@ -114,6 +114,7 @@ import { DeploymentPipelineDiagram } from './deployment-pipeline-diagram';
 import { SlicerReachDiagram } from './slicer-reach-diagram';
 import { BookmarkDataDiagram } from './bookmark-data-diagram';
 import { TpmAnatomyDiagram } from './tpm-anatomy-diagram';
+import { ReliabilityGrowthDiagram } from './reliability-growth-diagram';
 import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
@@ -236,6 +237,7 @@ export function getMDXComponents(components?: MDXComponents) {
     SlicerReachDiagram,
     BookmarkDataDiagram,
     TpmAnatomyDiagram,
+    ReliabilityGrowthDiagram,
     RlsMatrixAnatomyDiagram,
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,
