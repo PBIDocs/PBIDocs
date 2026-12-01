@@ -13,7 +13,7 @@ import {
 
 export const metadata: Metadata = {
   title: 'Power BI Model Review',
-  description: `An expert review of your Power BI semantic model: what's making numbers wrong and reports slow, the fixes in priority order with the DAX and Power Query to apply them, and a 30-minute call. Delivered in ${REVIEW_TURNAROUND}.`,
+  description: `An expert review of your Power BI semantic model: what's making numbers wrong and reports slow, the fixes in priority order with the DAX and Power Query to apply them, and a 30-minute call or written Q&A by email. Delivered in ${REVIEW_TURNAROUND}.`,
   alternates: {
     canonical: '/model-review',
   },
@@ -24,7 +24,7 @@ const included = [
   'A written report: what is wrong, why it matters, and the fixes in priority order',
   'The DAX and Power Query changes to apply each fix, ready to paste',
   'Descriptions for your measures, checked by a person',
-  'A 30-minute video call to go through it and answer your questions',
+  'A 30-minute video call to go through it, or written Q&A by email if you prefer',
 ];
 
 const steps = [
@@ -41,7 +41,7 @@ const steps = [
   {
     icon: MessagesSquare,
     title: 'Go through it together',
-    body: 'A 30-minute call at a time that suits you, to walk through the fixes and answer questions about your model.',
+    body: 'A 30-minute call at a time that suits you, or questions and answers by email if you prefer, to walk through the fixes and anything else about your model.',
   },
 ];
 

@@ -146,8 +146,8 @@ export default function PricingPage() {
             <Link href="/health-check?utm_source=pbidocs&utm_medium=pricing" className="text-fd-primary hover:underline">
               model health check
             </Link>{' '}
-            is free. For a Power BI developer to review your model, with the fixes written out and a 30-minute
-            call: {reviewPriceLabel}, one-off.
+            is free. For a Power BI developer to review your model, with the fixes written out and a 30-minute call
+            or email Q&amp;A: {reviewPriceLabel}, one-off.
           </p>
         </div>
         <Link

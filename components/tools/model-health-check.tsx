@@ -350,7 +350,7 @@ function Report({
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-fd-muted-foreground">
           A Power BI developer reviews your model, works out which problems really affect your numbers, and sends the
-          exact DAX and Power Query changes in priority order, followed by a 30-minute call. Report within{' '}
+          exact DAX and Power Query changes in priority order, followed by a 30-minute call or Q&amp;A by email. Report within{' '}
           {REVIEW_TURNAROUND}. {reviewPriceLabel}.
         </p>
         <Link

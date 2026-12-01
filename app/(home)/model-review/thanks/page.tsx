@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const subject = encodeURIComponent('Model review: my .vpax');
 const body = encodeURIComponent(
-  "Email I paid with:\nModel name:\nWhat worries you most about this model (wrong numbers, speed, something else):\nGood times for a 30-minute call (and your time zone):\n\n(Attach the .vpax file.)",
+  "Email I paid with:\nModel name:\nWhat worries you most about this model (wrong numbers, speed, something else):\nCall or email Q&A? If a call, good times (and your time zone):\n\n(Attach the .vpax file.)",
 );
 
 export default function ModelReviewThanksPage() {
@@ -46,7 +46,7 @@ export default function ModelReviewThanksPage() {
       <ul className="mt-3 list-disc space-y-1.5 pl-5 text-fd-muted-foreground">
         <li>the email you paid with, so we can match your order</li>
         <li>what worries you most: wrong numbers, slow reports, or something else</li>
-        <li>a few times that suit you for the 30-minute call, with your time zone</li>
+        <li>whether you would like the 30-minute call or Q&amp;A by email, and if a call, a few times that suit you with your time zone</li>
       </ul>
       <a
         href={`mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`}

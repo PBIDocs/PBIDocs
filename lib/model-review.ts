@@ -6,7 +6,7 @@
 // "After payment" to redirect to https://pbidocs.com/model-review/thanks.
 // While the URL is empty, the buy buttons open an email to CONTACT_EMAIL instead.
 
-export const REVIEW_PAYMENT_LINK = '';
+export const REVIEW_PAYMENT_LINK = 'https://buy.stripe.com/28E14pa0QgGtfKP6LDejK00';
 
 export const REVIEW_PRICE = '$249';
 // Launch offer for the first few reviews, in return for a testimonial.

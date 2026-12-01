@@ -335,7 +335,7 @@ export default function HomePage() {
               <h2 className="mb-3 text-2xl font-bold tracking-tight">Get an expert to fix it with you</h2>
               <p className="mb-6 flex-1 text-fd-muted-foreground">
                 A Power BI developer reviews your model, sends the exact DAX and Power Query changes in priority
-                order, and walks you through them on a 30-minute call. Report within {REVIEW_TURNAROUND}.{' '}
+                order, and walks you through them on a 30-minute call or by email. Report within {REVIEW_TURNAROUND}.{' '}
                 {reviewPriceLabel}.
               </p>
               <Link
