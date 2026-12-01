@@ -4,6 +4,7 @@ import { __iconNode as calendarClock } from 'lucide-react/dist/esm/icons/calenda
 import { __iconNode as calendarDays } from 'lucide-react/dist/esm/icons/calendar-days.mjs';
 import { __iconNode as chartLine } from 'lucide-react/dist/esm/icons/chart-line.mjs';
 import { __iconNode as chartScatter } from 'lucide-react/dist/esm/icons/chart-scatter.mjs';
+import { __iconNode as chartSpline } from 'lucide-react/dist/esm/icons/chart-spline.mjs';
 import { __iconNode as chartColumnDecreasing } from 'lucide-react/dist/esm/icons/chart-column-decreasing.mjs';
 import { __iconNode as heartPulse } from 'lucide-react/dist/esm/icons/heart-pulse.mjs';
 import { __iconNode as gauge } from 'lucide-react/dist/esm/icons/gauge.mjs';
@@ -33,6 +34,7 @@ const ICONS: Record<string, [string, Record<string, string>][]> = {
   'calendar-days': calendarDays,
   'chart-line': chartLine,
   'chart-scatter': chartScatter,
+  'chart-spline': chartSpline,
   'chart-column-decreasing': chartColumnDecreasing,
   gauge,
   'grid-3x3': grid3x3,

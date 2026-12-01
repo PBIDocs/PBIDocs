@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, ChartSpline, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
 
 // Shared by the /tools hub, the homepage tools section, and the nav's Tools menu.
 export interface Tool {
@@ -130,6 +130,17 @@ export const tools: Tool[] = [
     badge: 'Free · unlimited',
     icon: Activity,
     iconName: 'activity',
+  },
+  {
+    href: '/tools/reliability-growth-calculator',
+    group: 'engineering',
+    area: 'quality',
+    title: 'Reliability Growth Calculator',
+    description:
+      'Paste failure times from a test-fix-test program for Crow-AMSAA β, instantaneous vs cumulative MTBF, test hours left to your MTBF requirement, a growth curve, and the DAX.',
+    badge: 'Free · unlimited',
+    icon: ChartSpline,
+    iconName: 'chart-spline',
   },
   {
     href: '/tools/weibull-analysis',

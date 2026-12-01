@@ -15,6 +15,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-01',
     entries: [
       <>
+        New tool: the <Link href="/tools/reliability-growth-calculator">Reliability Growth Calculator</Link>. Paste the
+        test hours at each failure for the Crow-AMSAA β, instantaneous and cumulative MTBF, the test hours left to your
+        MTBF requirement, a growth curve with the projection, and the DAX with your own numbers.
+      </>,
+      <>
         New: the <Link href="/docs/dax-patterns/reliability-growth">Reliability Growth (Crow-AMSAA)</Link> pattern,
         for designs in test-fix-test. Fit β and λ by maximum likelihood in DAX, compare instantaneous MTBF (the design
         as it stands) with cumulative MTBF (the whole test, averaged), and project the test hours left to reach an MTBF
