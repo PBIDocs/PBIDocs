@@ -14,6 +14,7 @@
     "fmea-rpn-scoring",
     "coverage-verification",
     "reliability-mtbf-mttr",
-    "reliability-growth"
+    "reliability-growth",
+    "fracas"
   ]
 }

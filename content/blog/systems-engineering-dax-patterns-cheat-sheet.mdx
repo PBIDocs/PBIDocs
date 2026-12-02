@@ -250,6 +250,25 @@ RETURN
 
 `Failures[TestHours]` is the cumulative test time at each relevant failure, and `Total Test Hours` is how long the test ran, which is usually past the last failure. β below 1 means the fixes are working. In a test-fix-test program, compare **instantaneous** MTBF with the requirement: cumulative MTBF (test hours ÷ failures) averages in failures that were fixed long ago. See [Reliability Growth (Crow-AMSAA)](/docs/dax-patterns/reliability-growth) and [Build a Reliability Growth Dashboard](/tutorials/build-a-reliability-growth-dashboard), or paste failure times into the [Reliability Growth Calculator](/tools/reliability-growth-calculator).
 
+## FRACAS (Open Failure Reports & Aging)
+
+```dax lineNumbers
+Reports Closed =
+CALCULATE(COUNTROWS(Reports), USERELATIONSHIP('Date'[Date], Reports[ClosedDate]))
+
+Open Reports =
+VAR AsOf = MAX('Date'[Date])
+RETURN
+    CALCULATE(
+        COUNTROWS(Reports),
+        REMOVEFILTERS('Date'),
+        Reports[OpenedDate] <= AsOf,
+        ISBLANK(Reports[ClosedDate]) || Reports[ClosedDate] > AsOf
+    )
+```
+
+The date table relates to `OpenedDate` (active) and `ClosedDate` (inactive). `Open Reports` is the events-in-progress pattern: opened by the date and not closed by it, so a report counts in every month it stays open. Measure aging to `MAX('Date'[Date])`, not `TODAY()`, and show mean time to close next to the age of open reports, since an average over closed reports improves when the hard ones stay open. See [FRACAS](/docs/dax-patterns/fracas).
+
 ## Weibull Life Analysis (β, η, B10)
 
 ```dax lineNumbers
@@ -349,6 +368,7 @@ Each cause's cumulative is everything ranked at or above it, with ties broken by
 | Has every requirement's test actually passed? | Coverage & Verification: `Verified %` |
 | How often does an asset fail, and for how long? | Reliability: `MTBF`, `MTTR` |
 | Is a design in test getting more reliable? When will it meet its MTBF? | Reliability growth: `Growth Beta`, `Instantaneous MTBF` |
+| Are failure reports closing as fast as they open? Which are aging? | FRACAS: `Open Reports`, `Open Reports by Age` |
 | Do failures come early, at random, or from wear-out? When to replace? | Weibull: `Weibull Beta`, `B10 Life` |
 | Has the process changed, or is it just noise? | SPC: `UCL` / `LCL`, `Signal Rules` |
 | Will the process keep making parts in spec? | SPC: `Cpk` |

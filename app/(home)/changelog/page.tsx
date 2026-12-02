@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-02',
     entries: [
       <>
+        New: the <Link href="/docs/dax-patterns/fracas">FRACAS</Link> pattern for failure reports. Count reports open
+        at any date with the events-in-progress pattern, chart opened against closed with USERELATIONSHIP, bucket open
+        reports by age, and keep mean time to close honest by showing the open backlog beside it. The example
+        backlog grows from 2 to 5 reports after closures stop in September.
+      </>,
+      <>
         New: <Link href="/tutorials/build-a-reliability-growth-dashboard">Build a Reliability Growth Dashboard</Link>.
         A 2,000-hour test-fix-test program in DAX: score failures as relevant or not, fit Crow-AMSAA β, compare
         instantaneous MTBF with the requirement, chart the growth curve with its projection, and refit at each test

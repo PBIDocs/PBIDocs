@@ -1,0 +1,204 @@
+---
+title: "FRACAS: Open Failure Reports, Aging & Closure"
+description: "DAX patterns for a failure reporting, analysis, and corrective action system (FRACAS): reports open at any date, opened versus closed by month with USERELATIONSHIP, aging buckets for open reports, and a time-to-close measure that doesn't hide the backlog."
+---
+
+# FRACAS: Open Failure Reports, Aging & Closure
+
+A **FRACAS** (failure reporting, analysis, and corrective action system) tracks every failure from the moment it's reported until its root cause is found and a corrective action is verified. In a test program, it's what turns failures into fixes, and so it's what drives [reliability growth](/docs/dax-patterns/reliability-growth). Its dashboard has to answer one question above all: are failure reports being closed as fast as they're being opened?
+
+```text
+Failure report: opened  ->  analysis  ->  root cause  ->  corrective action  ->  closed
+                   |                                                               |
+                OpenedDate                                                    ClosedDate (blank while open)
+
+Open at a date   = opened on or before the date, and not closed by it
+Age              = days from opened to the status date, for reports still open
+```
+
+The examples below use the 19 failure reports from the [reliability growth tutorial](/tutorials/build-a-reliability-growth-dashboard)'s test program, opened from February to October 2026, with a status date of November 30.
+
+<FracasDiagram />
+
+---
+
+## The Model
+
+```text
+'Date'[Date]  1 --> *  Reports[OpenedDate]    (active)
+'Date'[Date]  1 --> *  Reports[ClosedDate]    (inactive)
+
+Reports (ReportID, Subsystem, Description, Classification, OpenedDate, ClosedDate)
+```
+
+One row per failure report, with `ClosedDate` left blank while the report is open. Two relationships to the date table: the active one on `OpenedDate`, and an inactive one on `ClosedDate` that measures switch on when they need it. The date table should be marked as a date table and end at the status date, so a card with no date filter shows the position today. See [Date Table](/docs/modeling/date-tables).
+
+---
+
+## Opened and Closed per Period
+
+```dax lineNumbers
+Reports Opened =
+COUNTROWS(Reports)
+
+Reports Closed =
+CALCULATE(
+    COUNTROWS(Reports),
+    USERELATIONSHIP('Date'[Date], Reports[ClosedDate])
+)
+```
+
+On a column chart with month on the axis, `Reports Opened` counts reports by the month they were opened, through the active relationship. `Reports Closed` switches to the inactive relationship, so the same month filter applies to `ClosedDate` instead. Reports still open have a blank `ClosedDate` and don't appear in any month. See [USERELATIONSHIP](/docs/dax/userelationship).
+
+---
+
+## Open at a Date
+
+The number of reports open at the end of each period is the line that matters most, and it can't come from either relationship: a report opened in March and still open in November has to count in every month between.
+
+```dax lineNumbers
+Open Reports =
+VAR AsOf = MAX('Date'[Date])
+RETURN
+    CALCULATE(
+        COUNTROWS(Reports),
+        REMOVEFILTERS('Date'),
+        Reports[OpenedDate] <= AsOf,
+        ISBLANK(Reports[ClosedDate]) || Reports[ClosedDate] > AsOf
+    )
+```
+
+`AsOf` is the last date in the current filter context: the month end on a chart, the status date on a card. `REMOVEFILTERS('Date')` drops the month filter that the active relationship would otherwise put on `OpenedDate`, and the two conditions replace it: opened on or before the date, and either still open or closed after it. This is the general "events in progress" pattern, the same one that counts open orders, active subscriptions, or employees on the books.
+
+In the example, open reports at month end fall to 2 at the end of May, then climb to 5. The closed bars explain why: nothing has closed since September 17.
+
+---
+
+## Aging Buckets
+
+Age is measured from the day a report was opened to the status date, so an open report gets older every day. Buckets go in a small disconnected table:
+
+```dax lineNumbers
+Age Buckets =
+DATATABLE(
+    "Bucket", STRING,
+    "MinDays", INTEGER,
+    "MaxDays", INTEGER,
+    "Sort", INTEGER,
+    {
+        { "0-30", 0, 30, 1 },
+        { "31-60", 31, 60, 2 },
+        { "61-90", 61, 90, 3 },
+        { "Over 90", 91, 100000, 4 }
+    }
+)
+```
+
+Sort `Bucket` by `Sort`, and leave the table unrelated. Then count the reports open at the status date whose age falls in each bucket:
+
+```dax lineNumbers
+Open Reports by Age =
+VAR AsOf = MAX('Date'[Date])
+VAR Lo = MIN('Age Buckets'[MinDays])
+VAR Hi = MAX('Age Buckets'[MaxDays])
+VAR OpenAtDate =
+    FILTER(
+        CALCULATETABLE(Reports, REMOVEFILTERS('Date')),
+        Reports[OpenedDate] <= AsOf
+            && (ISBLANK(Reports[ClosedDate]) || Reports[ClosedDate] > AsOf)
+    )
+RETURN
+    COUNTROWS(
+        FILTER(
+            OpenAtDate,
+            VAR Age = DATEDIFF(Reports[OpenedDate], AsOf, DAY)
+            RETURN Age >= Lo && Age <= Hi
+        )
+    )
+```
+
+With `'Age Buckets'[Bucket]` on a bar chart's axis, each bar's `Lo` and `Hi` come from its own row. On November 30, the five open reports are 30, 66, 89, 170, and 252 days old: one in 0-30, two in 61-90, and two over 90.
+
+---
+
+## Time to Close, Without Hiding the Backlog
+
+```dax lineNumbers
+Mean Days to Close =
+AVERAGEX(
+    FILTER(Reports, NOT ISBLANK(Reports[ClosedDate])),
+    DATEDIFF(Reports[OpenedDate], Reports[ClosedDate], DAY)
+)
+
+Mean Age of Open Reports =
+VAR AsOf = MAX('Date'[Date])
+RETURN
+    AVERAGEX(
+        FILTER(
+            CALCULATETABLE(Reports, REMOVEFILTERS('Date')),
+            Reports[OpenedDate] <= AsOf
+                && (ISBLANK(Reports[ClosedDate]) || Reports[ClosedDate] > AsOf)
+        ),
+        DATEDIFF(Reports[OpenedDate], AsOf, DAY)
+    )
+```
+
+`Mean Days to Close` comes out at 28 days, which sounds healthy. But it can only count reports that have closed, so the hardest problems, the ones still open, are missing from it. And four of its fourteen closed reports are test-stand failures closed in one to five days. Show it next to the age of the open reports:
+
+```text
+Mean days to close, all closed reports        28.3
+Mean days to close, relevant reports only     38.5
+Mean age of the 5 open reports               121.4, and rising
+```
+
+Filter `Classification` to "Relevant" for the corrective action figures, since a test-stand fault doesn't need a design change.
+
+---
+
+## Common Mistakes
+
+### Counting Open Reports with the Active Relationship
+
+`CALCULATE(COUNTROWS(Reports), ISBLANK(Reports[ClosedDate]))` on a monthly chart counts reports **opened** that month that are open **today**. It's not how many were open at the end of that month, and it changes every time a report closes. Use the `AsOf` pattern with `REMOVEFILTERS('Date')`.
+
+### Ignoring the Open Reports in Time to Close
+
+An average over closed reports gets better when the hard problems stay open. Report the age of open reports, and the aging buckets, next to it.
+
+### Mixing Relevant and Non-Relevant Reports
+
+Test-stand faults and operator errors belong in the FRACAS, but they close quickly and need no design change. Keep the classification on each report, and filter to relevant reports for corrective action metrics.
+
+### Aging to TODAY() in a Shared Report
+
+`DATEDIFF(Reports[OpenedDate], TODAY(), DAY)` in a calculated column only updates when the model refreshes, and it can't show the position at an earlier review. Measuring to `MAX('Date'[Date])` lets the date filter choose the status date. See [TODAY](/docs/dax/today-now).
+
+---
+
+## Best Practices
+
+- Store `OpenedDate` and `ClosedDate` on each report, with `ClosedDate` blank while it's open.
+- Relate the date table to both dates, with the closed-date relationship inactive.
+- Chart opened and closed by month with the open count as a line, so a growing backlog shows its cause.
+- Show aging buckets and the oldest open reports by name, not just counts.
+- Report time to close alongside the age of open reports.
+
+---
+
+## FRACAS Checklist
+
+- `Open Reports` uses `AsOf` and `REMOVEFILTERS('Date')`, not the active relationship.
+- `Reports Closed` uses `USERELATIONSHIP` on `ClosedDate`.
+- Aging is measured to the status date, from a date filter, not `TODAY()` in a column.
+- Corrective action metrics filter to relevant reports.
+- Mean time to close is shown with the open backlog beside it.
+
+---
+
+## Next Steps
+
+- [Reliability Growth (Crow-AMSAA)](/docs/dax-patterns/reliability-growth) — what the corrective actions are for: a design that fails less often
+- [Build a Reliability Growth Dashboard](/tutorials/build-a-reliability-growth-dashboard) — the same failures, as a test-fix-test growth curve
+- [USERELATIONSHIP](/docs/dax/userelationship)
+- [FMEA & RPN Scoring](/docs/dax-patterns/fmea-rpn-scoring) — rank failure modes before they become failure reports
+- [Systems & Program Engineering DAX Patterns Cheat Sheet](/blog/systems-engineering-dax-patterns-cheat-sheet)
