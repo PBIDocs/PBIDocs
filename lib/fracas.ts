@@ -81,3 +81,179 @@ export const MEAN_DAYS_TO_CLOSE_RELEVANT = mean(
 );
 export const MEAN_AGE_OPEN = mean(OPEN_NOW.map((r) => r.age));
 export const LAST_CLOSED = closedReports.reduce((a, r) => (r.closed! > a ? r.closed! : a), '');
+
+// ---- FRACAS Backlog tool ----
+
+export const DEFAULT_REPORTS_TEXT = [
+  'ReportID, Opened, Closed, Classification, Description',
+  ...REPORTS.map((r) => `${r.id}, ${r.opened}, ${r.closed ?? ''}, ${r.classification}, ${r.description}`),
+].join('\n');
+
+// 2026-01-31, 2026/1/31, or 1/31/2026 (US order) -> YYYY-MM-DD.
+export function parseIsoDate(s: string): string | null {
+  const t = s.trim();
+  let y: number, m: number, d: number;
+  let match = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (match) [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  else if ((match = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) [y, m, d] = [Number(match[3]), Number(match[1]), Number(match[2])];
+  else return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return dt.toISOString().slice(0, 10);
+}
+
+export interface ToolReport {
+  id: string;
+  opened: string;
+  closed: string | null;
+  relevant: boolean;
+  description: string;
+}
+
+// One report per line: ID, opened, closed (blank if open), classification (optional), description (optional).
+export function parseReports(text: string) {
+  const reports: ToolReport[] = [];
+  const errors: string[] = [];
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line) return;
+    const cells = line.split(/\t|,|;/).map((c) => c.trim());
+    const [id, openedS = '', closedS = '', cls = '', ...rest] = cells;
+    const opened = parseIsoDate(openedS);
+    if (!opened) {
+      if (i > 0 || reports.length) errors.push(`Line ${i + 1}: "${openedS}" isn't an opened date.`);
+      return;
+    }
+    let closed: string | null = null;
+    if (closedS) {
+      closed = parseIsoDate(closedS);
+      if (!closed) {
+        errors.push(`Line ${i + 1}: "${closedS}" isn't a closed date. Leave it blank for an open report.`);
+        return;
+      }
+      if (closed < opened) {
+        errors.push(`Line ${i + 1}: ${id || 'this report'} closes before it opens.`);
+        return;
+      }
+    }
+    const relevant = !/^non|^not|^nr$|^no$/i.test(cls);
+    reports.push({ id: id || `Line ${i + 1}`, opened, closed, relevant, description: rest.join(', ') });
+  });
+  return { reports, errors };
+}
+
+export function analyzeBacklog(all: ToolReport[], statusDate: string, relevantOnly: boolean) {
+  const reports = (relevantOnly ? all.filter((r) => r.relevant) : all).filter((r) => r.opened <= statusDate);
+  const openAt = (r: ToolReport, d: string) => r.opened <= d && (r.closed === null || r.closed > d);
+  const open = reports
+    .filter((r) => openAt(r, statusDate))
+    .map((r) => ({ ...r, age: daysBetween(r.opened, statusDate) }))
+    .sort((a, b) => b.age - a.age);
+  const closed = reports.filter((r) => r.closed !== null && r.closed <= statusDate);
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : null);
+
+  // Months from the first opened date to the status date; the last one ends at the status date.
+  const months: { label: string; end: string; opened: number; closed: number; open: number }[] = [];
+  if (reports.length) {
+    const first = reports.reduce((a, r) => (r.opened < a ? r.opened : a), statusDate);
+    let y = Number(first.slice(0, 4));
+    let m = Number(first.slice(5, 7)) - 1;
+    for (let guard = 0; guard < 120; guard++) {
+      const start = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+      if (start > statusDate) break;
+      const monthEnd = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
+      const end = monthEnd < statusDate ? monthEnd : statusDate;
+      const inMonth = (d: string | null) => d !== null && d >= start && d <= end;
+      months.push({
+        label: new Date(Date.UTC(y, m, 1)).toLocaleString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' }),
+        end,
+        opened: reports.filter((r) => inMonth(r.opened)).length,
+        closed: reports.filter((r) => inMonth(r.closed)).length,
+        open: reports.filter((r) => openAt(r, end)).length,
+      });
+      m++;
+      if (m === 12) {
+        m = 0;
+        y++;
+      }
+    }
+  }
+
+  const lastClosed = closed.reduce<string | null>((a, r) => (a === null || r.closed! > a ? r.closed! : a), null);
+  return {
+    total: reports.length,
+    open,
+    months,
+    aging: AGE_BUCKETS.map((b) => ({ ...b, count: open.filter((r) => r.age >= b.min && r.age <= b.max).length })),
+    meanDaysToClose: avg(closed.map((r) => daysBetween(r.opened, r.closed!))),
+    meanAgeOpen: avg(open.map((r) => r.age)),
+    closedCount: closed.length,
+    lastClosed,
+    daysSinceLastClose: lastClosed ? daysBetween(lastClosed, statusDate) : null,
+  };
+}
+
+export function generateFracasDax(relevantOnly: boolean): string {
+  const rel = relevantOnly;
+  const relFilter = rel ? `,\n        Reports[Classification] = "Relevant"` : '';
+  const relAnd = rel ? ` && Reports[Classification] = "Relevant"` : '';
+  return [
+    "-- Date table: 'Date'[Date] relates to Reports[OpenedDate] (active) and Reports[ClosedDate] (inactive)",
+    'Reports Opened =',
+    rel ? 'CALCULATE(COUNTROWS(Reports), Reports[Classification] = "Relevant")' : 'COUNTROWS(Reports)',
+    '',
+    'Reports Closed =',
+    'CALCULATE(',
+    '    COUNTROWS(Reports),',
+    `    USERELATIONSHIP('Date'[Date], Reports[ClosedDate])${rel ? ',\n    Reports[Classification] = "Relevant"' : ''}`,
+    ')',
+    '',
+    'Open Reports =',
+    "VAR AsOf = MAX('Date'[Date])",
+    'RETURN',
+    '    CALCULATE(',
+    '        COUNTROWS(Reports),',
+    "        REMOVEFILTERS('Date'),",
+    '        Reports[OpenedDate] <= AsOf,',
+    `        ISBLANK(Reports[ClosedDate]) || Reports[ClosedDate] > AsOf${relFilter}`,
+    '    )',
+    '',
+    "-- Age Buckets: an unrelated table with MinDays and MaxDays per bucket",
+    'Open Reports by Age =',
+    "VAR AsOf = MAX('Date'[Date])",
+    "VAR Lo = MIN('Age Buckets'[MinDays])",
+    "VAR Hi = MAX('Age Buckets'[MaxDays])",
+    'VAR OpenAtDate =',
+    '    FILTER(',
+    "        CALCULATETABLE(Reports, REMOVEFILTERS('Date')),",
+    '        Reports[OpenedDate] <= AsOf',
+    `            && (ISBLANK(Reports[ClosedDate]) || Reports[ClosedDate] > AsOf)${relAnd}`,
+    '    )',
+    'RETURN',
+    '    COUNTROWS(',
+    '        FILTER(',
+    '            OpenAtDate,',
+    '            VAR Age = DATEDIFF(Reports[OpenedDate], AsOf, DAY)',
+    '            RETURN Age >= Lo && Age <= Hi',
+    '        )',
+    '    )',
+    '',
+    'Mean Days to Close =',
+    'AVERAGEX(',
+    `    FILTER(Reports, NOT ISBLANK(Reports[ClosedDate])${relAnd}),`,
+    '    DATEDIFF(Reports[OpenedDate], Reports[ClosedDate], DAY)',
+    ')',
+    '',
+    'Mean Age of Open Reports =',
+    "VAR AsOf = MAX('Date'[Date])",
+    'RETURN',
+    '    AVERAGEX(',
+    '        FILTER(',
+    "            CALCULATETABLE(Reports, REMOVEFILTERS('Date')),",
+    '            Reports[OpenedDate] <= AsOf',
+    `                && (ISBLANK(Reports[ClosedDate]) || Reports[ClosedDate] > AsOf)${relAnd}`,
+    '        ),',
+    '        DATEDIFF(Reports[OpenedDate], AsOf, DAY)',
+    '    )',
+  ].join('\n');
+}

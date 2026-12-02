@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, ChartSpline, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, ChartSpline, ClipboardList, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
 
 // Shared by the /tools hub, the homepage tools section, and the nav's Tools menu.
 export interface Tool {
@@ -141,6 +141,17 @@ export const tools: Tool[] = [
     badge: 'Free · unlimited',
     icon: ChartSpline,
     iconName: 'chart-spline',
+  },
+  {
+    href: '/tools/fracas-backlog',
+    group: 'engineering',
+    area: 'quality',
+    title: 'FRACAS Backlog',
+    description:
+      'Paste failure reports with opened and closed dates for the open backlog by month, aging buckets, the oldest open reports, honest time to close, and the DAX.',
+    badge: 'Free · unlimited',
+    icon: ClipboardList,
+    iconName: 'clipboard-list',
   },
   {
     href: '/tools/weibull-analysis',

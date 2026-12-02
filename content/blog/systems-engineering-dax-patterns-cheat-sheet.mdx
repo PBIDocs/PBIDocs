@@ -267,7 +267,7 @@ RETURN
     )
 ```
 
-The date table relates to `OpenedDate` (active) and `ClosedDate` (inactive). `Open Reports` is the events-in-progress pattern: opened by the date and not closed by it, so a report counts in every month it stays open. Measure aging to `MAX('Date'[Date])`, not `TODAY()`, and show mean time to close next to the age of open reports, since an average over closed reports improves when the hard ones stay open. See [FRACAS](/docs/dax-patterns/fracas).
+The date table relates to `OpenedDate` (active) and `ClosedDate` (inactive). `Open Reports` is the events-in-progress pattern: opened by the date and not closed by it, so a report counts in every month it stays open. Measure aging to `MAX('Date'[Date])`, not `TODAY()`, and show mean time to close next to the age of open reports, since an average over closed reports improves when the hard ones stay open. See [FRACAS](/docs/dax-patterns/fracas), or paste reports into the [FRACAS Backlog](/tools/fracas-backlog) tool.
 
 ## Weibull Life Analysis (β, η, B10)
 

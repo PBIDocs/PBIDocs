@@ -15,6 +15,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-02',
     entries: [
       <>
+        New tool: <Link href="/tools/fracas-backlog">FRACAS Backlog</Link>. Paste failure reports with opened and
+        closed dates for opened against closed by month, the open backlog line, aging buckets, the oldest open reports,
+        mean time to close beside the age of what&apos;s still open, and the DAX, optionally for relevant reports only.
+      </>,
+      <>
         New: the <Link href="/docs/dax-patterns/fracas">FRACAS</Link> pattern for failure reports. Count reports open
         at any date with the events-in-progress pattern, chart opened against closed with USERELATIONSHIP, bucket open
         reports by age, and keep mean time to close honest by showing the open backlog beside it. The example
