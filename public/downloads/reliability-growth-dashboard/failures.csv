@@ -1,0 +1,20 @@
+FailureID,TestHours,Subsystem,Description,Classification
+F01,12,Pump,Shaft seal leak at startup,Relevant
+F02,46,Controller,Firmware watchdog reset under load,Relevant
+F03,71,Valve,Relief valve chatter above 180 bar,Relevant
+F04,147,Sensor,Pressure transducer drift out of tolerance,Relevant
+F05,188,Test stand,Facility power supply trip,Non-relevant
+F06,255,Pump,Bearing temperature exceedance,Relevant
+F07,351,Harness,Connector pin fretting,Relevant
+F08,443,Controller,ADC channel saturation,Relevant
+F09,594,Valve,Solenoid coil open circuit,Relevant
+F10,612,Test stand,Operator set wrong duty cycle,Non-relevant
+F11,721,Pump,Shaft seal leak at operating temperature,Relevant
+F12,935,Sensor,Temperature sensor intermittent,Relevant
+F13,1040,Test stand,Data recorder dropout,Non-relevant
+F14,1092,Controller,CAN bus timeout,Relevant
+F15,1213,Valve,Spool sticking after cold soak,Relevant
+F16,1513,Harness,Chafed cable at bracket,Relevant
+F17,1588,Test stand,Hydraulic supply hose burst,Non-relevant
+F18,1679,Pump,Inlet cavitation at high flow,Relevant
+F19,1934,Controller,Power stage overcurrent trip,Relevant

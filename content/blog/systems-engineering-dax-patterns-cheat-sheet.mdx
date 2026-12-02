@@ -248,7 +248,7 @@ RETURN
     IF(B < 1, POWER(Target * L * B, DIVIDE(1, 1 - B)))
 ```
 
-`Failures[TestHours]` is the cumulative test time at each relevant failure, and `Total Test Hours` is how long the test ran, which is usually past the last failure. β below 1 means the fixes are working. In a test-fix-test program, compare **instantaneous** MTBF with the requirement: cumulative MTBF (test hours ÷ failures) averages in failures that were fixed long ago. See [Reliability Growth (Crow-AMSAA)](/docs/dax-patterns/reliability-growth), or paste failure times into the [Reliability Growth Calculator](/tools/reliability-growth-calculator).
+`Failures[TestHours]` is the cumulative test time at each relevant failure, and `Total Test Hours` is how long the test ran, which is usually past the last failure. β below 1 means the fixes are working. In a test-fix-test program, compare **instantaneous** MTBF with the requirement: cumulative MTBF (test hours ÷ failures) averages in failures that were fixed long ago. See [Reliability Growth (Crow-AMSAA)](/docs/dax-patterns/reliability-growth) and [Build a Reliability Growth Dashboard](/tutorials/build-a-reliability-growth-dashboard), or paste failure times into the [Reliability Growth Calculator](/tools/reliability-growth-calculator).
 
 ## Weibull Life Analysis (β, η, B10)
 

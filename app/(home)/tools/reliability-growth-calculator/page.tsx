@@ -42,7 +42,11 @@ export default function ReliabilityGrowthCalculatorPage() {
           <Link href="/docs/dax-patterns/reliability-growth" className="text-fd-primary hover:underline">
             Reliability Growth (Crow-AMSAA)
           </Link>{' '}
-          for the measures and the mistakes to avoid. For fielded assets with a steady failure rate, use the{' '}
+          for the measures and the mistakes to avoid, and the{' '}
+          <Link href="/tutorials/build-a-reliability-growth-dashboard" className="text-fd-primary hover:underline">
+            reliability growth tutorial
+          </Link>{' '}
+          to build the full report. For fielded assets with a steady failure rate, use the{' '}
           <Link href="/tools/reliability-calculator" className="text-fd-primary hover:underline">
             Reliability Calculator
           </Link>

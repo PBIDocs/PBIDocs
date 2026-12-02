@@ -26,6 +26,7 @@ import {
   ChartLine,
   ChartColumnDecreasing,
   ChartScatter,
+  ChartSpline,
   Weight,
   Dumbbell,
   GraduationCap,
@@ -212,6 +213,12 @@ const engineeringTutorials = [
     title: 'TPM Mass Budget',
     hook: 'Never over the 500 kg limit, yet amber from PDR: 8.0% margin at CDR against a 9% plan.',
     icon: Weight,
+  },
+  {
+    href: '/tutorials/build-a-reliability-growth-dashboard',
+    title: 'Reliability Growth',
+    hook: 'Cumulative MTBF said 133 hours against a 250-hour requirement. The design was at 220, about 770 test hours away.',
+    icon: ChartSpline,
   },
 ];
 

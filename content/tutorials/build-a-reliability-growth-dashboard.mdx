@@ -1,0 +1,300 @@
+---
+title: "Build a Reliability Growth (Crow-AMSAA) Dashboard in Power BI"
+description: "An end-to-end tutorial for reliability and test engineers: fit the Crow-AMSAA model to a test-fix-test failure log in DAX, compare instantaneous and cumulative MTBF with the requirement, project the test hours left, and refit at each test review."
+date: "2026-12-02"
+tags: ["Tutorial", "DAX", "Data Modeling"]
+faq:
+  - question: "What is reliability growth?"
+    answer: "The improvement in a design's reliability during a test-fix-test program, as failures are found, their causes are fixed, and testing continues. If the fixes work, failures arrive further and further apart, and the design's MTBF rises over the course of the test."
+  - question: "What is the Crow-AMSAA model?"
+    answer: "A model for reliability growth in which the expected number of failures after t cumulative test hours is lambda times t to the power beta. Beta below 1 means failures are arriving more slowly, so reliability is growing; about 1 means no growth; above 1 means it's getting worse."
+  - question: "What is the difference between instantaneous and cumulative MTBF?"
+    answer: "Cumulative MTBF is total test hours divided by total failures: the whole test, averaged, including failures whose causes were fixed long ago. Instantaneous MTBF is the fitted model's value at the end of the test: the reliability of the design as it stands now. For a growing design it's the one to compare with the requirement."
+  - question: "Which failures should be counted in a reliability growth analysis?"
+    answer: "Only relevant failures, as defined by the program's failure definition and scoring criteria. Failures caused by test equipment, facility problems, or operator error are normally classed as non-relevant and left out of the fit, though they stay in the log."
+---
+
+A new design on test fails, gets a fix, and goes back on test. Do that enough times and the question at every test review is the same: are the fixes working, how reliable is the design **now**, and how much more testing will it take to meet its MTBF requirement? Total hours divided by total failures can't answer that: it averages in every failure from the first day of testing, including the ones that were fixed months ago.
+
+```text
+Failure log (test hours at each failure, classified relevant or not)
+        |
+        | Crow-AMSAA fit: beta and lambda, by maximum likelihood
+        |
+Instantaneous MTBF (the design today)  vs  cumulative MTBF (the test, averaged)
+        |
+        | compared with the MTBF requirement
+        |
+Test hours to reach it, and how the estimate has moved at each test review
+```
+
+Download the data: [failures.csv](/downloads/reliability-growth-dashboard/failures.csv) and [checkpoints.csv](/downloads/reliability-growth-dashboard/checkpoints.csv).
+
+---
+
+## What You're Building
+
+A one-page reliability growth dashboard for a test review:
+
+- Is reliability growing, and how fast?
+- What MTBF has the design reached, compared with the 250-hour requirement?
+- How many more test hours will it need at the current rate of fixes?
+- How has that estimate moved since the previous reviews?
+
+```text
++------------------------------------------------------------------+
+|  Growth Beta  |  Instantaneous MTBF  |  Cumulative MTBF  |  Hours left  |
++------------------------------------------------------------------+
+|  Growth curve: cumulative MTBF, fitted MTBF, projection, requirement |
++------------------------------------------------------------------+
+|  Test reviews: failures, beta, MTBF, and projection at each one     |
++------------------------------------------------------------------+
+```
+
+---
+
+## Step 1: The Raw Data
+
+A prototype hydraulic power unit on a 2,000-hour test-fix-test program, with an MTBF requirement of 250 hours. Every failure was logged with the cumulative test hours on the clock when it happened, then scored against the program's failure definition.
+
+`failures.csv` has 19 failures. 15 are **relevant**: failures of the unit itself. The other 4 are **non-relevant**: a facility power trip, an operator error, a data recorder dropout, and a burst hose on the test stand's own supply.
+
+```text
+FailureID,TestHours,Subsystem,Description,Classification
+F01,12,Pump,Shaft seal leak at startup,Relevant
+F02,46,Controller,Firmware watchdog reset under load,Relevant
+F03,71,Valve,Relief valve chatter above 180 bar,Relevant
+F04,147,Sensor,Pressure transducer drift out of tolerance,Relevant
+F05,188,Test stand,Facility power supply trip,Non-relevant
+...
+F19,1934,Controller,Power stage overcurrent trip,Relevant
+```
+
+`checkpoints.csv` lists the four test reviews, held every 500 test hours:
+
+```text
+Checkpoint,TestHours
+Review 1,500
+Review 2,1000
+Review 3,1500
+Review 4,2000
+```
+
+The test ran to 2,000 hours, 66 hours past the last failure. Those 66 failure-free hours count too.
+
+---
+
+## Step 2: Load the Tables
+
+Load both files with **Get Data > Text/CSV**. Set `TestHours` to **Decimal Number** in both, and rename the tables `Failures` and `Checkpoints`.
+
+Don't relate them. `Checkpoints` says how far into the test to look, and the measures use it to filter `Failures` themselves: a checkpoint at 1,000 hours needs every failure **up to** 1,000 hours, which a relationship on matching values can't express.
+
+Set `Checkpoints[Checkpoint]` to sort by `Checkpoints[TestHours]` (**Column tools > Sort by column**), so the reviews appear in order.
+
+---
+
+## Step 3: Test Hours and Relevant Failures
+
+Every other measure builds on these two. `Test Hours` is how far into the test the analysis looks: the checkpoint on a row of a table, or, with no checkpoint filtered, the latest one.
+
+```dax lineNumbers
+Test Hours =
+MAX(Checkpoints[TestHours])
+
+Relevant Failures =
+VAR T = [Test Hours]
+RETURN
+    CALCULATE(
+        COUNTROWS(Failures),
+        Failures[Classification] = "Relevant",
+        Failures[TestHours] <= T
+    )
+
+MTBF Requirement = 250
+```
+
+On a card, `Test Hours` is 2,000 and `Relevant Failures` is 15. Non-relevant failures stay in the table, where they're still useful for fixing the test stand, but never reach the fit.
+
+---
+
+## Step 4: Fit the Growth Model
+
+For a test that ran to `T` hours, the Crow-AMSAA maximum likelihood estimates are `β = n / Σ ln(T / tᵢ)` and `λ = n / T^β`. In DAX:
+
+```dax lineNumbers
+Growth Beta =
+VAR T = [Test Hours]
+VAR N = [Relevant Failures]
+VAR LogSum =
+    SUMX(
+        FILTER(Failures, Failures[Classification] = "Relevant" && Failures[TestHours] <= T),
+        LN(DIVIDE(T, Failures[TestHours]))
+    )
+RETURN
+    DIVIDE(N, LogSum)
+
+Growth Lambda =
+DIVIDE([Relevant Failures], POWER([Test Hours], [Growth Beta]))
+```
+
+`FILTER` keeps the same failures `Relevant Failures` counted, so `N` and the sum always describe the same set. `T` is read into a variable before the iteration, so it stays the checkpoint's hours rather than being re-evaluated for each failure row.
+
+`Growth Beta` comes out at **0.61**. Below 1, so failures are arriving more slowly as the test goes on: the fixes are working.
+
+---
+
+## Step 5: Instantaneous MTBF and the Projection
+
+```dax lineNumbers
+Cumulative MTBF =
+DIVIDE([Test Hours], [Relevant Failures])
+
+Instantaneous MTBF =
+DIVIDE([Test Hours], [Relevant Failures] * [Growth Beta])
+
+Test Hours to Reach Target =
+VAR Target = [MTBF Requirement]
+VAR B = [Growth Beta]
+VAR L = [Growth Lambda]
+RETURN
+    IF(B < 1, POWER(Target * L * B, DIVIDE(1, 1 - B)))
+
+Additional Test Hours =
+VAR Reach = [Test Hours to Reach Target]
+RETURN
+    IF(NOT ISBLANK(Reach), MAX(0, Reach - [Test Hours]))
+```
+
+```text
+Cumulative MTBF        2,000 / 15            = 133 h
+Instantaneous MTBF     2,000 / (15 × 0.61)   = 220 h
+Requirement reached at about 2,773 test hours: 773 more
+```
+
+Cumulative MTBF alone makes the program look barely halfway to its 250-hour requirement. The design as it stands is at 220 hours, and on the current rate of fixes, about 770 more test hours should get it there. The [Reliability Growth (Crow-AMSAA)](/docs/dax-patterns/reliability-growth) pattern page shows where each formula comes from.
+
+---
+
+## Step 6: The Growth Curve
+
+A line chart needs an axis of test hours that the failure data doesn't filter. Create it as a calculated table, and leave it unrelated:
+
+```dax lineNumbers
+Hours Axis =
+GENERATESERIES(0, 3000, 100)
+```
+
+Then one measure for each line. The fitted curve is split at the end of the test, so the projection can be drawn dashed:
+
+```dax lineNumbers
+Cumulative MTBF at Hours =
+VAR H = MAX('Hours Axis'[Value])
+VAR N =
+    CALCULATE(
+        COUNTROWS(Failures),
+        Failures[Classification] = "Relevant",
+        Failures[TestHours] <= H
+    )
+RETURN
+    IF(H <= [Test Hours], DIVIDE(H, N))
+
+Fitted MTBF at Hours =
+VAR H = MAX('Hours Axis'[Value])
+VAR B = [Growth Beta]
+VAR L = [Growth Lambda]
+RETURN
+    IF(H > 0 && H <= [Test Hours], DIVIDE(POWER(H, 1 - B), L * B))
+
+Projected MTBF at Hours =
+VAR H = MAX('Hours Axis'[Value])
+VAR B = [Growth Beta]
+VAR L = [Growth Lambda]
+RETURN
+    IF(H >= [Test Hours], DIVIDE(POWER(H, 1 - B), L * B))
+```
+
+`Cumulative MTBF at Hours` is blank before the first failure, since `DIVIDE` returns blank when `N` is 0. Both fitted measures include the 2,000-hour point, so the solid and dashed lines meet.
+
+<ReliabilityGrowthDiagram />
+
+---
+
+## Step 7: Refit at Each Test Review
+
+Put `Checkpoints[Checkpoint]` on the rows of a table with `[Relevant Failures]`, `[Growth Beta]`, `[Cumulative MTBF]`, `[Instantaneous MTBF]`, and `[Test Hours to Reach Target]`. Each row's `Test Hours` is that checkpoint's hours, so every measure refits the model with only the failures known at the time:
+
+| Review | Test hours | Failures | β | Cumulative MTBF | Instantaneous MTBF | Requirement reached at |
+|---|---:|---:|---:|---:|---:|---:|
+| Review 1 | 500 | 7 | 0.67 | 71 h | 107 h | 6,657 h |
+| Review 2 | 1,000 | 10 | 0.62 | 100 h | 162 h | 3,101 h |
+| Review 3 | 1,500 | 12 | 0.58 | 125 h | 217 h | 2,106 h |
+| Review 4 | 2,000 | 15 | 0.61 | 133 h | 220 h | 2,773 h |
+
+The projection is a planning estimate, and this table shows why. At Review 3, the requirement looked about 600 hours away. Three more failures in the next 500 hours, a cavitation problem, a chafed cable, and an overcurrent trip, kept the instantaneous MTBF nearly flat, and the projection moved out to 2,773. Show the reviews side by side, and a program office can see whether the finish line is holding still.
+
+---
+
+## Step 8: Lay Out the Report
+
+```text
+Page: "Reliability Growth"
+
+Row 1 (cards):
+  [Growth Beta]  [Instantaneous MTBF]  [Cumulative MTBF]  [Additional Test Hours]
+
+Row 2 (line chart):
+  X-axis: 'Hours Axis'[Value] (continuous)
+  Y-axis: [Cumulative MTBF at Hours], [Fitted MTBF at Hours], [Projected MTBF at Hours]
+  Constant line at 250, or [MTBF Requirement] as a fourth line
+  Format: Projected MTBF at Hours dashed
+
+Row 3 (table):
+  Checkpoints[Checkpoint], [Relevant Failures], [Growth Beta], [Cumulative MTBF],
+  [Instantaneous MTBF], [Test Hours to Reach Target]
+```
+
+Format `Growth Beta` with two decimal places and the MTBF and hours measures as whole numbers. To show the curve as it looked at an earlier review, add a single-select slicer on `Checkpoints[Checkpoint]` and use **Format > Edit interactions** to stop it filtering the review table: the cards and the chart then refit at the selected checkpoint.
+
+See [Charts](/docs/visuals/charts) for line formatting and [Slicers](/docs/visuals/slicers) for edit interactions.
+
+---
+
+## Common Mistakes
+
+### Counting Non-Relevant Failures
+
+Fit all 19 failures, test stand problems included, and instantaneous MTBF drops from 220 to 162 hours, with the requirement pushed out to about 7,000 test hours. The design gets blamed for the facility. Score every failure before it reaches the fit, and keep the classification in the table so the decision is visible.
+
+### Using the Last Failure as the End of the Test
+
+`Test Hours` is how long the unit has run, not when it last failed. Ending the test at the last failure, 1,934 hours, throws away 66 failure-free hours: instantaneous MTBF falls to 208 hours, and the projection moves out to about 3,100 hours.
+
+### Reporting Cumulative MTBF Against the Requirement
+
+At 133 hours, cumulative MTBF says the design is about half way to 250. It's an honest average of the test so far, but for a design that's being fixed as it goes, it describes configurations that no longer exist.
+
+### Treating the Projection as a Promise
+
+The projection assumes fixes keep coming at the same rate. Review 3 projected 2,106 hours; Review 4 projected 2,773. Refit at every review, and fit a new curve after a major redesign or a change in test conditions.
+
+---
+
+## Tutorial Checklist
+
+- `Failures` has the cumulative test hours at each failure and a relevant or non-relevant classification.
+- Every measure counts only relevant failures up to `Test Hours`.
+- `Test Hours` is how long the test has run, not the last failure time.
+- Instantaneous MTBF, not cumulative, is compared with the requirement.
+- The review table shows how β and the projection have moved, checkpoint by checkpoint.
+
+---
+
+## Next Steps
+
+- [Reliability Growth Calculator](/tools/reliability-growth-calculator): paste your own failure times for β, both MTBFs, the hours to your requirement, the curve, and the DAX
+- [Reliability Growth (Crow-AMSAA)](/docs/dax-patterns/reliability-growth) — the measures on their own, and where they come from
+- [Build a Reliability (MTBF/MTTR) Dashboard in Power BI](/tutorials/build-a-reliability-mtbf-mttr-dashboard) — MTBF and availability once the design is in service
+- [Build a Weibull Reliability Dashboard](/tutorials/build-a-weibull-reliability-dashboard) — life data for parts that wear out
+- [Build an FMEA Dashboard in Power BI](/tutorials/build-an-fmea-dashboard) — rank the failure modes behind the fixes
+- [Systems & Program Engineering DAX Patterns Cheat Sheet](/blog/systems-engineering-dax-patterns-cheat-sheet)
