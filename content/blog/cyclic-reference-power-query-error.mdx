@@ -1,0 +1,117 @@
+---
+title: "Power Query Error: A Cyclic Reference Was Encountered During Evaluation"
+description: "Expression.Error: A cyclic reference was encountered during evaluation means a step needs its own result to compute itself. The usual culprits: a query that uses its own name inside its steps, a step pointing at itself or a later step, or two queries that reference each other."
+date: "2026-12-03"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "Expression.Error: A cyclic reference was encountered during evaluation."
+faq:
+  - question: "What does \"A cyclic reference was encountered during evaluation\" mean?"
+    answer: "To calculate some value, Power Query needs that same value first. A step refers to itself, directly or through other steps or queries, so there's no order in which it could be evaluated."
+  - question: "Why can't I use the query's own name inside one of its steps?"
+    answer: "A query's name means its final result. A step inside the query that refers to the query by name is asking for the result that the step itself is part of. Refer to an earlier step by its step name instead, such as #\"Changed Type\"[Amount]."
+  - question: "How do I find which queries reference each other?"
+    answer: "In Power Query Editor, View > Query Dependencies draws every query and what it reads from. Two queries that point at each other, directly or through a third, are the cycle."
+  - question: "Is this the same as a circular dependency in DAX?"
+    answer: "It's the same idea in a different engine. DAX reports a circular dependency between calculated columns or tables in the model; Power Query reports a cyclic reference between steps or queries before anything is loaded."
+---
+
+The full error reads:
+
+```text
+Expression.Error: A cyclic reference was encountered during evaluation.
+```
+
+There's no column name or step name in it, which is what makes it hard to track down. It means one thing: to work out some value, Power Query needs that same value first. A step refers back to itself, either directly, through other steps, or through other queries.
+
+Three patterns cause almost all of them.
+
+---
+
+## Cause 1: The Query Uses Its Own Name
+
+This is the most common, because it looks so reasonable. A query named `Sales` adds a share-of-total column:
+
+```powerquery lineNumbers
+let
+    Source = Csv.Document(File.Contents("C:\Data\sales.csv"), [Delimiter = ","]),
+    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"Amount", type number}}),
+    #"Added Share" = Table.AddColumn(
+        #"Changed Type",
+        "Share",
+        each [Amount] / List.Sum(Sales[Amount])
+    )
+in
+    #"Added Share"
+```
+
+Inside its own steps, `Sales` doesn't mean "the table so far". It means the query's **final result**, which is `#"Added Share"`, the step being calculated. To add the column, Power Query needs the total of `Sales`, which needs the column. That's the cycle.
+
+**Fix:** refer to an earlier **step**, not the query. Working out the total once, in its own step, also stops it being recalculated for every row:
+
+```powerquery lineNumbers
+    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"Amount", type number}}),
+    Total = List.Sum(#"Changed Type"[Amount]),
+    #"Added Share" = Table.AddColumn(#"Changed Type", "Share", each [Amount] / Total)
+```
+
+The same mistake turns up as `Sales[Start Date]` in a custom column on the `Sales` query, meant as "this row's start date". A column reference like that is the whole column as a list. Inside `each`, write `[Start Date]` for the current row's value. See [Table.AddColumn()](/docs/power-query/table-addcolumn).
+
+---
+
+## Cause 2: A Step That Points at Itself, or at a Later Step
+
+Every step names the step it builds on. When that name is wrong, the chain can loop:
+
+```powerquery lineNumbers
+#"Filtered Rows" = Table.SelectRows(#"Filtered Rows", each [Amount] > 0)
+```
+
+This happens after editing a formula by hand, copying a step from another query, or renaming steps: the step now builds on itself. It can also loop through two steps, where an earlier step was changed to read from a later one that already reads from it.
+
+**Fix:** open **Advanced Editor** and read the first argument of each step from the top. Each one should name the step directly above it, unless there's a reason to branch from further back. The step whose input is itself, or a step below it, is the one to change.
+
+---
+
+## Cause 3: Two Queries That Reference Each Other
+
+Query references can loop too. `Orders` merges in `Customers` to get each customer's region, and `Customers` was later given a step that merges in `Orders` to count each customer's orders:
+
+```text
+Orders     --reads-->  Customers
+Customers  --reads-->  Orders        <- cycle
+```
+
+Each query needs the other's result before it can finish.
+
+**Fix:** in Power Query Editor, choose **View > Query Dependencies** to see every query and the queries it reads from; the cycle is the loop in the diagram. Then break it by making one side read from something that doesn't depend on the other: a **staging query** that loads the raw source with no merges, referenced by both. Often the count belongs in the model anyway, as a DAX measure over the relationship, rather than as a merge in Power Query. See [Reference vs. Duplicate](/docs/power-query/reference-vs-duplicate) and [Merge Queries](/docs/power-query/merge-queries).
+
+---
+
+## Finding It When Nothing Stands Out
+
+- Click down the **Applied Steps** pane: the first step whose preview shows the error is in the cycle, or reads from a step that is.
+- Search the **Advanced Editor** for the query's own name. Any match inside the `let` is Cause 1.
+- Open **Query Dependencies** if the query reads from any other query.
+
+---
+
+## Common Mistakes
+
+**Using the query name as shorthand for "the table so far".** Inside its own steps, the name always means the finished query. Use the step name.
+
+**Writing `Table[Column]` inside `each` to get the current row.** That's the whole column. The current row's value is `[Column]`.
+
+**Merging two queries in both directions.** Decide which one is the lookup, and keep the lookup free of references back to the other.
+
+---
+
+## Next Steps
+
+- [Table.AddColumn()](/docs/power-query/table-addcolumn) — `each`, the current row, and referencing earlier steps
+- [M Language](/docs/power-query/m-language) — how `let`, step names, and query names fit together
+- [Reference vs. Duplicate](/docs/power-query/reference-vs-duplicate) — staging queries that other queries build on
+- [How to Fix a Circular Dependency Error in DAX](/blog/fix-circular-dependency-dax) — the model-side version of the same problem
+- [Power Query Error: The Column of the Table Wasn't Found](/blog/column-of-the-table-wasnt-found-error)

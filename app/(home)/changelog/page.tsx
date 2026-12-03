@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-03',
     entries: [
       <>
+        New error guide:{' '}
+        <Link href="/blog/cyclic-reference-power-query-error">A Cyclic Reference Was Encountered During Evaluation</Link>
+        . The query that uses its own name inside a custom column, the step that points at itself, and two queries that
+        merge each other, with how to find the loop in Query Dependencies.
+      </>,
+      <>
         New error guide: <Link href="/blog/could-not-find-file-error">DataSource.Error: Could Not Find File</Link>.
         Five causes, from a moved file and another person&apos;s C: drive to a synced OneDrive path the service
         can&apos;t see, a mapped drive the gateway can&apos;t see, and Excel&apos;s temporary lock files in a folder
