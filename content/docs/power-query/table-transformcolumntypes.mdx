@@ -53,6 +53,18 @@ Explicit culture     -> parses using that locale's actual number/date format
 
 Supplying `culture` explicitly is the difference between a conversion that happens to work because the source's format matches the default, and one that's correct regardless of what locale the machine running the refresh is set to.
 
+The third argument can also be a record, with a `Culture` field and a `MissingField` field that says what to do when a listed column doesn't exist, instead of raising an error:
+
+```powerquery lineNumbers
+#"Changed Type" = Table.TransformColumnTypes(
+    Source,
+    {{"Amount", type number}, {"Discount", type number}},
+    [Culture = "de-DE", MissingField = MissingField.Ignore]
+)
+```
+
+`MissingField.Ignore` skips a missing column, and `MissingField.UseNull` adds it, full of nulls. The record form is newer than the rest of the function, so older versions of Power BI Desktop and Excel may reject it. See [The Column of the Table Wasn't Found](/blog/column-of-the-table-wasnt-found-error).
+
 ---
 
 ## Table.TransformColumnTypes vs. Table.TransformColumns

@@ -12,6 +12,20 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-03',
+    entries: [
+      <>
+        New error guide:{' '}
+        <Link href="/blog/column-of-the-table-wasnt-found-error">The Column of the Table Wasn&apos;t Found</Link>. Why
+        the automatic Changed Type step breaks when a source column is renamed, three other causes, when
+        MissingField.Ignore helps and when it hides the problem, and the refresh-time version, &quot;column does not
+        exist in the rowset&quot;.{' '}
+        <Link href="/docs/power-query/table-transformcolumntypes">Table.TransformColumnTypes</Link> now covers the
+        record form of its third argument, with MissingField.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-02',
     entries: [
       <>

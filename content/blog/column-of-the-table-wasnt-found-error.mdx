@@ -1,0 +1,168 @@
+---
+title: "Power Query Error: The Column of the Table Wasn't Found"
+description: "Expression.Error: The column 'X' of the table wasn't found means a step names a column that the source no longer has, usually in the auto-generated Changed Type step. Here's how to find it, fix it, make the query survive the next change, and fix the refresh-time version, 'column does not exist in the rowset'."
+date: "2026-12-03"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "Expression.Error: The column 'Sales Amount' of the table wasn't found."
+faq:
+  - question: "What does \"The column of the table wasn't found\" mean in Power Query?"
+    answer: "A step in the query refers to a column by name, and the table at that step has no column with that name. It almost always means the source changed: a column was renamed, removed, or its header row moved, while the query's steps still use the old name."
+  - question: "Why does the Changed Type step break when a source column is renamed?"
+    answer: "Power Query generates the Changed Type step with every column's name written into it. When one of those names stops existing in the source, Table.TransformColumnTypes can't find it and the step fails, even if no later step uses that column."
+  - question: "Can I make Power Query ignore a missing column?"
+    answer: "Yes. Table.SelectColumns, Table.RemoveColumns, and Table.RenameColumns take an optional MissingField.Ignore or MissingField.UseNull argument, and Table.TransformColumnTypes accepts a MissingField field in a record as its third argument. Use it only for columns that are genuinely optional, since it hides the change rather than fixing it."
+  - question: "What does \"column does not exist in the rowset\" mean?"
+    answer: "It's the refresh-time version of the same problem. The published semantic model still expects a column that the query no longer returns, usually because the source renamed it. Refresh the file in Power BI Desktop so the model picks up the new columns, fix anything that used the old name, and republish."
+---
+
+The full error reads:
+
+```text
+Expression.Error: The column 'Sales Amount' of the table wasn't found.
+Details:
+    Sales Amount
+```
+
+A step in the query names a column, and by the time that step runs, the table has no column with that name. The query didn't change; the **source** did. Someone renamed a header in the spreadsheet, a database view dropped a column, or an export started adding a title row above the headers.
+
+Click down the **Applied Steps** pane until the preview turns into the error: the failing step is the first one that shows it. Most of the time it's the one Power Query added for you.
+
+---
+
+## Cause 1: The Automatic Changed Type Step
+
+When Power Query loads a file, it adds a **Changed Type** step that sets a type for every column, with every column's name written into it:
+
+```powerquery lineNumbers
+#"Changed Type" = Table.TransformColumnTypes(
+    #"Promoted Headers",
+    {
+        {"Order Date", type date},
+        {"Region", type text},
+        {"Sales Amount", type number},
+        {"Discount", type number}
+    }
+)
+```
+
+If the source renames `Sales Amount` to `Net Sales`, this step fails, even if nothing later in the query uses that column. It's the most common way to hit this error, because the step lists columns you never chose to depend on.
+
+**Fix:** if the rename is permanent, update the name in the step: click the gear icon or edit it in the formula bar. If the column is gone for good, delete its line.
+
+If you only need some of the columns, a sturdier pattern is to select those columns first and type only them:
+
+```powerquery lineNumbers
+#"Kept Columns" = Table.SelectColumns(
+    #"Promoted Headers",
+    {"Order Date", "Region", "Sales Amount"}
+),
+#"Changed Type" = Table.TransformColumnTypes(
+    #"Kept Columns",
+    {{"Order Date", type date}, {"Region", type text}, {"Sales Amount", type number}}
+)
+```
+
+New or renamed columns you don't use no longer break anything, and a change to a column you **do** use fails at one clear step, the select, rather than somewhere further down.
+
+---
+
+## Cause 2: A Rename Step for a Column That's Already Renamed
+
+Microsoft's own example of this error: a query renames `Column` to `Date`, and then the source file starts arriving with `Date` as its header. The rename step can't find `Column` any more.
+
+```powerquery lineNumbers
+#"Renamed Columns" = Table.RenameColumns(Source, {{"Column", "Date"}})
+```
+
+**Fix:** remove the rename step, since the source now does it for you. If the source sends either name depending on who exported it, tell the rename to skip a missing column instead of failing:
+
+```powerquery lineNumbers
+#"Renamed Columns" = Table.RenameColumns(Source, {{"Column", "Date"}}, MissingField.Ignore)
+```
+
+---
+
+## Cause 3: The Header Row Moved
+
+If an export starts putting a title or a blank line above the headers, **Use First Row as Headers** promotes the wrong row. The table's columns become `Column1`, `Column2`, and so on, or the title text, and every step after it that names a real column fails.
+
+Look at the **Promoted Headers** step's preview: if the column names are wrong there, skip the extra rows before promoting.
+
+```powerquery lineNumbers
+#"Skipped Title" = Table.Skip(Source, 1),
+#"Promoted Headers" = Table.PromoteHeaders(#"Skipped Title", [PromoteAllScalars = true])
+```
+
+See [Table.FirstN() & Table.Skip()](/docs/power-query/table-firstn-skip).
+
+---
+
+## Cause 4: A Name That Only Looks the Same
+
+Column names in M are case-sensitive and include spaces. `Sales Amount`, `Sales amount`, and `Sales Amount ` with a trailing space are three different columns, and the preview grid shows them all the same way.
+
+**Fix:** clean the names once, right after the headers are promoted, so the rest of the query sees consistent names:
+
+```powerquery lineNumbers
+#"Clean Names" = Table.TransformColumnNames(#"Promoted Headers", Text.Trim)
+```
+
+---
+
+## Letting a Column Be Missing on Purpose
+
+When a column is genuinely optional, some sources have it and some don't, the column functions can be told what to do instead of failing:
+
+```powerquery lineNumbers
+-- Keep the column list fixed: a missing column comes back full of nulls
+Table.SelectColumns(Source, {"Order Date", "Region", "Discount"}, MissingField.UseNull)
+
+-- Type the columns that exist, and skip any that don't
+Table.TransformColumnTypes(
+    Source,
+    {{"Order Date", type date}, {"Discount", type number}},
+    [MissingField = MissingField.Ignore]
+)
+```
+
+`Table.SelectColumns`, `Table.RemoveColumns`, and `Table.RenameColumns` take `MissingField.Ignore` or `MissingField.UseNull` as an optional last argument. `Table.TransformColumnTypes` takes it as a field of a record in its third argument, the one that otherwise holds the culture; that form is newer, so an older version of Power BI Desktop or Excel may not support it.
+
+Use it sparingly. `Ignore` doesn't fix a renamed column, it just stops this step noticing: the column keeps its new name with no type, and the next step that uses the old name fails with a less obvious error. See [Table.SelectColumns() and MissingField](/docs/power-query/table-selectcolumns).
+
+`Table.SelectColumns` reports the same problem in different words: *The field 'Sales Amount' of the record wasn't found.* The causes and fixes are the same; see [The Field Wasn't Found](/blog/power-query-expression-error-field-not-found).
+
+---
+
+## The Refresh-Time Version: Column Does Not Exist in the Rowset
+
+A scheduled refresh in the Power BI service can fail with this instead, even though the file refreshes fine in Desktop:
+
+```text
+The 'Sales Amount' column does not exist in the rowset.
+```
+
+Here the query itself may run without error, for example when it has no step that names the column, but the **semantic model** in the service still has a `Sales Amount` column that the query no longer returns. A refresh in the service loads data into the model's existing columns; it doesn't change which columns the model has.
+
+**Fix:** open the file in Power BI Desktop and refresh it. Desktop picks up the new column names, and any measure or visual that used the old name will now show an error, which is the list of things to update. Fix those, then republish. If the source rename was a mistake, putting the original name back in the source also clears it.
+
+---
+
+## Common Mistakes
+
+**Deleting the Changed Type step and moving on.** The error goes away, but every column loads as text or `any`: dates stop sorting as dates, and numbers stop summing. Replace it with a type step for the columns you actually use.
+
+**Using MissingField.Ignore on a column the report needs.** It turns a clear error at the right step into a missing column or a wrong total further on. Keep it for columns that are genuinely optional.
+
+**Fixing only the published copy.** Editing the query in the service, or refreshing again, doesn't change the model's columns. Fix the file in Desktop and republish it.
+
+---
+
+## Next Steps
+
+- [Power Query Error: The Field Wasn't Found](/blog/power-query-expression-error-field-not-found) — the record version of this error, and finding the failing step
+- [Table.SelectColumns() and MissingField](/docs/power-query/table-selectcolumns)
+- [Table.TransformColumnTypes()](/docs/power-query/table-transformcolumntypes)
+- [Error Handling in Power Query](/docs/power-query/error-handling)
+- [Why Scheduled Refresh Turned Off](/blog/scheduled-refresh-turned-off)

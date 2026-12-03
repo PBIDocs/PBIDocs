@@ -75,7 +75,7 @@ This week: source was rebuilt, column is now [CustID]
 Query still expects [CustomerID] -> error
 ```
 
-**Fix:** update the query to match the new source schema. If this is likely to keep happening, consider making the query more defensive (see below) rather than chasing it every time.
+**Fix:** update the query to match the new source schema. When the source changes like this, steps such as **Changed Type** usually fail first, with the table version of this message: *The column 'CustomerID' of the table wasn't found*. See [The Column of the Table Wasn't Found](/blog/column-of-the-table-wasnt-found-error) for that version. If this is likely to keep happening, consider making the query more defensive (see below) rather than chasing it every time.
 
 ## Cause 4: A Merge or Expand Step Referenced the Wrong Column
 
@@ -120,6 +120,7 @@ If a query worked yesterday and fails today with no edits, check the source's ac
 
 ## Next Steps
 
+- [The Column of the Table Wasn't Found](/blog/column-of-the-table-wasnt-found-error) — the table version of this error, from Changed Type and rename steps, and the refresh-time "does not exist in the rowset"
 - [Power Query Editor](/docs/power-query/editor)
 - [Merge Queries](/docs/power-query/merge-queries)
 - [M Language](/docs/power-query/m-language)
