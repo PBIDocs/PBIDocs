@@ -15,6 +15,17 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-03',
     entries: [
       <>
+        Two more error guides.{' '}
+        <Link href="/blog/value-cannot-be-determined-no-current-row-error">
+          The Value Cannot Be Determined, No Current Row
+        </Link>{' '}
+        reads the message&apos;s missing table name as the clue: a measure that doesn&apos;t exist, or a bare column used
+        like a measure, with how it differs from its two lookalike errors.{' '}
+        <Link href="/blog/external-table-not-in-expected-format-error">External Table Is Not in the Expected Format</Link>{' '}
+        covers HTML and text exports named .xls, badly written and protected workbooks, and finding the one bad file in
+        a folder.
+      </>,
+      <>
         New error guide:{' '}
         <Link href="/blog/cyclic-reference-power-query-error">A Cyclic Reference Was Encountered During Evaluation</Link>
         . The query that uses its own name inside a custom column, the step that points at itself, and two queries that

@@ -1,0 +1,126 @@
+---
+title: "DAX Error: The Value Cannot Be Determined, No Current Row"
+description: "The value for 'X' cannot be determined. Either 'X' doesn't exist, or there is no current row for a column named 'X' usually means a measure name is misspelled or gone, or a bare [Column] is being used like a measure. Here's how to tell which, and the related 'cannot be found or may not be used in this expression'."
+date: "2026-12-03"
+tags: ["DAX", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "The value for 'Sales Amnt' cannot be determined. Either 'Sales Amnt' doesn't exist, or there is no current row for a column named 'Sales Amnt'."
+faq:
+  - question: "What does \"Either 'X' doesn't exist, or there is no current row for a column named 'X'\" mean?"
+    answer: "A reference in square brackets with no table name, like [Sales Amnt], is read as a measure first. DAX found no measure with that name, and couldn't use it as a column either, because outside a row context a column has no single current value. Most often the measure name is misspelled or the measure was deleted."
+  - question: "Why does the error have no table name in it?"
+    answer: "Because the reference in the formula had none. A table name in the message, as in Column 'Unit Price' in table 'Product', means a qualified column reference; no table name means a bare [Name], which DAX treats as a measure."
+  - question: "How do I fix a bare column reference in a measure?"
+    answer: "Write the table name and wrap the column in an aggregation or an iterator: SUM(Sales[Amount]) instead of [Amount], or SUMX(Sales, Sales[Quantity] * Sales[Price]) for a row-by-row calculation."
+  - question: "What is the difference between this and \"A single value for column cannot be determined\"?"
+    answer: "That error names a table and a column: the column exists, but a measure used it without aggregating it. This one has no table: DAX couldn't find a measure by that name at all."
+---
+
+The error reads like this, with your measure's name in place of `Sales Amnt`:
+
+```text
+The value for 'Sales Amnt' cannot be determined. Either 'Sales Amnt' doesn't exist,
+or there is no current row for a column named 'Sales Amnt'.
+```
+
+Look at what's **missing** from the message: a table name. That tells you which kind of reference failed. A name in square brackets with no table in front of it, like `[Sales Amnt]`, is read as a measure. DAX found no measure called `Sales Amnt`, and the only other thing the name could be is a column, which has no single value to use here. The message covers both possibilities, but the first one is far more common.
+
+---
+
+## Cause 1: The Measure Name Is Wrong, or the Measure Is Gone
+
+```dax lineNumbers
+Sales Growth % =
+DIVIDE([Sales Amnt] - [Sales PY], [Sales PY])
+```
+
+The measure is called `Sales Amount`. `Sales Amnt` doesn't exist, so there's nothing to evaluate.
+
+**Fix:** correct the name. In the formula bar, delete the reference and type `[` to get a list of the measures that do exist, which rules out typos and stray spaces.
+
+The same error appears, with no typo anywhere, when:
+
+- **The measure was deleted**, or moved to another model, and something still uses it.
+- **A formula was copied from another file**, a forum post, or an AI answer that used its own measure names.
+- **The measure lives in a different model.** A report connected to a shared semantic model can only use that model's measures.
+
+Before deleting a measure, check what uses it. Power BI Desktop doesn't list a measure's dependents, but a tool such as Tabular Editor shows dependencies in both directions.
+
+---
+
+## Cause 2: A Bare Column Reference Used Like a Measure
+
+```dax lineNumbers
+Total Amount =
+[Amount]
+```
+
+If `Amount` is a **column** in `Sales`, not a measure, this is a column reference with no table and no aggregation. In a calculated column, `[Amount]` would read the current row. A measure has no current row, so there's no single value of `Amount` to return.
+
+**Fix:** name the table and aggregate the column:
+
+```dax lineNumbers
+Total Amount =
+SUM(Sales[Amount])
+```
+
+For a calculation that has to happen row by row before adding up, use an iterator, which gives the expression a current row to read from:
+
+```dax lineNumbers
+Total Amount =
+SUMX(Sales, Sales[Quantity] * Sales[Unit Price])
+```
+
+A useful habit that prevents this whole category: always write columns with their table, `Sales[Amount]`, and measures without one, `[Total Amount]`. Then any bare `[Name]` in a formula should be a measure, and if it isn't, you see it immediately. See [Measures](/docs/dax/measures).
+
+---
+
+## The Related Error With a Table Name
+
+When the reference does name a table, the message is different:
+
+```text
+Column 'Unt Price' in table 'Product' cannot be found or may not be used in this expression.
+```
+
+Here DAX knows you meant a column, and either it doesn't exist in that table (`Unt Price` for `Unit Price`), or it exists but can't be used where you put it. The fix for the first is the spelling. For the second, the usual case is a column from another table inside an iterator, which needs `RELATED`:
+
+```dax lineNumbers
+Sales Value =
+SUMX(Sales, Sales[Quantity] * RELATED('Product'[Unit Price]))
+```
+
+And if the message names a table **and** says *a single value for column ... cannot be determined*, the column exists and the measure just didn't aggregate it. That's covered in [A Single Value for Column Cannot Be Determined](/blog/single-value-column-cannot-be-determined).
+
+---
+
+## Reading the Three Messages
+
+```text
+"The value for 'X' cannot be determined ... no current row"   no table name: a measure that doesn't exist,
+                                                               or a bare [Column] used in a measure
+"Column 'X' in table 'T' cannot be found or may not be used"  a column name that's wrong, or out of reach
+"A single value for column 'X' in table 'T' cannot be..."     a real column, used without an aggregation
+```
+
+---
+
+## Common Mistakes
+
+**Fixing the formula you're looking at, not the one that's broken.** If a measure that references other measures shows this error, the missing name may be one level down. Open the measure it names in the message.
+
+**Adding an aggregation to a measure reference.** `SUM([Sales Amount])` is a different error: `SUM` takes a column, not a measure. If the name is a measure, the fix is the spelling, not an aggregation.
+
+**Writing columns without their table.** It works in calculated columns, so it's easy to pick up, and it's exactly what makes this error ambiguous in measures.
+
+---
+
+## Next Steps
+
+- [A Single Value for Column Cannot Be Determined](/blog/single-value-column-cannot-be-determined)
+- [A Table of Multiple Values Was Supplied](/blog/table-of-multiple-values-supplied-error)
+- [Measures](/docs/dax/measures)
+- [Calculated Columns](/docs/dax/calculated-columns)
+- [RELATED & RELATEDTABLE](/docs/dax/related)
+- [DAX Syntax Checker & Formatter](/tools/dax-syntax-checker) — paste a formula to check its brackets, commas, and structure

@@ -1,0 +1,117 @@
+---
+title: "Power Query Error: External Table Is Not in the Expected Format"
+description: "DataFormat.Error: External table is not in the expected format means Power Query opened a file as an Excel workbook and it isn't one it can read: an HTML or text export saved as .xls, a file another program wrote badly, a protected workbook, or one bad file in a folder."
+date: "2026-12-03"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "DataFormat.Error: External table is not in the expected format."
+faq:
+  - question: "What does \"External table is not in the expected format\" mean?"
+    answer: "Power Query tried to read a file as an Excel workbook, and the file's contents aren't a workbook it can decode. The file name says .xls or .xlsx, but what's inside is something else, damaged, or protected."
+  - question: "Why does the file open fine in Excel but fail in Power Query?"
+    answer: "Excel is forgiving: it opens HTML tables and tab-separated text saved with an .xls extension, and quietly repairs files other programs wrote incompletely. Power Query's Excel connector reads the workbook format directly and doesn't. Opening the file in Excel, saving it as .xlsx, and refreshing usually confirms it."
+  - question: "How do I find the bad file when combining a folder of Excel files?"
+    answer: "Filter the folder's file list to .xlsx files and remove names starting with ~$, which are Excel's temporary lock files. If it still fails, add a custom column that tries to open each file's Content with Excel.Workbook, and filter to the rows where it errors."
+---
+
+The full error reads:
+
+```text
+DataFormat.Error: External table is not in the expected format.
+```
+
+Power Query opened a file with its Excel connector, and what's inside isn't a workbook the connector can read. The extension says `.xls` or `.xlsx`; the contents say otherwise. That's why it's so often reported as "but it opens fine in Excel": Excel opens a lot of things that aren't really workbooks.
+
+A quick way to see what a file really is: open a copy in Notepad. A real `.xlsx` is a zip file and starts with the letters `PK`. If you see `<html`, `<table`, or `<?xml`, it's a web page or XML. If you see readable rows of text separated by tabs or commas, it's a text file.
+
+---
+
+## Cause 1: An Export That Isn't Really an Excel File
+
+Reporting tools, ERP systems, and websites often "export to Excel" by writing an HTML table or tab-separated text and naming it `.xls`. Excel opens it, sometimes with a warning that the format and extension don't match. Power Query doesn't.
+
+**Fix, either:**
+
+- Open the file in Excel and **Save As** an Excel Workbook (`.xlsx`), then point the query at the new file. Fine for a one-off.
+- Or read the file as what it really is, which keeps working when tomorrow's export replaces it:
+
+```powerquery lineNumbers
+// Tab-separated text with an .xls name
+Source = Csv.Document(File.Contents("C:\Exports\orders.xls"), [Delimiter = "#(tab)"])
+
+// An HTML table with an .xls name
+Source = Web.Page(Text.FromBinary(File.Contents("C:\Exports\orders.xls")))
+```
+
+`Web.Page` returns a list of the tables it finds; pick the one you want from its `Data` column. Check the export tool's options too: many offer a real CSV or `.xlsx` alongside the HTML "Excel" export.
+
+---
+
+## Cause 2: A Workbook Another Program Wrote Badly
+
+Some programs write `.xlsx` files that are almost right: Excel opens and repairs them without saying much, but Power Query's connector can't decode them.
+
+**Fix:** test it by opening the file in Excel, saving it, closing it, and refreshing. If the refresh works, the original file was the problem. For files that arrive regularly, ask for a CSV export instead, or have an automated step re-save them.
+
+Old `.xls` files from Excel 97-2003 are a related case. Saving them as `.xlsx` removes a whole class of reading problems, including refresh failures in the Power BI service.
+
+---
+
+## Cause 3: A Protected Workbook
+
+A workbook with a password to open, or a sensitivity label that encrypts it, isn't stored as a normal workbook, and Power Query can't read its contents. Files in a SharePoint library with restricted access can fail the same way.
+
+**Fix:** remove the password or encryption from the copy Power Query reads, or ask for the data in an unprotected file. A password that only protects sheets from editing doesn't stop Power Query reading them; it's the password to **open** that does.
+
+---
+
+## Cause 4: One Bad File in a Folder
+
+When a query combines every workbook in a folder, one file is enough to stop the whole refresh. The usual suspects:
+
+- **Excel's lock files.** While someone has `Sales.xlsx` open, Excel keeps a hidden `~$Sales.xlsx` next to it. It isn't a workbook.
+- **Something else saved in the folder**: a CSV, a PDF, a `.pbix`, a shortcut.
+- **One export from a different system** that is really HTML or text, as in Cause 1.
+
+**Fix:** filter the file list before combining, right after the Source step:
+
+```powerquery lineNumbers
+#"Excel Files Only" = Table.SelectRows(
+    Source,
+    each [Extension] = ".xlsx" and not Text.StartsWith([Name], "~$")
+)
+```
+
+If it still fails, find the file that does it. Add a column that tries to open each one, and filter to the errors:
+
+```powerquery lineNumbers
+#"Checked" = Table.AddColumn(
+    #"Excel Files Only",
+    "Readable",
+    each not (try Table.RowCount(Excel.Workbook([Content])))[HasError]
+),
+#"Bad Files" = Table.SelectRows(#"Checked", each not [Readable])
+```
+
+`#"Bad Files"` lists the files Power Query can't open; the rest of the folder is fine. `Table.RowCount` makes Power Query actually open each workbook inside the `try`, rather than putting the work off until later. See [Error Handling in Power Query](/docs/power-query/error-handling) for `try`.
+
+---
+
+## Common Mistakes
+
+**Renaming the file to .xlsx.** Changing the extension doesn't change the contents. An HTML export renamed to `.xlsx` fails the same way.
+
+**Fixing the file once when it's regenerated every day.** If the source system writes HTML every time, save-as only fixes today's copy. Read it with `Csv.Document` or `Web.Page`, or change the export.
+
+**Combining a folder without filtering it.** The first lock file or stray CSV breaks the refresh. Filter on extension and the `~$` prefix as the first step.
+
+---
+
+## Next Steps
+
+- [Excel.Workbook()](/docs/power-query/excel-workbook)
+- [Csv.Document()](/docs/power-query/csv-document)
+- [Error Handling in Power Query](/docs/power-query/error-handling)
+- [DataSource.Error: Could Not Find File](/blog/could-not-find-file-error) — the folder and path problems that come before this one
+- [The Column of the Table Wasn't Found](/blog/column-of-the-table-wasnt-found-error)
