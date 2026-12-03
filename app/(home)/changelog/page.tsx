@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-03',
     entries: [
       <>
+        New error guide: <Link href="/blog/could-not-find-file-error">DataSource.Error: Could Not Find File</Link>.
+        Five causes, from a moved file and another person&apos;s C: drive to a synced OneDrive path the service
+        can&apos;t see, a mapped drive the gateway can&apos;t see, and Excel&apos;s temporary lock files in a folder
+        source, with a parameter for the path so the next move is a one-line change.
+      </>,
+      <>
         New error guide:{' '}
         <Link href="/blog/column-of-the-table-wasnt-found-error">The Column of the Table Wasn&apos;t Found</Link>. Why
         the automatic Changed Type step breaks when a source column is renamed, three other causes, when

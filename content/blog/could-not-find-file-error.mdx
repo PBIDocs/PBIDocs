@@ -1,0 +1,126 @@
+---
+title: "Power BI Error: DataSource.Error: Could Not Find File"
+description: "DataSource.Error: Could not find file (or Could not find a part of the path) means Power Query is looking for a file at a path that doesn't exist from where the refresh runs: a moved file, another person's C: drive, a local path in the Power BI service, or a mapped drive the gateway can't see."
+date: "2026-12-03"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "DataSource.Error: Could not find file 'C:\\Users\\analyst\\Downloads\\Sales.xlsx'."
+faq:
+  - question: "What does \"DataSource.Error: Could not find file\" mean in Power BI?"
+    answer: "Power Query tried to open a file at the path stored in the query, and nothing exists at that path on the machine running the refresh. The file was moved or renamed, the report was opened on a different computer, or the refresh is running in the Power BI service, which can't see local drives."
+  - question: "What is the difference between \"Could not find file\" and \"Could not find a part of the path\"?"
+    answer: "Could not find file means the folder exists but the file isn't in it. Could not find a part of the path means a folder in the path doesn't exist, often a different user name in C:\\Users, a drive letter that isn't mapped, or a folder that was renamed."
+  - question: "Why does my report refresh in Desktop but fail with this error in the Power BI service?"
+    answer: "A path like C:\\Users\\... or a mapped drive only exists on your computer. The service runs refreshes in the cloud, so it needs either an on-premises data gateway on a machine that can reach the file, or a connection to the file's SharePoint or OneDrive location by URL instead of the local path."
+  - question: "How do I change the file path for every query at once?"
+    answer: "In Power Query Editor, go to Home > Data source settings, select the old path, and choose Change Source. Better still, store the path in a parameter and use it in the Source step of every query, so a move only means changing the parameter."
+---
+
+The error names the path Power Query was looking for:
+
+```text
+DataSource.Error: Could not find file 'C:\Users\analyst\Downloads\Sales.xlsx'.
+```
+
+Depending on the version and what's missing, it can also read:
+
+```text
+DataSource.Error: Could not find a part of the path 'C:\Users\analyst\Reports\Monthly\'.
+DataSource.NotFound: File or Folder: Could not find a part of the path 'Z:\Finance\Budget.xlsx'.
+```
+
+The query is fine. The path stored in its **Source** step doesn't exist **on the machine running the refresh**. That last part is what makes this error confusing: the same file can refresh on your laptop and fail for a colleague, or in the Power BI service, without anything changing.
+
+Read the path in the message first. *Could not find file* means the folder is there but the file isn't. *Could not find a part of the path* means one of the folders doesn't exist: look for another person's user name, a drive letter, or a renamed folder.
+
+---
+
+## Cause 1: The File Was Moved or Renamed
+
+The Source step holds the full path, written in when the file was first connected:
+
+```powerquery lineNumbers
+Source = Excel.Workbook(File.Contents("C:\Users\analyst\Downloads\Sales.xlsx"), null, true)
+```
+
+Move the file out of Downloads, or rename it `Sales 2026.xlsx`, and the next refresh can't find it.
+
+**Fix:** in Power Query Editor, go to **Home > Data source settings**, select the old path, choose **Change Source**, and browse to the file. That updates every query that uses the file at once. Editing the Source step by hand works too, but only for that query.
+
+---
+
+## Cause 2: The Report Was Opened on Another Computer
+
+A path under `C:\Users\` includes the user name of whoever built the report. Send the .pbix to a colleague and their refresh looks for a folder named after you, on their machine:
+
+```text
+DataSource.Error: Could not find a part of the path 'C:\Users\analyst\Reports\'.
+```
+
+**Fix:** keep source files somewhere everyone can reach, such as a SharePoint library or a shared network folder, and put the path in a **parameter** rather than in each query. In Power Query Editor, choose **Home > Manage Parameters > New Parameter**, name it `SourceFolder`, set it to text, and use it in the Source step:
+
+```powerquery lineNumbers
+Source = Excel.Workbook(File.Contents(SourceFolder & "Sales.xlsx"), null, true)
+```
+
+Whoever opens the report next only changes the parameter. In the Power BI service, the parameter can also be changed in the semantic model's settings, without editing the file.
+
+---
+
+## Cause 3: A Local Path in the Power BI Service
+
+The service refreshes in the cloud. It can't see `C:\`, a mapped drive, or anything else on your computer, so a published report that reads a local file fails its scheduled refresh even though it refreshes fine in Desktop.
+
+This includes **OneDrive and SharePoint folders synced to your computer**. A path like `C:\Users\analyst\OneDrive - Contoso\Reports\Sales.xlsx` is still a local path; the service doesn't know it's a OneDrive file.
+
+**Fix, either:**
+
+- Connect to the file by its SharePoint or OneDrive **URL** instead of the synced path, for example with the **SharePoint folder** connector or **Get Data > Web** and the file's link. The service reaches it directly, with no gateway.
+- Or install an **on-premises data gateway** on a machine that can reach the file, and map the data source to it. See [Gateway Refresh](/docs/governance/gateway-refresh).
+
+---
+
+## Cause 4: The Gateway Can't See the Path
+
+With a gateway, the path has to exist **from the gateway machine**, for the account the gateway service runs as. Two things commonly break that:
+
+- **Mapped drive letters.** `Z:\Finance\` is mapped for your Windows sign-in, not for the gateway's service account. Use the network path instead, such as `\\fileserver\finance\Budget.xlsx`.
+- **Permissions.** For file sources, the gateway reads the file as its own service account, so that account needs access to the share.
+
+If the gateway itself is down, the error is different; see [Gateway Offline](/blog/gateway-offline-refresh-error).
+
+---
+
+## Cause 5: A Temporary File in a Folder Source
+
+A **Folder** query lists every file in the folder when it refreshes. When someone has one of the workbooks open, Excel puts a hidden lock file next to it, named like `~$Sales.xlsx`. If that file is in the list and then disappears when the workbook closes, the refresh fails on a file that no longer exists.
+
+**Fix:** filter out temporary files right after the Source step:
+
+```powerquery lineNumbers
+#"Removed Temp Files" = Table.SelectRows(Source, each not Text.StartsWith([Name], "~$"))
+```
+
+Filtering on `[Extension] = ".xlsx"` as well keeps other stray files, such as a .pbix saved into the same folder, out of the combine.
+
+---
+
+## Common Mistakes
+
+**Fixing one query when several use the file.** Each query has its own Source step. **Data source settings > Change Source**, or a parameter, changes all of them together.
+
+**Assuming a synced OneDrive path is a cloud connection.** It refreshes in Desktop because the files are on your disk. In the service it needs a gateway, or a connection by URL.
+
+**Testing the gateway path from your own sign-in.** Your account can see your mapped drives and shares the gateway's service account may not. Use a UNC path and check its permissions.
+
+---
+
+## Next Steps
+
+- [Gateway Refresh](/docs/governance/gateway-refresh) — when the service needs a gateway, and how to map a data source to it
+- [Power BI Error: Gateway Offline](/blog/gateway-offline-refresh-error)
+- [Power BI Error: Credentials Invalid on Refresh](/blog/refresh-credentials-invalid-error)
+- [Excel.Workbook()](/docs/power-query/excel-workbook)
+- [Csv.Document()](/docs/power-query/csv-document)
+- [Why Scheduled Refresh Turned Off](/blog/scheduled-refresh-turned-off) — four failed refreshes in a row switch the schedule off
