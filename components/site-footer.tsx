@@ -21,6 +21,7 @@ const columns: { title: string; links: { label: string; href: string; external?:
     title: 'Resources',
     links: [
       { label: 'Blog', href: '/blog' },
+      { label: 'Error Messages', href: '/errors' },
       { label: 'Changelog', href: '/changelog' },
       { label: 'FAQ', href: '/faq' },
       { label: 'RSS', href: '/rss.xml', external: true },

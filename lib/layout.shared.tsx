@@ -25,6 +25,7 @@ export function baseOptions(): BaseLayoutProps {
       { text: 'Tools', url: '/tools', on: 'menu' },
       { text: 'Blog', url: '/blog', on: 'menu' },
       { text: 'Pricing', url: '/pricing', on: 'menu' },
+      { text: 'Error Messages', url: '/errors', on: 'menu' },
       { text: 'Changelog', url: '/changelog', on: 'menu' },
       { text: 'FAQ', url: '/faq', on: 'menu' },
       {

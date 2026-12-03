@@ -15,6 +15,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-03',
     entries: [
       <>
+        New: <Link href="/errors">Power BI Error Messages</Link>, one page for every error guide on the site. Paste the
+        message you got and go straight to the matching guide, or browse them by where they appear: DAX formulas,
+        Power Query, refresh and the service, and the model and visuals. It&apos;s in the More menu and the footer.
+      </>,
+      <>
         Two more error guides.{' '}
         <Link href="/blog/value-cannot-be-determined-no-current-row-error">
           The Value Cannot Be Determined, No Current Row
