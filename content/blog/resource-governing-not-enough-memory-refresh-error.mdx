@@ -1,0 +1,76 @@
+---
+title: "Power BI Refresh Error: Resource Governing, Not Enough Memory"
+description: "Resource Governing: This operation was canceled because there wasn't enough memory means a refresh on Premium or Fabric capacity needed more memory than the model is allowed. A refresh needs more than double the model's size. Here's how to read the numbers in the message and bring the peak down."
+date: "2026-12-06"
+tags: ["Power BI Service", "Performance", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "Resource Governing: This operation was canceled because there wasn't enough memory to finish running it."
+faq:
+  - question: "What does \"Resource Governing: This operation was canceled because there wasn't enough memory\" mean?"
+    answer: "A refresh or query on a Premium or Fabric capacity needed more memory than the semantic model is allowed to use there, and the capacity stopped it. The message's More details line shows the memory it used, the limit, and the model's size before the refresh."
+  - question: "Why does a refresh need so much more memory than the model's size?"
+    answer: "During a refresh, the original copy of the model stays in memory so reports can keep querying it, while a new copy is built beside it. Microsoft's documentation says this makes the memory a refresh uses more than double the model's size."
+  - question: "How do I reduce the memory a refresh needs?"
+    answer: "Make the model smaller by removing unused and high-cardinality columns, use incremental refresh so only recent partitions are rebuilt, or move to a larger capacity with a higher per-model memory limit."
+---
+
+The refresh history shows something like this:
+
+```text
+Resource Governing: This operation was canceled because there wasn't enough memory to finish
+running it. ... More details: consumed memory 8253 MB, memory limit 8253 MB, database size
+before command execution 1986 MB.
+```
+
+The model lives on a **Premium or Fabric capacity**, and each capacity size has a limit on how much memory one semantic model can use. The refresh needed more than that, so the capacity cancelled it. The middle of the message suggests the two broad fixes: use less memory, or get a capacity with more.
+
+---
+
+## Reading the Numbers
+
+The **More details** line is the useful part:
+
+```text
+consumed memory     8,253 MB   what the operation had used when it was stopped
+memory limit        8,253 MB   what it was allowed
+database size       1,986 MB   the model's size before the refresh started
+```
+
+Why would a 2 GB model need over 8 GB? Microsoft's capacity documentation explains it: during a refresh, the **original copy of the data stays in memory** so reports can keep querying it, while a **new copy is built beside it**. That alone more than doubles the memory a model uses. Building the new copy needs working memory on top: dictionaries, relationships, calculated columns and tables, and several tables processed in parallel.
+
+The memory limit in the message can also leave out the copy that's already loaded. In one reported case on an F32 capacity, with a 10 GB limit per model, the limit for the refresh was about 10,240 MB minus the 1,986 MB model already in memory. So a model doesn't have to be anywhere near the capacity's headline number to fail.
+
+---
+
+## Bring the Peak Down
+
+**Make the model smaller.** Everything that shrinks the model shrinks both copies and the work in between. Find the biggest columns with DAX Studio's **View Metrics**, or drop a `.vpax` into the [Model Health Check](/health-check), and remove what the reports don't use: high-cardinality IDs, datetimes with the time included, free text. The steps are in [Database Exceeds the Maximum Size Limit](/blog/database-exceeds-maximum-size-limit-error#shrink-the-model).
+
+**Use incremental refresh.** A full refresh rebuilds every table. With incremental refresh on the big fact tables, each refresh rebuilds only the recent partitions, so far less is being built at once.
+
+**Move heavy calculated columns and tables upstream.** They're built in memory during refresh. A column computed in Power Query or in the source arrives ready-made.
+
+**Refresh large tables separately.** Through the XMLA endpoint or the enhanced refresh API, tables or partitions can be refreshed one at a time, with less processed in parallel, instead of everything in one operation.
+
+**Use a larger capacity.** Larger SKUs allow more memory per model. If the model is already lean and still doesn't fit, this is the remaining option.
+
+---
+
+## Common Mistakes
+
+**Comparing the model's size with the capacity's limit.** A refresh needs more than twice the model's size, so a model at half the limit can already fail.
+
+**Assuming it's only about refresh.** A very heavy query on a large model can run into the capacity's memory limits too. If reports fail with a memory error, look at the visual's DAX as well as the model.
+
+**Fixing it by turning features off at random.** Find the largest columns first. One or two usually account for most of the memory.
+
+---
+
+## Next Steps
+
+- [Database Exceeds the Maximum Size Limit on Disk](/blog/database-exceeds-maximum-size-limit-error) — the size limit on shared capacity, and how to shrink a model
+- [Model Size](/docs/modeling/model-size)
+- [There Isn't Enough Memory to Complete This Operation](/blog/not-enough-memory-power-bi-desktop) — the same problem in Power BI Desktop
+- [Visual Has Exceeded the Available Resources](/blog/visual-has-exceeded-available-resources-error) — when one visual's query is the heavy part
+- [Model Health Check](/health-check)

@@ -1,0 +1,73 @@
+---
+title: "Power BI Refresh Error: Uncompressed Data on the Gateway Client Has Exceeded Limit"
+description: "This refresh error means a refresh on shared capacity pulled more than the 10 GB of uncompressed data Microsoft allows. A small .pbix can still hit it. Here's why, and how to load less, refresh less, or move to a capacity without the limit."
+date: "2026-12-06"
+tags: ["Power BI Service", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "The received uncompressed data on the gateway client has exceeded limit."
+faq:
+  - question: "What does \"The received uncompressed data on the gateway client has exceeded limit\" mean?"
+    answer: "On shared capacity, Microsoft limits the uncompressed data processed during a refresh to 10 GB. The refresh pulled more than that through the gateway and was stopped."
+  - question: "Why do I get this error when my .pbix file is only a few hundred MB?"
+    answer: "The .pbix stores the model compressed, often by a factor of ten or more. The limit is on the data before compression, as it arrives from the source: every row and column the queries load, including text columns that compress very well once they're in the model."
+  - question: "Does Premium have the 10 GB uncompressed data limit?"
+    answer: "No. Microsoft's documentation says semantic models in Power BI Premium aren't subject to this limit, which applies to shared capacity."
+---
+
+The refresh history shows:
+
+```text
+The received uncompressed data on the gateway client has exceeded limit.
+```
+
+Microsoft's refresh documentation describes the rule behind it: in **shared capacity**, the service limits the amount of **uncompressed** data processed during a refresh to **10 GB**. Shared capacity is where workspaces live without Premium, Premium Per User, or Fabric. The refresh went through a gateway, pulled more than that, and was stopped.
+
+Users often report hitting it with one large table, so think of it as "one big query brought back too much" rather than a total across the whole model.
+
+---
+
+## Why a Small Model Can Hit It
+
+The limit counts data **before** compression. In the model, a column of repeated values, such as a status or a category name, compresses to almost nothing. On the way in, every row of it is sent in full. With illustrative numbers:
+
+```text
+Sales table, 40 million rows x 30 columns, as it arrives    ~ 12 GB uncompressed  -> over the limit
+Same table in the model after compression                   ~ 600 MB              -> looks harmless
+```
+
+So the .pbix size, or even the model size in DAX Studio, says little about this limit. What matters is rows times columns times how wide each value is as text or numbers, as the source sends it.
+
+---
+
+## Fixes
+
+**Load fewer columns.** Every column a query returns is sent in full, whether or not a visual uses it. Remove unused columns in Power Query, as early as possible so the removal [folds](/docs/power-query/query-folding) back to the source. Wide text columns, such as descriptions, comments, and addresses, are the biggest wins.
+
+**Load fewer rows.** Filter out history the reports don't need, again as an early step that folds. If old detail is only ever shown as monthly totals, load a summarized table for it instead.
+
+**Use incremental refresh** on large fact tables. Each refresh then loads only the recent partitions, not the whole table, so far less data passes through the gateway at once.
+
+**Move the model to Premium Per User, Premium, or a Fabric capacity.** Microsoft's documentation says Premium semantic models aren't subject to this limit.
+
+**Consider DirectQuery** for a very large table that doesn't need to be imported. Nothing is loaded at refresh time; each visual queries the source instead, with the trade-offs in [Storage Modes](/docs/modeling/storage-modes).
+
+---
+
+## Common Mistakes
+
+**Checking the .pbix size.** It's the compressed size. The limit is on what comes from the source before compression.
+
+**Removing columns at the end of the query.** If an earlier step stops folding, the source still sends every column before Power Query removes them. Put **Choose Columns** right after the source step.
+
+**Hiding columns in the model.** A hidden column is still loaded on every refresh. Remove it in Power Query.
+
+---
+
+## Next Steps
+
+- [Database Exceeds the Maximum Size Limit on Disk](/blog/database-exceeds-maximum-size-limit-error) — the limit on the model's size after compression
+- [Before the Data Import Finished, Its Data Source Timed Out](/blog/data-source-timed-out-refresh-error)
+- [Model Size](/docs/modeling/model-size)
+- [Query Folding](/docs/power-query/query-folding)
+- [Gateway Refresh](/docs/governance/gateway-refresh)

@@ -15,6 +15,13 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-06',
     entries: [
       <>
+        Two more refresh errors for larger models.{' '}
+        <Link href="/blog/gateway-uncompressed-data-exceeded-limit-error">Uncompressed Data Has Exceeded Limit</Link>{' '}
+        explains the 10 GB shared-capacity limit and why a small .pbix can hit it.{' '}
+        <Link href="/blog/resource-governing-not-enough-memory-refresh-error">Resource Governing: Not Enough Memory</Link>{' '}
+        reads the numbers in the message and explains why a refresh needs more than double the model&apos;s size.
+      </>,
+      <>
         Two refresh error guides for the <Link href="/errors">error finder</Link>&apos;s thinnest area.{' '}
         <Link href="/blog/data-source-timed-out-refresh-error">Its Data Source Timed Out</Link> tells a connector&apos;s
         command timeout from the service&apos;s two-hour limit and a busy source by when the refresh failed.{' '}

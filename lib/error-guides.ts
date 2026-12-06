@@ -212,6 +212,20 @@ export const ERROR_GUIDES: ErrorGuide[] = [
     phrases: ['exceeds the maximum size limit', 'the valid size limit is', 'size limit'],
   },
   {
+    slug: 'gateway-uncompressed-data-exceeded-limit-error',
+    title: 'Uncompressed data on the gateway client has exceeded limit',
+    message: 'The received uncompressed data on the gateway client has exceeded limit.',
+    area: 'refresh',
+    phrases: ['uncompressed data on the gateway client', 'has exceeded limit', 'uncompressed data'],
+  },
+  {
+    slug: 'resource-governing-not-enough-memory-refresh-error',
+    title: "Resource Governing: there wasn't enough memory",
+    message: "Resource Governing: This operation was canceled because there wasn't enough memory to finish running it.",
+    area: 'refresh',
+    phrases: ['resource governing', "there wasn't enough memory to finish", 'consumed memory', 'memory limit'],
+  },
+  {
     slug: 'dynamic-data-source-refresh-error',
     title: "This dataset includes a dynamic data source and won't be refreshed",
     message: "This dataset includes a dynamic data source. Since dynamic data sources aren't refreshed in the Power BI service, this dataset won't be refreshed.",
