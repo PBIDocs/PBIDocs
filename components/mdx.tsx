@@ -119,6 +119,9 @@ import { FracasDiagram } from './fracas-diagram';
 import { ModelSizeDiagram } from './model-size-diagram';
 import { GatewaySourcesDiagram } from './gateway-sources-diagram';
 import { AutoDateTimeDiagram } from './auto-date-time-diagram';
+import { SharingRlsDiagram } from './sharing-rls-diagram';
+import { SemiAdditiveDiagram } from './semi-additive-diagram';
+import { ReferenceDuplicateDiagram } from './reference-duplicate-diagram';
 import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
@@ -246,6 +249,9 @@ export function getMDXComponents(components?: MDXComponents) {
     ModelSizeDiagram,
     GatewaySourcesDiagram,
     AutoDateTimeDiagram,
+    SharingRlsDiagram,
+    SemiAdditiveDiagram,
+    ReferenceDuplicateDiagram,
     RlsMatrixAnatomyDiagram,
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,

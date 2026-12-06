@@ -75,6 +75,8 @@ It's tempting to give readers Read without Build and assume they can only see th
 
 To limit which **rows** someone sees, use [row-level security](/docs/power-bi-service/security). RLS applies to people with Read or Build, but not to people with Write, which includes workspace Admins, Members, and Contributors. That's the usual reason [RLS works in Desktop but not in the Service](/blog/rls-works-in-desktop-not-in-service).
 
+<SharingRlsDiagram />
+
 ### One Model, Many Reports
 
 The pattern these permissions are built for: one governed semantic model in a data workspace, and analysts with **Build** creating their own reports in their own workspaces, connected live to it. Everyone gets the same numbers from the same measures, and the model's owner maintains it in one place.

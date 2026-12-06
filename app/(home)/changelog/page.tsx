@@ -12,6 +12,22 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-07',
+    entries: [
+      <>
+        Three more diagrams.{' '}
+        <Link href="/docs/power-bi-service/sharing-and-permissions#build-is-not-a-security-boundary">
+          Sharing &amp; Permissions
+        </Link>{' '}
+        shows six kinds of people with the permissions each ends up with, and why row-level security filters a Viewer
+        but not a Contributor. <Link href="/docs/dax-patterns/semi-additive#the-example-data">Semi-Additive Measures</Link>{' '}
+        puts SUM, LASTDATE, the last snapshot, and the average on one March timeline.{' '}
+        <Link href="/docs/power-query/reference-vs-duplicate">Reference vs. Duplicate</Link> follows one fix through
+        both.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-06',
     entries: [
       <>
