@@ -15,6 +15,14 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-06',
     entries: [
       <>
+        Three new diagrams. <Link href="/docs/modeling/model-size#how-import-data-is-stored">Reduce Model Size</Link>{' '}
+        shows a Sales table column by column, before and after the fixes.{' '}
+        <Link href="/docs/governance/gateway-refresh#which-sources-need-a-gateway">Gateway &amp; Refresh</Link> has a new
+        section on which sources need a gateway, including the synced-OneDrive trap.{' '}
+        <Link href="/docs/modeling/auto-date-time#what-it-creates">Auto Date/Time</Link> shows the hidden calendar each
+        date column gets, and what one placeholder date does to it.
+      </>,
+      <>
         Two more refresh errors for larger models.{' '}
         <Link href="/blog/gateway-uncompressed-data-exceeded-limit-error">Uncompressed Data Has Exceeded Limit</Link>{' '}
         explains the 10 GB shared-capacity limit and why a small .pbix can hit it.{' '}
