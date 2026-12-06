@@ -198,6 +198,20 @@ export const ERROR_GUIDES: ErrorGuide[] = [
     phrases: ['the gateway is either offline', 'could not be reached', 'gateway'],
   },
   {
+    slug: 'data-source-timed-out-refresh-error',
+    title: 'Before the data import finished, its data source timed out',
+    message: 'Before the data import for Sales finished, its data source timed out. Double-check whether that data source can process import queries, and if it can, try again.',
+    area: 'refresh',
+    phrases: ['its data source timed out', 'can process import queries', 'timed out', 'timeout'],
+  },
+  {
+    slug: 'database-exceeds-maximum-size-limit-error',
+    title: 'Database exceeds the maximum size limit on disk',
+    message: "Database '38d1b9f6-...' exceeds the maximum size limit on disk; the size of the database to be loaded or committed is 1395864371 bytes, and the valid size limit is 1073741824 bytes.",
+    area: 'refresh',
+    phrases: ['exceeds the maximum size limit', 'the valid size limit is', 'size limit'],
+  },
+  {
     slug: 'dynamic-data-source-refresh-error',
     title: "This dataset includes a dynamic data source and won't be refreshed",
     message: "This dataset includes a dynamic data source. Since dynamic data sources aren't refreshed in the Power BI service, this dataset won't be refreshed.",

@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-06',
+    entries: [
+      <>
+        Two refresh error guides for the <Link href="/errors">error finder</Link>&apos;s thinnest area.{' '}
+        <Link href="/blog/data-source-timed-out-refresh-error">Its Data Source Timed Out</Link> tells a connector&apos;s
+        command timeout from the service&apos;s two-hour limit and a busy source by when the refresh failed.{' '}
+        <Link href="/blog/database-exceeds-maximum-size-limit-error">Database Exceeds the Maximum Size Limit</Link>{' '}
+        reads the 1 GB limit out of the message and finds the columns taking the space.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-03',
     entries: [
       <>

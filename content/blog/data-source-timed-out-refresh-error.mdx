@@ -1,0 +1,97 @@
+---
+title: "Power BI Refresh Error: Before the Data Import Finished, Its Data Source Timed Out"
+description: "This refresh error means a query against the source took longer than something was willing to wait: the connector's command timeout, the service's two-hour (or five-hour) refresh limit, or a gateway or source that stalled. Here's how to tell which, and how to fix each."
+date: "2026-12-06"
+tags: ["Power BI Service", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "Before the data import for Sales finished, its data source timed out. Double-check whether that data source can process import queries, and if it can, try again."
+faq:
+  - question: "What does \"Before the data import finished, its data source timed out\" mean?"
+    answer: "A query that loads one of the model's tables ran longer than the time it was allowed, and was cancelled. The limit can be the connector's command timeout, the Power BI service's limit for the whole refresh, or a gateway or source that stopped responding."
+  - question: "How long can a Power BI refresh run?"
+    answer: "Scheduled refreshes of imported semantic models time out after two hours on shared capacity, and after five hours in Premium workspaces and workspaces on Fabric capacities. The limit applies to each refresh attempt."
+  - question: "How do I increase the timeout for a SQL Server query in Power BI?"
+    answer: "Sql.Database takes a CommandTimeout option, a duration that defaults to ten minutes. For example, Sql.Database(\"server\", \"db\", [CommandTimeout = #duration(0, 1, 0, 0)]) allows an hour. Raising it only helps if the query finishes within the service's overall refresh limit."
+  - question: "Why does the refresh work in Desktop but time out in the service?"
+    answer: "The service has its own time limit and runs the queries from the cloud or through a gateway, often at a scheduled time when the source is busy with other work. A query that takes 50 minutes on your laptop can also slow down in the service if it no longer folds back to the source."
+---
+
+The refresh history shows:
+
+```text
+Before the data import for Sales finished, its data source timed out.
+Double-check whether that data source can process import queries, and if it can, try again.
+```
+
+`Sales` is the table whose query was running when time ran out. The query was cancelled because it took longer than something was willing to wait. There are three different somethings, and the fix depends on which it was.
+
+Start with the refresh history in the semantic model's settings: how long did the failed attempt run before it failed?
+
+```text
+Failed at about 10 minutes, or another round number  ->  a connector's command timeout (Cause 1)
+Failed at 2 hours (shared) or 5 hours (Premium)      ->  the service's refresh limit (Cause 2)
+Failed at different times, sometimes succeeds         ->  a busy source or a struggling gateway (Cause 3)
+```
+
+---
+
+## Cause 1: The Connector's Command Timeout
+
+Database connectors cancel a single query that runs too long on the server. For `Sql.Database`, the `CommandTimeout` option defaults to **ten minutes**. A big table, or a query that no longer folds, hits it, and the error names that table.
+
+**Fix:** first make the query faster (see Cause 2). If it's genuinely a long query, raise the timeout in the Source step:
+
+```powerquery lineNumbers
+Source = Sql.Database(
+    "sqlserver01",
+    "SalesDW",
+    [CommandTimeout = #duration(0, 1, 0, 0)]
+)
+```
+
+`#duration(0, 1, 0, 0)` is one hour: days, hours, minutes, seconds. Other database connectors have similar options; in Power Query Editor the same setting usually appears under the connector's **Advanced options** as a command timeout in minutes.
+
+---
+
+## Cause 2: The Whole Refresh Hit the Service's Limit
+
+Microsoft's limit for a scheduled refresh of an imported model is **two hours** on shared capacity (Pro), and **five hours** in Premium workspaces and on Fabric capacities. It applies to each attempt. When the refresh as a whole runs out of time, whichever table was still loading gets the blame.
+
+**Fix:** make the refresh do less work.
+
+- **Check that the big queries fold.** A step that stops [query folding](/docs/power-query/query-folding) makes Power Query download the whole table and filter it locally. A refresh that used to take minutes and now takes hours usually means a step broke folding; see [Why Did My Refresh Suddenly Get Slower?](/blog/refresh-suddenly-slow-query-folding-broke).
+- **Load less.** Remove columns the report doesn't use, and filter out history nobody looks at. See [Model Size](/docs/modeling/model-size).
+- **Use incremental refresh** for large fact tables, so each refresh reloads only recent data instead of all of it.
+- **Move large models to Premium or Fabric capacity** if the work genuinely needs more than two hours.
+
+---
+
+## Cause 3: A Busy Source or a Struggling Gateway
+
+If the same refresh sometimes succeeds and sometimes times out at different points, the source or the path to it is the problem, not the query.
+
+- **The source is busy at that hour.** Scheduled refreshes often land at the top of the hour, when nightly ETL jobs, backups, or other reports' refreshes are also running. Try a different time.
+- **The gateway is overloaded or partly down.** A gateway refreshing many models at once, or a cluster where one member is offline, can stall queries. Check the gateway's status and keep it on the latest version. See [Gateway Refresh](/docs/governance/gateway-refresh).
+- **The source can't handle import-sized queries.** Some APIs and operational databases are built for small requests. Loading a whole table from them in one query may never finish in time; filter at the source, or load from a reporting copy instead.
+
+---
+
+## Common Mistakes
+
+**Raising the command timeout and stopping there.** A longer timeout lets a slow query run longer; it doesn't make it faster, and the refresh as a whole still has to finish within two (or five) hours.
+
+**Testing only in Desktop.** Desktop has no two-hour limit, and refreshes from your machine at a quiet time. Compare the refresh history's durations, not your local experience.
+
+**Refreshing everything on the hour.** Spreading schedules out, even by 15 minutes, takes load off a shared source and gateway.
+
+---
+
+## Next Steps
+
+- [Why Did My Power Query Refresh Suddenly Get Slower?](/blog/refresh-suddenly-slow-query-folding-broke)
+- [Query Folding](/docs/power-query/query-folding)
+- [Model Size](/docs/modeling/model-size)
+- [Refresh](/docs/power-bi-service/refresh)
+- [Power BI Error: The Gateway Is Offline](/blog/gateway-offline-refresh-error)
+- [Why Power BI Turned Off Your Scheduled Refresh](/blog/scheduled-refresh-turned-off) — four failures in a row, timeouts included, switch the schedule off
