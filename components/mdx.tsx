@@ -125,6 +125,9 @@ import { ReferenceDuplicateDiagram } from './reference-duplicate-diagram';
 import { CalculationGroupDiagram } from './calculation-group-diagram';
 import { DrillthroughDiagram } from './drillthrough-diagram';
 import { TooltipPageDiagram } from './tooltip-page-diagram';
+import { CompositeSourceGroupsDiagram } from './composite-source-groups-diagram';
+import { DirectLakeDiagram } from './direct-lake-diagram';
+import { VisualCalculationDiagram } from './visual-calculation-diagram';
 import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
@@ -258,6 +261,9 @@ export function getMDXComponents(components?: MDXComponents) {
     CalculationGroupDiagram,
     DrillthroughDiagram,
     TooltipPageDiagram,
+    CompositeSourceGroupsDiagram,
+    DirectLakeDiagram,
+    VisualCalculationDiagram,
     RlsMatrixAnatomyDiagram,
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,

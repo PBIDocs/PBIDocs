@@ -83,6 +83,8 @@ Power BI issues separate queries to each source and combines the results locally
 
 A relationship between tables from different source groups is a **limited relationship** (shown with a broken line in Model view). It behaves differently from a normal one: unmatched rows don't get the usual blank row (they simply drop out, like an inner join), and `RELATED()` can't follow it. Measures that count "unknown" members, or calculated columns that use RELATED across the boundary, need rethinking.
 
+<CompositeSourceGroupsDiagram />
+
 ---
 
 ## Limiting Relationship Direction

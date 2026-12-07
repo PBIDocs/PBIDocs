@@ -15,6 +15,15 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-07',
     entries: [
       <>
+        Three more interactive diagrams.{' '}
+        <Link href="/docs/modeling/composite-models#relationships-across-sources">Composite Models</Link>: source groups,
+        limited relationships, and the budget line that vanishes without a blank row.{' '}
+        <Link href="/docs/fabric/direct-lake#reframing-instead-of-refresh">Direct Lake</Link>: framing, on-demand
+        columns, and a model one version behind until it reframes.{' '}
+        <Link href="/docs/dax/visual-calculations#the-example">Visual Calculations</Link>: pick a function and a month
+        to see which rows it reads.
+      </>,
+      <>
         Three interactive diagrams for report building.{' '}
         <Link href="/docs/modeling/calculation-groups#selectedmeasure-the-placeholder">Calculation Groups</Link>: click
         any measure-by-item cell to see the DAX that actually runs.{' '}
