@@ -122,6 +122,9 @@ import { AutoDateTimeDiagram } from './auto-date-time-diagram';
 import { SharingRlsDiagram } from './sharing-rls-diagram';
 import { SemiAdditiveDiagram } from './semi-additive-diagram';
 import { ReferenceDuplicateDiagram } from './reference-duplicate-diagram';
+import { CalculationGroupDiagram } from './calculation-group-diagram';
+import { DrillthroughDiagram } from './drillthrough-diagram';
+import { TooltipPageDiagram } from './tooltip-page-diagram';
 import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
@@ -252,6 +255,9 @@ export function getMDXComponents(components?: MDXComponents) {
     SharingRlsDiagram,
     SemiAdditiveDiagram,
     ReferenceDuplicateDiagram,
+    CalculationGroupDiagram,
+    DrillthroughDiagram,
+    TooltipPageDiagram,
     RlsMatrixAnatomyDiagram,
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,

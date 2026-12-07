@@ -15,6 +15,14 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-07',
     entries: [
       <>
+        Three interactive diagrams for report building.{' '}
+        <Link href="/docs/modeling/calculation-groups#selectedmeasure-the-placeholder">Calculation Groups</Link>: click
+        any measure-by-item cell to see the DAX that actually runs.{' '}
+        <Link href="/docs/visuals/drillthrough#keep-all-filters">Drillthrough</Link>: which visuals offer the menu, and
+        what Keep all filters passes along. <Link href="/docs/visuals/tooltips">Report Page Tooltips</Link>: a working
+        tooltip next to the two ways they break.
+      </>,
+      <>
         Three more diagrams.{' '}
         <Link href="/docs/power-bi-service/sharing-and-permissions#build-is-not-a-security-boundary">
           Sharing &amp; Permissions
