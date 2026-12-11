@@ -1,0 +1,132 @@
+---
+title: "Power Query Error: Expression.SyntaxError: Token Comma Expected (and Token Eof Expected)"
+description: "Expression.SyntaxError: Token Comma expected, or Token Eof expected, means Power Query couldn't read the M code at all. A comma is missing between steps or list items, there's one too many before 'in', a quote isn't closed, or the code isn't M. Here's how to find the spot."
+date: "2026-12-11"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "Expression.SyntaxError: Token Comma expected."
+faq:
+  - question: "What does \"Token Comma expected\" mean in Power Query?"
+    answer: "Power Query was reading the M code and reached a point where only a comma made sense, such as the end of a step inside let, or between two items in a list or record, and found something else. Usually a comma is missing on the line before the one it points at."
+  - question: "What does \"Token Eof expected\" mean?"
+    answer: "Eof is end of file. Power Query read a complete expression and expected the code to end there, but found more text. It often means the code isn't M at all, such as a DAX formula pasted into the Advanced Editor, or there's extra text after the expression that follows in."
+  - question: "Why does the error point at a line that looks fine?"
+    answer: "Power Query reports where it noticed the problem, which is often after the mistake. A missing comma is reported on the next line, and an unclosed quote can make the error appear many lines later."
+---
+
+The error appears when you close the Advanced Editor or press Enter in the formula bar:
+
+```text
+Expression.SyntaxError: Token Comma expected.
+```
+
+or
+
+```text
+Expression.SyntaxError: Token Eof expected.
+```
+
+Unlike most Power Query errors, nothing has run yet. Power Query couldn't even **read** the code. "Token Comma expected" means it got to a place where only a comma made sense and found something else. "Eof" is *end of file*: it read a complete expression and expected the code to stop, but there was more.
+
+**Find the spot first.** The Advanced Editor underlines where it gave up, and in the formula bar, **Show error** takes you there. The mistake is usually **just before** that point, not at it.
+
+---
+
+## Cause 1: A Missing Comma Between Steps
+
+Every step inside `let` ends with a comma, except the last one before `in`:
+
+```powerquery lineNumbers
+let
+    Source = Excel.Workbook(File.Contents("C:\Data\Sales.xlsx"), null, true),
+    Sales = Source{[Item = "Sales", Kind = "Sheet"]}[Data]
+    #"Promoted Headers" = Table.PromoteHeaders(Sales, [PromoteAllScalars = true])
+in
+    #"Promoted Headers"
+```
+
+Line 3 has no comma, so Power Query reads on into line 4 and complains there. Add the comma at the end of line 3.
+
+This usually happens after adding a step by hand in the Advanced Editor, or deleting the step that used to be last.
+
+---
+
+## Cause 2: One Comma Too Many Before `in`
+
+The opposite mistake: a comma after the **last** step.
+
+```powerquery lineNumbers
+let
+    Source = Csv.Document(File.Contents("C:\Data\sales.csv")),
+    #"Promoted Headers" = Table.PromoteHeaders(Source),
+in
+    #"Promoted Headers"
+```
+
+After a comma, Power Query expects another step, and finds `in` instead. Remove the comma after the last step. This is the classic result of deleting the final step in the Advanced Editor and leaving its predecessor's comma behind.
+
+---
+
+## Cause 3: A Missing Comma in a List, Record, or Function Call
+
+The same error comes from inside a step:
+
+```powerquery lineNumbers
+Table.SelectColumns(Source, {"OrderDate", "Region" "Amount"})          // list: missing comma
+Table.TransformColumnTypes(Source, {{"Amount", type number} {"Qty", Int64.Type}})  // list of lists
+[Delimiter = "," Encoding = 65001]                                        // record: missing comma
+```
+
+Items in a list `{ }`, fields in a record `[ ]`, and arguments to a function `( )` are all separated by commas. Depending on the spot, the message may name a closing bracket instead, such as *Token RightBrace expected* or *Token RightParen expected*: a comma or the bracket were the only things that could have come next, and it's the same fix.
+
+---
+
+## Cause 4: A Quote or Bracket That Isn't Closed
+
+```powerquery lineNumbers
+Source = Csv.Document(File.Contents("C:\Data\sales.csv)),
+```
+
+The file path's closing quote is missing, so Power Query reads `)),` and everything after it as part of the text, until it finds the next quote, perhaps many lines later. The error then points somewhere that looks perfectly fine. If the underlined spot makes no sense, look **above** it for an unclosed `"`, `(`, `{`, or `[`.
+
+Step names with spaces need the `#"..."` form, with both quotes: `#"Changed Type"`. Writing `#"Changed Type = ...` without the closing quote breaks everything after it the same way.
+
+---
+
+## Token Eof Expected: The Code Isn't One M Expression
+
+"Token Eof expected" means Power Query read a complete expression and found more text after it.
+
+**DAX pasted into the Advanced Editor.** A measure like `Total Sales = SUM(Sales[Amount])` isn't M, and neither is a `-- comment`. M comments are `//` and `/* */`. DAX belongs in a measure or a calculated column, in the model.
+
+**Text after the final expression.** After `in`, M expects exactly one expression:
+
+```powerquery lineNumbers
+in
+    #"Promoted Headers"
+    #"Changed Type"
+```
+
+Two step names after `in` is one too many. Keep the step you want the query to return.
+
+**A formula bar edit that added a second expression.** In the formula bar, each step is one expression. Two function calls side by side, without one wrapped in the other, give the same error.
+
+---
+
+## Common Mistakes
+
+**Fixing the line the error points at.** The mistake is usually on the line before it, or above it for an unclosed quote.
+
+**Editing a long query with no way back.** Copy the whole query out of the Advanced Editor before a big edit. If it stops parsing, you can paste the original back.
+
+**Writing M in a DAX habit.** `--` comments, `&&` for "and", and `=` vs `==` all differ between the two languages: M uses `//`, `and`, and `=`. See the [M Language](/docs/power-query/m-language) overview.
+
+---
+
+## Next Steps
+
+- [M Language](/docs/power-query/m-language) — `let`, steps, lists, and records
+- [Power Query Editor](/docs/power-query/editor) — the Advanced Editor and formula bar
+- [The Import Matches No Exports](/blog/import-matches-no-exports-error) — the error when the code parses but a name doesn't exist
+- [DAX Error: The Syntax for '...' Is Incorrect](/blog/dax-syntax-is-incorrect-error) — the DAX version of a syntax error

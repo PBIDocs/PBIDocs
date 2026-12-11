@@ -1,0 +1,97 @@
+---
+title: "Power Query Error: The Import Matches No Exports. Did You Miss a Module Reference?"
+description: "Expression.Error: The import X matches no exports means Power Query met a name it can't find: a misspelled or wrongly capitalized function, a query that was renamed or deleted, a column written without brackets, or a function this version or host doesn't have."
+date: "2026-12-11"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "Expression.Error: The import Table.Selectrows matches no exports. Did you miss a module reference?"
+faq:
+  - question: "What does \"The import matches no exports\" mean in Power Query?"
+    answer: "The M code uses a name, such as a function, a query, or a step, and Power Query can't find anything with that name. The name in the message is the one it couldn't find."
+  - question: "Are Power Query function names case-sensitive?"
+    answer: "Yes. M is case-sensitive, so Table.SelectRows works and Table.Selectrows doesn't. The same applies to query names, step names, and column names."
+  - question: "Why does a query that works in Power BI Desktop fail with this error in a dataflow?"
+    answer: "Not every connector and function is available in every place Power Query runs. A function that exists in Desktop may not exist in a dataflow, in Excel, or in an older version of Desktop, and calling it there gives this error."
+---
+
+The error names something Power Query couldn't find:
+
+```text
+Expression.Error: The import Table.Selectrows matches no exports.
+Did you miss a module reference?
+```
+
+The code parsed fine, so this isn't a syntax problem. When Power Query went to run it, it met a **name**, here `Table.Selectrows`, and nothing with that name exists. "Import" and "exports" are the engine's words for "a name you used" and "the names that are available". The name in the message is your clue: compare it, letter by letter, with what it should be.
+
+---
+
+## Cause 1: A Misspelled or Wrongly Capitalized Function
+
+M is **case-sensitive**. `Table.SelectRows` is a function; `Table.Selectrows` and `table.selectrows` aren't anything.
+
+```powerquery lineNumbers
+#"Filtered Rows" = Table.Selectrows(Source, each [Amount] > 0)    // fails
+#"Filtered Rows" = Table.SelectRows(Source, each [Amount] > 0)    // works
+```
+
+**Fix:** correct the spelling and capitals. In the Advanced Editor or the formula bar, start typing the function name and pick it from the suggestions, which only offer names that exist. Excel-style names don't exist in M either: there's no `IF()`, `LEFT()`, or `VLOOKUP()`. See [Power Query functions](/docs/power-query/functions).
+
+---
+
+## Cause 2: A Query That Was Renamed or Deleted
+
+A query can use another query by name:
+
+```powerquery lineNumbers
+Source = #"Sales Raw"
+```
+
+Rename `Sales Raw` in the Queries pane and Power Query updates queries that reference it. But a name typed by hand, pasted in from another file, or pointing at a query that was deleted has nothing to match, and you get this error naming it.
+
+**Fix:** check the Queries pane for the exact name, spaces and capitals included, and correct the reference. A query name with spaces needs the `#"..."` form.
+
+---
+
+## Cause 3: A Column Written Without Brackets
+
+Inside a custom column, a column of the current row is written in square brackets. Without them, Power Query looks for a query or step with that name:
+
+```powerquery lineNumbers
+each if Region = "North" then 1 else 0       // looks for something called Region
+each if [Region] = "North" then 1 else 0     // the current row's Region column
+```
+
+A column name with spaces goes inside the brackets as it is: `[Order Date]`. See [Table.AddColumn()](/docs/power-query/table-addcolumn).
+
+---
+
+## Cause 4: A Function the Host Doesn't Have
+
+Power Query runs in several places, Power BI Desktop, dataflows in the service, Excel, and Fabric, and they don't all have the same functions and connectors. A query written in one can fail in another with this error, naming a function or connector that does exist, just not there:
+
+- a newer function in an older version of Power BI Desktop or Excel
+- a connector that works in Desktop but isn't available to a dataflow, or to a dataflow on that kind of capacity
+- a function from a custom connector that isn't installed where the query runs
+
+**Fix:** update Power BI Desktop if the function is new. For a dataflow, check that the connector is supported there; if it isn't, load that source in a semantic model in Desktop instead, or stage it through a supported connector.
+
+---
+
+## Common Mistakes
+
+**Typing function names from memory.** Capitalization is the usual culprit. Let the editor's suggestions complete the name.
+
+**Copying M from another file without its queries.** Steps that reference `#"Sales Raw"` or a parameter need those queries to exist in this file too, with the same names.
+
+**Writing columns without brackets.** `Region` and `[Region]` mean different things in M.
+
+---
+
+## Next Steps
+
+- [Power Query Functions](/docs/power-query/functions)
+- [M Language](/docs/power-query/m-language)
+- [Token Comma Expected](/blog/m-syntax-error-token-comma-expected) — when the code doesn't parse at all
+- [The Column of the Table Wasn't Found](/blog/column-of-the-table-wasnt-found-error) — when the missing name is a column
+- [A Cyclic Reference Was Encountered](/blog/cyclic-reference-power-query-error) — when a name refers back to itself

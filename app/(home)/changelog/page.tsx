@@ -15,6 +15,14 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-11',
     entries: [
       <>
+        Two M errors you hit while editing queries.{' '}
+        <Link href="/blog/m-syntax-error-token-comma-expected">Token Comma Expected</Link>: missing and extra commas,
+        unclosed quotes, and the DAX pasted into the Advanced Editor behind Token Eof expected.{' '}
+        <Link href="/blog/import-matches-no-exports-error">The Import Matches No Exports</Link>: a misspelled or
+        wrongly capitalized function, a renamed query, a column without brackets, or a function the host doesn&apos;t
+        have.
+      </>,
+      <>
         New error guide:{' '}
         <Link href="/blog/web-contents-failed-to-get-contents-error">Web.Contents Failed to Get Contents</Link>. The
         status code in brackets says where to look: 404 the URL (usually a SharePoint browser link instead of the

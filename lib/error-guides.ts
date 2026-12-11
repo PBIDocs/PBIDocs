@@ -159,6 +159,20 @@ export const ERROR_GUIDES: ErrorGuide[] = [
     phrases: ['web.contents failed to get contents', 'access to the resource is forbidden', '(404): not found', '(401): unauthorized', '(429)', 'failed to get contents'],
   },
   {
+    slug: 'm-syntax-error-token-comma-expected',
+    title: 'Token Comma expected (and Token Eof expected)',
+    message: 'Expression.SyntaxError: Token Comma expected.',
+    area: 'power-query',
+    phrases: ['expression.syntaxerror', 'token comma expected', 'token eof expected', 'token rightbrace expected', 'token rightparen expected'],
+  },
+  {
+    slug: 'import-matches-no-exports-error',
+    title: 'The import matches no exports',
+    message: 'Expression.Error: The import Table.Selectrows matches no exports. Did you miss a module reference?',
+    area: 'power-query',
+    phrases: ['matches no exports', 'did you miss a module reference'],
+  },
+  {
     slug: 'formula-firewall-privacy-level-error',
     title: 'Formula.Firewall: rebuild this data combination',
     message: "Formula.Firewall: Query 'Orders' (step 'Added Custom') references other queries or steps, so it may not directly access a data source. Please rebuild this data combination.",
