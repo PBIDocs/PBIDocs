@@ -128,6 +128,8 @@ import { TooltipPageDiagram } from './tooltip-page-diagram';
 import { CompositeSourceGroupsDiagram } from './composite-source-groups-diagram';
 import { DirectLakeDiagram } from './direct-lake-diagram';
 import { VisualCalculationDiagram } from './visual-calculation-diagram';
+import { DataflowRefreshDiagram } from './dataflow-refresh-diagram';
+import { WorkspaceAppDiagram } from './workspace-app-diagram';
 import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
@@ -264,6 +266,8 @@ export function getMDXComponents(components?: MDXComponents) {
     CompositeSourceGroupsDiagram,
     DirectLakeDiagram,
     VisualCalculationDiagram,
+    DataflowRefreshDiagram,
+    WorkspaceAppDiagram,
     RlsMatrixAnatomyDiagram,
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,

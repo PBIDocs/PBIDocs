@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-10',
+    entries: [
+      <>
+        Two diagrams for the Power BI service. <Link href="/docs/power-bi-service/workspaces#apps">Workspaces</Link>{' '}
+        shows why readers belong in an app, not the workspace: Viewers see every draft.{' '}
+        <Link href="/docs/power-bi-service/dataflows#dataflows-have-their-own-refresh-schedule">Dataflows</Link> has a
+        slider for the refresh race, where a model that refreshes before its dataflow finishes quietly loads
+        yesterday&apos;s data.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-07',
     entries: [
       <>
