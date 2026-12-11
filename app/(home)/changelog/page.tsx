@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-11',
+    entries: [
+      <>
+        New error guide:{' '}
+        <Link href="/blog/web-contents-failed-to-get-contents-error">Web.Contents Failed to Get Contents</Link>. The
+        status code in brackets says where to look: 404 the URL (usually a SharePoint browser link instead of the
+        file&apos;s path), 401 and 403 the sign-in, including &quot;Access to the resource is forbidden&quot;, 429 the
+        number of calls. Plus how to read the status yourself with ManualStatusHandling.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-10',
     entries: [
       <>

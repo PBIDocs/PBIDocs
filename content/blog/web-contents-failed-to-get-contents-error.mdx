@@ -1,0 +1,137 @@
+---
+title: "Power BI Error: Web.Contents Failed to Get Contents (404, 401, 403, 429)"
+description: "DataSource.Error: Web.Contents failed to get contents from a URL means the web server answered with an error status. The number in brackets says which: 404 the address is wrong, 401 and 403 the sign-in is, 429 too many requests. Here's how to read it and fix each."
+date: "2026-12-11"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "DataSource.Error: Web.Contents failed to get contents from 'https://contoso.sharepoint.com/sites/Finance/Shared Documents/Budget.xlsx?web=1' (404): Not Found"
+faq:
+  - question: "What does \"Web.Contents failed to get contents from\" mean?"
+    answer: "Power Query sent a request to the URL and the server answered with an error status instead of the data. The number in brackets at the end of the message is that status: 404 means nothing was found at that address, 401 and 403 mean the sign-in was missing or not allowed, 429 means too many requests, and 500 or 503 mean a problem on the server."
+  - question: "How do I fix a 404 error when connecting to a SharePoint Excel file?"
+    answer: "The URL usually came from the browser's address bar or a sharing link, which isn't the file's path. In Excel desktop, use File > Info > Copy path, remove ?web=1 from the end, and use that in the Web connector; or connect with the SharePoint folder connector to the site and pick the file there."
+  - question: "What does \"Access to the resource is forbidden\" mean in Power BI?"
+    answer: "The server knows who you are but won't let that account read the resource. You're usually signed in with the wrong account, or with Anonymous where an organizational account is needed. Clear the source's permissions in Data source settings and sign in again with the account that can open the file."
+  - question: "How can I see the HTTP status code in Power Query?"
+    answer: "Add ManualStatusHandling to Web.Contents with the status codes you want to handle, then read Value.Metadata(Response)[Response.Status]. Power Query returns the response instead of raising an error for those codes."
+---
+
+The error names the URL and, at the end, a number in brackets:
+
+```text
+DataSource.Error: Web.Contents failed to get contents from
+'https://contoso.sharepoint.com/sites/Finance/Shared Documents/Budget.xlsx?web=1' (404): Not Found
+```
+
+Power Query asked a web server for something, and the server said no. **The number in brackets is the server's answer**, and it tells you where to look:
+
+| Status | Means | Look at |
+|---|---|---|
+| **404** Not Found | Nothing at that address | The URL |
+| **401** Unauthorized | No sign-in, or the wrong kind | The credentials type |
+| **403** Forbidden | Signed in, but not allowed | Which account, and its access |
+| **429** Too Many Requests | The API's rate limit | How many calls the query makes |
+| **500**, **503** | A problem on the server | Usually nothing you can fix; try later |
+
+A 403 from SharePoint and some APIs reads differently, with no URL at all:
+
+```text
+Expression.Error: Access to the resource is forbidden.
+```
+
+---
+
+## 404: The Address Is Wrong
+
+Copy the URL from the message into a browser. If the browser can't find it either, the address is the problem.
+
+The most common case is a **SharePoint or OneDrive file** connected by the URL from the browser's address bar, or from a **Share** link. Those open the file in Excel for the web; they aren't the file's path. Signs of it: `?web=1` on the end, `/:x:/r/` or `Doc.aspx` in the middle.
+
+**Fix:** open the file in Excel desktop, choose **File > Info > Copy path**, and remove `?web=1` from the end:
+
+```text
+Wrong:  https://contoso.sharepoint.com/:x:/r/sites/Finance/_layouts/15/Doc.aspx?sourcedoc=...
+Right:  https://contoso.sharepoint.com/sites/Finance/Shared Documents/Budget.xlsx
+```
+
+Or connect with **Get Data > SharePoint folder** to the **site** URL, and pick the file from the list. That connector lists every file in the site's libraries, so you never have to work out a file's URL by hand.
+
+Other 404 causes: a file that was renamed or moved, an API endpoint with a typo or an old version number, and a page number or ID in the URL that doesn't exist, such as asking an API for page 11 of 10.
+
+---
+
+## 401 and 403: The Sign-In
+
+**401** means the server didn't get a sign-in it would accept: often **Anonymous** was chosen when the source was first connected, for a site that needs an organizational account, or an API key is missing.
+
+**403**, or *Access to the resource is forbidden*, means it knows who you are and that account isn't allowed. Usually Power BI remembered a different account from the one that can open the file: a personal Microsoft account instead of a work one, or a colleague's account in a shared .pbix.
+
+**Fix both the same way:**
+
+1. **File > Options and settings > Data source settings**, select the URL, and choose **Clear Permissions**. Do it under **Global permissions** too, if the site is listed there.
+2. Refresh. When Power BI asks how to connect, choose **Organizational account** for SharePoint and Microsoft services, and sign in with the account that can open the file in a browser.
+
+Choose the credentials **level** carefully: setting them for the whole site (`https://contoso.sharepoint.com/sites/Finance`) covers every file in it.
+
+In the Power BI service, the same check applies to the semantic model's own credentials, which are separate from yours in Desktop. See [Credentials Invalid on Refresh](/blog/refresh-credentials-invalid-error).
+
+---
+
+## 429: Too Many Requests
+
+APIs limit how many calls each client can make. A query that fetches one page at a time, or calls the API once per row with a custom column, can hit that limit on refresh even if it was fine with a small preview.
+
+**Fix:** make fewer calls. Ask for larger pages if the API allows it, filter on the server with query parameters instead of downloading everything and filtering in Power Query, and avoid one call per row. Where the API publishes a limit per second, `Function.InvokeAfter` can pace the calls:
+
+```powerquery lineNumbers
+GetPage = (page as number) =>
+    Function.InvokeAfter(
+        () => Json.Document(Web.Contents("https://api.example.com", [RelativePath = "v1/orders", Query = [page = Text.From(page)]])),
+        #duration(0, 0, 0, 1)
+    )
+```
+
+`RelativePath` and `Query` also keep the base URL fixed, which the Power BI service needs to refresh the query at all; see [Web.Contents With a Dynamic URL Won't Refresh](/blog/web-contents-literal-string-parameter-error).
+
+---
+
+## Seeing the Status Yourself
+
+By default, Power Query turns an error status into the error above. To look at the response instead, list the status codes you want to handle with `ManualStatusHandling`, and read the status from the response's metadata:
+
+```powerquery lineNumbers
+let
+    Response = Web.Contents(
+        "https://api.example.com",
+        [RelativePath = "v1/orders", ManualStatusHandling = {400, 401, 403, 404, 429, 500}]
+    ),
+    Status = Value.Metadata(Response)[Response.Status],
+    Result =
+        if Status = 200 then Json.Document(Response)
+        else error Error.Record("API error", "Status " & Text.From(Status), Text.FromBinary(Response))
+in
+    Result
+```
+
+The body of an error response often says exactly what's wrong, such as which parameter is invalid or how long to wait. `Text.FromBinary(Response)` shows it. This is also how a paging loop can stop cleanly on a 404 for the page after the last one.
+
+---
+
+## Common Mistakes
+
+**Using the browser's address bar for a SharePoint file.** It's the address of a viewer, not of the file. Use **Copy path** from Excel desktop, or the SharePoint folder connector.
+
+**Choosing Anonymous the first time.** Power BI remembers the choice. Clear the permissions and sign in properly.
+
+**Testing a 401 or 403 in your own browser.** Your browser is signed in as you. Power BI may be using a different account, so check which one in Data source settings.
+
+---
+
+## Next Steps
+
+- [Web.Contents With a Dynamic URL Won't Refresh](/blog/web-contents-literal-string-parameter-error) — RelativePath and Query for refreshable API calls
+- [Credentials Invalid on Refresh](/blog/refresh-credentials-invalid-error) — when it works in Desktop and fails in the service
+- [Web.Contents()](/docs/power-query/web-contents)
+- [DataSource.Error: Could Not Find File](/blog/could-not-find-file-error) — the local-file version of "not found"
+- [Formula.Firewall: Rebuild This Data Combination](/blog/formula-firewall-privacy-level-error) — the other error that comes with combining web data

@@ -152,6 +152,13 @@ export const ERROR_GUIDES: ErrorGuide[] = [
     phrases: ['a cyclic reference was encountered', 'cyclic reference'],
   },
   {
+    slug: 'web-contents-failed-to-get-contents-error',
+    title: 'Web.Contents failed to get contents (404, 401, 403, 429)',
+    message: "DataSource.Error: Web.Contents failed to get contents from 'https://contoso.sharepoint.com/sites/Finance/Shared Documents/Budget.xlsx?web=1' (404): Not Found",
+    area: 'power-query',
+    phrases: ['web.contents failed to get contents', 'access to the resource is forbidden', '(404): not found', '(401): unauthorized', '(429)', 'failed to get contents'],
+  },
+  {
     slug: 'formula-firewall-privacy-level-error',
     title: 'Formula.Firewall: rebuild this data combination',
     message: "Formula.Firewall: Query 'Orders' (step 'Added Custom') references other queries or steps, so it may not directly access a data source. Please rebuild this data combination.",
