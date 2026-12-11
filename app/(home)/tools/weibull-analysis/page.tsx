@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { WeibullAnalysis } from '@/components/tools/weibull-analysis';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Weibull Analysis Calculator (β, η, B10 Life)',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function WeibullAnalysisPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/weibull-analysis" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Weibull Analysis</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste how long each unit ran, failed or still going, to see <em>how</em> it fails: early, at random, or by

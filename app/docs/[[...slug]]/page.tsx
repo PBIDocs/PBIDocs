@@ -17,6 +17,7 @@ import { AskAi } from '@/components/ask-ai';
 import { DocsCodeBlock } from '@/components/wrappable-codeblock';
 import { HealthCheckCta } from '@/components/health-check-cta';
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
+import { lastModified } from '@/lib/doc-dates';
 
 export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const params = await props.params;
@@ -43,6 +44,21 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
     })),
   };
 
+  const modified = lastModified(`content/docs/${page.path}`);
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: page.data.title,
+    description: page.data.description,
+    url: `https://pbidocs.com${page.url}`,
+    image: `https://pbidocs.com${getPageImageUrl(page).url}`,
+    inLanguage: 'en',
+    ...(modified ? { dateModified: modified } : {}),
+    author: { '@type': 'Organization', name: 'PBIDocs', url: 'https://pbidocs.com' },
+    publisher: { '@type': 'Organization', name: 'PBIDocs', url: 'https://pbidocs.com' },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://pbidocs.com${page.url}` },
+  };
+
   return (
     <DocsPage
       toc={page.data.toc}
@@ -62,8 +78,11 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
     >
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>

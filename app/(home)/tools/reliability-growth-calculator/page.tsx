@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ReliabilityGrowthCalculator } from '@/components/tools/reliability-growth-calculator';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Reliability Growth Calculator (Crow-AMSAA)',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function ReliabilityGrowthCalculatorPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/reliability-growth-calculator" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Reliability Growth Calculator</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste the test hours at each failure in a test-fix-test program and see whether the fixes are working, how

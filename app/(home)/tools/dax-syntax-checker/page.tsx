@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DaxSyntaxChecker } from '@/components/tools/dax-syntax-checker';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'DAX Syntax Checker & Formatter',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function DaxSyntaxCheckerPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/dax-syntax-checker" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">DAX Syntax Checker &amp; Formatter</h1>
       <p className="mb-10 text-lg text-fd-muted-foreground">
         Power BI says &ldquo;The syntax for &lsquo;)&rsquo; is incorrect&rdquo; and points at the wrong character.

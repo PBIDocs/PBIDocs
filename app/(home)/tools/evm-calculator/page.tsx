@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EvmCalculator } from '@/components/tools/evm-calculator';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Earned Value (EVM) Calculator',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function EvmCalculatorPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/evm-calculator" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">EVM Calculator</h1>
       <p className="mb-10 text-lg text-fd-muted-foreground">
         Four numbers from your status report, and the full earned value picture: cost and schedule

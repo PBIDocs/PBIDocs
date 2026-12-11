@@ -226,8 +226,35 @@ export default function HomePage() {
   const [latestTutorial] = getTutorials();
   const latestPosts = getBlogPosts().slice(0, 2);
 
+  const siteJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://pbidocs.com/#website',
+        name: 'PBIDocs',
+        url: 'https://pbidocs.com',
+        description:
+          'Power BI documentation, tutorials, and free tools: DAX, Power Query, data modeling, error fixes, and systems engineering dashboards.',
+        inLanguage: 'en',
+        publisher: { '@id': 'https://pbidocs.com/#organization' },
+      },
+      {
+        '@type': 'Organization',
+        '@id': 'https://pbidocs.com/#organization',
+        name: 'PBIDocs',
+        url: 'https://pbidocs.com',
+        logo: 'https://pbidocs.com/icon.svg',
+      },
+    ],
+  };
+
   return (
     <div className="relative overflow-hidden flex flex-col items-center text-center px-6 py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+      />
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute left-1/2 top-[-120px] h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-fd-primary/15 blur-3xl animate-pulse [animation-duration:6s]" />
         <div className="absolute right-[10%] top-[100px] h-[300px] w-[300px] rounded-full bg-fd-primary/10 blur-3xl" />

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FracasBacklog } from '@/components/tools/fracas-backlog';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'FRACAS Backlog & Aging Calculator',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function FracasBacklogPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/fracas-backlog" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">FRACAS Backlog</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste your failure reports with the dates they opened and closed, and see whether they&apos;re closing as fast

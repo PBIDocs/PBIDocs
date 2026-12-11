@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ScheduleRiskSimulator } from '@/components/tools/schedule-risk-simulator';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Monte Carlo Schedule Risk Simulator',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function ScheduleRiskSimulatorPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/schedule-risk-simulator" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Schedule Risk Simulator</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Give each task a best case, a most-likely case, and a worst case, and a Monte Carlo simulation

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FmeaCalculator } from '@/components/tools/fmea-calculator';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'FMEA RPN Calculator',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function FmeaCalculatorPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/fmea-calculator" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">FMEA Calculator</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste your failure modes with severity, occurrence, and detection ratings to get each one&apos;s

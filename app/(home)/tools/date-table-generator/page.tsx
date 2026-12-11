@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DateTableGenerator } from '@/components/tools/date-table-generator';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Power BI Date Table Generator',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function DateTableGeneratorPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/date-table-generator" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Date Table Generator</h1>
       <p className="mb-10 text-lg text-fd-muted-foreground">
         Pick a range, a fiscal calendar, and the columns you need. Get a date table you can paste

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ControlChartBuilder } from '@/components/tools/control-chart-builder';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'SPC Control Chart Builder (I-MR, X̄-R, p Chart)',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function ControlChartBuilderPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/control-chart-builder" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Control Chart Builder</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste measurements or defect counts to get a statistical process control chart: limits set from a stable

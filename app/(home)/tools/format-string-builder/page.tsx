@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FormatStringBuilder } from '@/components/tools/format-string-builder';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Power BI Format String Builder',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function FormatStringBuilderPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/format-string-builder" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Format String Builder</h1>
       <p className="mb-10 text-lg text-fd-muted-foreground">
         Show $1.2M instead of $1,234,567.89, negatives in parentheses, or a dash for zero. Pick the

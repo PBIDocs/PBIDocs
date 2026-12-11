@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TpmMarginCalculator } from '@/components/tools/tpm-margin-calculator';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'TPM Margin Calculator (Mass & Power Budgets)',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function TpmMarginCalculatorPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/tpm-margin-calculator" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">TPM Margin Calculator</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste a mass, power, or any not-to-exceed budget, one row per item per report, and see how much margin is

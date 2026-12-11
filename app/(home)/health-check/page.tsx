@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ModelHealthCheck } from '@/components/tools/model-health-check';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Free Power BI Model Health Check',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function HealthCheckPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/health-check" />
       <span className="mb-4 inline-block rounded-full bg-fd-primary/10 px-3 py-1 text-xs font-semibold text-fd-primary">
         Free · no sign-up needed for the report
       </span>

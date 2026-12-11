@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ParetoChartBuilder } from '@/components/tools/pareto-chart-builder';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Pareto Chart Builder (80/20 Analysis With DAX)',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function ParetoChartBuilderPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/pareto-chart-builder" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Pareto Chart Builder</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste defect causes, complaint categories, or downtime reasons to see which few account for most of the

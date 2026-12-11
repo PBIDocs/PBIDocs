@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RiskMatrixBuilder } from '@/components/tools/risk-matrix-builder';
+import { ToolJsonLd } from '@/components/tool-json-ld';
 
 export const metadata: Metadata = {
   title: 'Risk Matrix Builder (5×5 Heat Map)',
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function RiskMatrixBuilderPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
+      <ToolJsonLd href="/tools/risk-matrix-builder" />
       <h1 className="mb-3 text-4xl font-bold tracking-tight">Risk Matrix Builder</h1>
       <p className="mb-10 max-w-3xl text-lg text-fd-muted-foreground">
         Paste your risk register, set where Critical, High, and Medium start, and see every risk
