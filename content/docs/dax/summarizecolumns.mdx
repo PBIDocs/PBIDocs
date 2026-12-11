@@ -1,0 +1,120 @@
+---
+title: SUMMARIZECOLUMNS()
+description: Learn how DAX SUMMARIZECOLUMNS groups by columns from any tables and adds calculated columns, why it's the function behind every Power BI visual and the go-to for DAX queries, why it drops all-blank rows, and how it compares with SUMMARIZE.
+---
+
+# SUMMARIZECOLUMNS()
+
+`SUMMARIZECOLUMNS()` returns a table grouped by one or more columns, with calculated columns added for each group. It's the function Power BI itself uses to query the model for a visual, and the natural way to write a **DAX query**.
+
+```dax lineNumbers
+SUMMARIZECOLUMNS(
+    GroupBy_Column1, [GroupBy_Column2], ...,
+    [Filter_Table], ...,
+    "Name1", Expression1, ["Name2", Expression2], ...
+)
+```
+
+Group-by columns come first, then any filter tables, then name/expression pairs.
+
+---
+
+## Basic Example: A DAX Query
+
+In **DAX query view**, `EVALUATE` returns a table:
+
+```dax lineNumbers
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    Product[Category],
+    "Sales", [Total Sales],
+    "Orders", [Order Count]
+)
+```
+
+```text
+Year  Category     Sales       Orders
+2025  Bikes        8,500,000   1,240
+2025  Clothing       340,000     910
+2026  Bikes        9,100,000   1,315
+...
+```
+
+The group-by columns can come from **different tables**, here `'Date'` and `Product`. Columns from the same table are combined only as they occur together in that table. Columns from different tables are combined in every pairing, and then the pairings where every expression is blank are removed, which is why the result, like a matrix visual, only shows years and categories that have sales.
+
+---
+
+## It Drops Rows Where Everything Is Blank
+
+A combination appears only if **at least one** of the expressions is non-blank. That's how a visual hides empty rows, and it surprises people who expect every combination.
+
+```text
+Category = "Gift Cards", Year = 2025: [Total Sales] blank, [Order Count] blank  ->  row removed
+```
+
+To keep a row because of one expression alone, wrap the others in `IGNORE()`, which stops them counting towards that test.
+
+---
+
+## Filtering the Result
+
+A filter table limits what's grouped and calculated:
+
+```dax lineNumbers
+EVALUATE
+SUMMARIZECOLUMNS(
+    Product[Category],
+    TREATAS({2026}, 'Date'[Year]),
+    "Sales", [Total Sales]
+)
+```
+
+Here `TREATAS({2026}, 'Date'[Year])` filters to 2026, as a slicer would. See [TREATAS](/docs/dax/treatas).
+
+---
+
+## SUMMARIZECOLUMNS vs. SUMMARIZE
+
+| | SUMMARIZE | SUMMARIZECOLUMNS |
+|---|---|---|
+| Starts from | One table, groups by its columns and related columns | Any columns, from any tables |
+| Adding calculations | Possible, but best done with ADDCOLUMNS around it | Name/expression pairs, built in |
+| Removes all-blank rows | No | Yes |
+| Typical use | Virtual tables inside measures | DAX queries, and tables for visuals |
+
+For a calculation **inside a measure**, the established pattern is `ADDCOLUMNS(SUMMARIZE(...), ...)`. Microsoft has supported `SUMMARIZECOLUMNS` in measures in every filter context since June 2024, with some behavior changes and remaining limits, such as calculated columns and row-level security rules in DirectQuery. Experts still advise testing it carefully before relying on it in measures. See [SUMMARIZE](/docs/dax/summarize).
+
+---
+
+## Where You'll Meet It
+
+- **DAX query view** in Power BI Desktop, for checking a measure's results by group.
+- **Performance Analyzer**: copy a visual's query, and it's usually built around a `SUMMARIZECOLUMNS` call.
+- **Calculated tables** that summarize a fact table by a few columns.
+
+---
+
+## Common Mistakes
+
+### Expecting Every Combination
+
+All-blank rows are removed. Add a measure that's never blank, or use `IGNORE`, if empty combinations must appear.
+
+### Putting Name/Expression Pairs Before Group-By Columns
+
+The order is fixed: group-by columns, then filters, then name/expression pairs.
+
+### Treating It as Identical to SUMMARIZE
+
+They differ in which rows they return and where they're safest to use. Pick deliberately.
+
+---
+
+## Next Steps
+
+- [SUMMARIZE()](/docs/dax/summarize)
+- [ADDCOLUMNS & SELECTCOLUMNS](/docs/dax/addcolumns-selectcolumns)
+- [TREATAS()](/docs/dax/treatas)
+- [Calculated Tables](/docs/dax/calculated-tables)
+- [DAX Performance](/docs/dax/performance) — Performance Analyzer and the queries it shows

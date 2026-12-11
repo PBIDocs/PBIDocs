@@ -1,0 +1,132 @@
+---
+title: FORMAT()
+description: Learn how DAX FORMAT turns numbers and dates into text with a format string such as "mmm yyyy" or "#,##0", why it breaks sorting and blank handling, and when a format string on the measure is the better choice.
+---
+
+# FORMAT()
+
+`FORMAT()` converts a number or date into **text**, laid out by a format string: `"mmm yyyy"` for *Jan 2026*, `"#,##0"` for *12,345*, `"0.0%"` for *12.3%*.
+
+```dax lineNumbers
+FORMAT(Value, FormatString, [LocaleName])
+```
+
+The result is always text. That's what makes it useful for labels and titles, and what causes nearly every problem it's blamed for.
+
+---
+
+## Basic Example
+
+A month label column in a date table:
+
+```dax lineNumbers
+Month Label = FORMAT('Date'[Date], "mmm yyyy")
+```
+
+```text
+2026-01-15  ->  "Jan 2026"
+2026-02-03  ->  "Feb 2026"
+```
+
+And a number in a sentence, for a card or a dynamic title:
+
+```dax lineNumbers
+Sales Headline =
+"Sales this year: " & FORMAT([Total Sales], "$#,##0")
+```
+
+```text
+[Total Sales] = 1234567  ->  "Sales this year: $1,234,567"
+```
+
+---
+
+## Common Format Strings
+
+| For | Format string | Result |
+|---|---|---|
+| Thousands separator | `"#,##0"` | 12,345 |
+| Two decimals | `"#,##0.00"` | 12,345.68 |
+| Currency | `"$#,##0"` | $12,346 |
+| Percentage | `"0.0%"` | 12.3% (from 0.123) |
+| ISO date | `"yyyy-mm-dd"` | 2026-01-15 |
+| Month and year | `"mmm yyyy"` | Jan 2026 |
+| Full month name | `"mmmm"` | January |
+| Day of week | `"dddd"` | Thursday |
+| Quarter | `"\QQ yyyy"` | Q1 2026 |
+
+`m` means month and `n` means minutes in a time, so `"hh:nn"` is hours and minutes. Predefined names such as `"Short Date"`, `"Percent"`, and `"Currency"` also work, and follow the locale. In the quarter example, `\Q` is a literal letter Q and the second `Q` is the quarter number. To build and test number format strings, try the [Format String Builder](/tools/format-string-builder).
+
+---
+
+## The Locale Argument
+
+Month and day names, and the decimal and thousands separators, follow a locale. The optional third argument sets it explicitly:
+
+```dax lineNumbers
+Month Name FR = FORMAT('Date'[Date], "mmmm", "fr-FR")
+```
+
+```text
+2026-01-15  ->  "janvier"
+```
+
+Without it, `FORMAT` uses the model's culture, so a report can show different text for different authors' settings. Set the locale when the output has to be the same everywhere.
+
+---
+
+## Why FORMAT Is Often the Wrong Tool
+
+### It Turns Numbers Into Text
+
+A measure that returns `FORMAT([Total Sales], "#,##0")` returns text. Charts can't plot it, it can't be summed or compared, and conditional formatting by value stops working. To change how a number **looks**, set the measure's format string instead (Measure tools, Format), or use a **dynamic format string**; the value stays a number.
+
+### It Sorts Alphabetically
+
+A `FORMAT('Date'[Date], "mmm yyyy")` column sorts *Apr 2026, Aug 2026, Dec 2026...* alphabetically. Add a numeric sort key, such as `YEAR('Date'[Date]) * 100 + MONTH('Date'[Date])`, and set the label's **Sort by column** to it.
+
+### It Turns Blank Into an Empty String
+
+`FORMAT(BLANK(), "#,##0")` returns `""`, an empty string, not blank. Power BI hides rows where every measure is blank; an empty string isn't blank, so a measure wrapped in `FORMAT` makes every product, customer, or date appear in a table, with nothing in the cell. Guard it:
+
+```dax lineNumbers
+Sales Label =
+VAR Sales = [Total Sales]
+RETURN
+    IF(NOT ISBLANK(Sales), FORMAT(Sales, "$#,##0"))
+```
+
+---
+
+## Common Mistakes
+
+### Formatting a Measure Used in a Visual's Values
+
+Use the format string property for display. Keep `FORMAT` for text: titles, labels, tooltips, and concatenated sentences.
+
+### Using "mm" for Minutes
+
+`mm` is month. Minutes are `nn`.
+
+### Forgetting the Sort Column
+
+Every text label made from a date needs a numeric column to sort by.
+
+---
+
+## Best Practices
+
+- Format numbers with the measure's format string or a dynamic format string, not `FORMAT`, so they stay numbers.
+- Use `FORMAT` for text that combines values and words, such as titles and headlines.
+- Wrap measures in an `ISBLANK` check before formatting them, or blank rows stop being hidden.
+- Pass a locale when the text must look the same for every user.
+
+---
+
+## Next Steps
+
+- [Format String Builder](/tools/format-string-builder) — build and test custom number format strings
+- [CONCATENATEX()](/docs/dax/concatenatex) — join many values into one text
+- [SELECTEDVALUE()](/docs/dax/selectedvalue) — the other half of most dynamic titles
+- [BLANK vs. Zero](/docs/dax/blank-vs-zero)
+- [Date Tables](/docs/modeling/date-tables) — month labels with a sort column

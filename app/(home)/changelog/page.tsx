@@ -15,6 +15,13 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-11',
     entries: [
       <>
+        Four new DAX function pages: <Link href="/docs/dax/format">FORMAT</Link> (and why it breaks sorting and blank
+        rows), <Link href="/docs/dax/concatenatex">CONCATENATEX</Link> (titles that list the selection),{' '}
+        <Link href="/docs/dax/treatas">TREATAS</Link> (budgets at a different grain, without a relationship), and{' '}
+        <Link href="/docs/dax/summarizecolumns">SUMMARIZECOLUMNS</Link> (the function behind every visual&apos;s
+        query). Also: structured data on every docs and tool page.
+      </>,
+      <>
         Two M errors you hit while editing queries.{' '}
         <Link href="/blog/m-syntax-error-token-comma-expected">Token Comma Expected</Link>: missing and extra commas,
         unclosed quotes, and the DAX pasted into the Advanced Editor behind Token Eof expected.{' '}

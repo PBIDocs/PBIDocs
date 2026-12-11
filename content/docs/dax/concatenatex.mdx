@@ -1,0 +1,134 @@
+---
+title: CONCATENATEX()
+description: Learn how DAX CONCATENATEX joins the values of a table into one text string with a delimiter and sort order, for dynamic titles that list the selected items, and how to keep the list short and free of duplicates.
+---
+
+# CONCATENATEX()
+
+`CONCATENATEX()` walks a table, evaluates an expression for each row, and joins the results into **one text string**, with a delimiter between them. It's how a title says *"Sales for Bikes, Clothing, Components"* instead of *"Sales for multiple categories"*.
+
+```dax lineNumbers
+CONCATENATEX(Table, Expression, [Delimiter], [OrderBy_Expression], [Order])
+```
+
+---
+
+## Basic Example
+
+```dax lineNumbers
+Selected Categories =
+CONCATENATEX(
+    VALUES(Product[Category]),
+    Product[Category],
+    ", ",
+    Product[Category], ASC
+)
+```
+
+```text
+Slicer: Bikes, Components       ->  "Bikes, Components"
+No slicer selection             ->  "Accessories, Bikes, Clothing, Components"
+```
+
+`VALUES(Product[Category])` is the categories in the current filter context, one row each. For each one, the expression returns the category name; `", "` goes between them; and the result is sorted A to Z by the category name.
+
+---
+
+## Iterate VALUES, Not the Whole Table
+
+```dax lineNumbers
+Selected Categories (duplicates) =
+CONCATENATEX(Product, Product[Category], ", ")
+```
+
+This walks **every product**, so a category with 40 products appears 40 times. Iterate `VALUES()` of the column you want listed, which has each value once.
+
+---
+
+## Ordering by Something Else
+
+The fourth argument can be any expression, such as a measure, which lists the biggest first:
+
+```dax lineNumbers
+Top Categories by Sales =
+CONCATENATEX(
+    VALUES(Product[Category]),
+    Product[Category] & " (" & FORMAT([Total Sales], "$#,##0") & ")",
+    ", ",
+    [Total Sales], DESC
+)
+```
+
+```text
+"Bikes ($8,500,000), Components ($1,200,000), Clothing ($340,000)"
+```
+
+The expression can combine text and values, as here, as long as the result is text.
+
+---
+
+## Keeping a Title Short
+
+Listing every value is fine for two or three, and unreadable for thirty. Show the list only when it's short:
+
+```dax lineNumbers
+Category Title =
+VAR Selected = VALUES(Product[Category])
+VAR CountSelected = COUNTROWS(Selected)
+RETURN
+    SWITCH(
+        TRUE(),
+        NOT ISFILTERED(Product[Category]), "All categories",
+        CountSelected <= 3, CONCATENATEX(Selected, Product[Category], ", ", Product[Category], ASC),
+        CountSelected & " categories"
+    )
+```
+
+For a list on separate lines, such as in a tooltip, use `UNICHAR(10)` as the delimiter and turn on text wrap in the visual.
+
+---
+
+## CONCATENATEX vs. CONCATENATE and &
+
+| | Joins | Example |
+|---|---|---|
+| `&` | Two values | `[First] & " " & [Last]` |
+| `CONCATENATE()` | Exactly two values | `CONCATENATE([First], [Last])` |
+| `CONCATENATEX()` | Every row of a table | `CONCATENATEX(VALUES(T[Col]), T[Col], ", ")` |
+
+`&` is shorter than `CONCATENATE` and takes any number of pieces, so `CONCATENATE` is rarely needed.
+
+---
+
+## Common Mistakes
+
+### Iterating the Fact or Dimension Table
+
+Repeated values come from iterating rows instead of distinct values. Use `VALUES()`.
+
+### Forgetting the Sort Order
+
+Without the fourth argument, the order isn't guaranteed. Always sort a list people will read.
+
+### Using It on Huge Columns
+
+`CONCATENATEX` over a column with thousands of values builds a very long string in every cell it's evaluated in. Limit it, as in the title example, or pair it with [TOPN](/docs/dax/topn).
+
+---
+
+## Best Practices
+
+- Iterate `VALUES(column)` for a list of distinct items.
+- Always give a sort expression and direction.
+- Cap long lists with a count check, and say "All" when nothing is filtered.
+- Format numbers inside the expression with [FORMAT](/docs/dax/format).
+
+---
+
+## Next Steps
+
+- [SELECTEDVALUE()](/docs/dax/selectedvalue) — when exactly one value is expected
+- [VALUES() vs. DISTINCT()](/docs/dax/values-distinct)
+- [FORMAT()](/docs/dax/format)
+- [TOPN()](/docs/dax/topn)
+- [Iterator Functions](/docs/dax/iterator)

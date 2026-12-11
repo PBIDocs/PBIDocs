@@ -33,6 +33,7 @@ These accept a single column and evaluate it within the current filter context �
 | [FILTER](/docs/dax/filter) | Returns a table containing only rows that meet a condition. |
 | [ALL, ALLEXCEPT, ALLSELECTED & REMOVEFILTERS](/docs/dax/filter-functions) | Remove or partially restore filters — the basis of percent-of-total and grand-total patterns. |
 | [KEEPFILTERS](/docs/dax/keepfilters) | ANDs a filter with an existing one on the same column instead of CALCULATE's default of replacing it. |
+| [TREATAS](/docs/dax/treatas) | Applies a table of values as a filter on columns of another table: a virtual relationship, for budgets and targets at a different grain. |
 | [CROSSFILTER](/docs/dax/crossfilter) | Changes a relationship's cross-filter direction or disables it, for a single calculation. |
 | [EARLIER](/docs/dax/earlier) | Reaches back to an outer row context from inside a nested one — mostly replaced by `VAR` in modern DAX. |
 
@@ -85,6 +86,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 
 | Function | Description |
 |---|---|
+| [SUMMARIZECOLUMNS](/docs/dax/summarizecolumns) | Groups by columns from any tables and adds calculations — what every visual's query uses, and drops rows where every result is blank. |
 | [SUMMARIZE](/docs/dax/summarize) | Groups a table by columns, optionally computing an aggregation per group. |
 | [ADDCOLUMNS](/docs/dax/addcolumns-selectcolumns) | Adds computed columns to a table, evaluated per row — keeps every original column too. |
 | [SELECTCOLUMNS](/docs/dax/addcolumns-selectcolumns#selectcolumns-only-whats-listed) | Returns a table with only specific columns, optionally renamed — drops everything else entirely. |
@@ -113,6 +115,8 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | Function | Description |
 |---|---|
 | `CONCATENATE` | Joins two text values. (The `&` operator does the same thing, and is more common in practice.) |
+| [FORMAT](/docs/dax/format) | Turns a number or date into text with a format string — for labels and titles, not for formatting measures. |
+| [CONCATENATEX](/docs/dax/concatenatex) | Joins a table's values into one text string with a delimiter and sort order — for titles that list the selection. |
 | [UPPER / LOWER](/docs/dax/trim-upper-lower) | Converts text to all uppercase or lowercase. |
 | [LEFT / RIGHT / MID](/docs/dax/mid-left-right) | Extracts a substring from the start, end, or middle of a text value — MID counts positions from 1, unlike Power Query's Text.Middle. |
 | [TRIM](/docs/dax/trim-upper-lower#trim-also-collapses-internal-spaces) | Removes leading and trailing spaces — and collapses internal double spaces too, unlike Power Query's Text.Trim. |

@@ -1,0 +1,118 @@
+---
+title: TREATAS()
+description: Learn how DAX TREATAS applies the values of one table as a filter on columns of another, a virtual relationship for comparing budgets and targets at a different grain without a physical relationship.
+---
+
+# TREATAS()
+
+`TREATAS()` takes a table of values and applies them as a filter on columns **somewhere else in the model**, as if those columns had been filtered directly. It's a **virtual relationship**: a way to filter a table that has no relationship to the one being sliced.
+
+```dax lineNumbers
+TREATAS(Table_Expression, Column1, [Column2], ...)
+```
+
+It's almost always used inside `CALCULATE`, as a filter argument.
+
+---
+
+## Basic Example: Budget by Category
+
+Sales are related to the `Product` table. A `Budget` table, loaded from a spreadsheet, has one row per **category** per month, so it can't relate to `Product` one-to-many: the category isn't unique there.
+
+```text
+Product (Product, Category)  1 --> *  Sales
+Budget (Category, Month, BudgetAmount)       <- no relationship to Product
+```
+
+Slice a visual by `Product[Category]` and the budget doesn't move. `TREATAS` passes the category filter across:
+
+```dax lineNumbers
+Budget Amount =
+CALCULATE(
+    SUM(Budget[BudgetAmount]),
+    TREATAS(VALUES(Product[Category]), Budget[Category])
+)
+```
+
+```text
+VALUES(Product[Category])     the categories in the current filter: "Bikes"
+TREATAS(..., Budget[Category]) apply them as a filter on Budget[Category]
+SUM(Budget[BudgetAmount])     only Bikes' budget rows remain
+```
+
+Now `[Budget Amount]` sits next to `[Total Sales]` in a visual by category, and each row shows its own budget.
+
+---
+
+## More Than One Column
+
+`TREATAS` can filter several columns at once, matching them **by position**: the first column of the table filters the first column listed, and so on.
+
+```dax lineNumbers
+Budget Amount =
+CALCULATE(
+    SUM(Budget[BudgetAmount]),
+    TREATAS(
+        SUMMARIZE(Sales, Product[Category], 'Date'[Month]),
+        Budget[Category],
+        Budget[Month]
+    )
+)
+```
+
+The table must have exactly as many columns as are listed after it, and each pair must hold comparable values. Values that don't exist in the target column are simply ignored.
+
+---
+
+## TREATAS vs. a Physical Relationship
+
+| | Physical relationship | TREATAS |
+|---|---|---|
+| Set up | Once, in the model | In each measure that needs it |
+| Filters automatically | Every measure, every visual | Only the measures that use it |
+| Performance | Best | Good, close to a relationship |
+| Works across different grains | Needs a bridge or a dimension at that grain | Yes |
+
+If a relationship can be modeled, for example with a `Category` dimension both tables relate to, that's usually better: every measure benefits, and nobody has to remember to add `TREATAS`. Use `TREATAS` when the model can't have the relationship, or for one comparison that doesn't justify a new table.
+
+---
+
+## TREATAS vs. FILTER With IN
+
+An older way to write the same filter:
+
+```dax lineNumbers
+Budget Amount (FILTER) =
+CALCULATE(
+    SUM(Budget[BudgetAmount]),
+    FILTER(ALL(Budget[Category]), Budget[Category] IN VALUES(Product[Category]))
+)
+```
+
+It gives the same result, but `TREATAS` states the intent directly and is usually faster.
+
+---
+
+## Common Mistakes
+
+### Mismatched Column Counts or Types
+
+Two columns in the table and one listed after it is an error. A text category against a numeric category key matches nothing.
+
+### Expecting It to Filter Everywhere
+
+`TREATAS` only applies inside the `CALCULATE` it's written in. Other measures on the same table still ignore the slicer.
+
+### Totals at the Wrong Grain
+
+Budget at month level shown against daily sales: a visual by day has nothing to pass, so each day shows the whole month's budget. Compare at the budget's grain or coarser.
+
+---
+
+## Next Steps
+
+- [CALCULATE](/docs/dax/calculate)
+- [Relationships](/docs/modeling/relationships)
+- [Many-to-Many Relationships](/docs/modeling/many-to-many) — modeling the relationship instead
+- [VALUES() vs. DISTINCT()](/docs/dax/values-distinct)
+- [SUMMARIZECOLUMNS()](/docs/dax/summarizecolumns)

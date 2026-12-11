@@ -47,6 +47,10 @@
     "values-distinct",
     "addcolumns-selectcolumns",
     "crossfilter",
+    "treatas",
+    "summarizecolumns",
+    "concatenatex",
+    "format",
     "iferror"
   ]
 }
