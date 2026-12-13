@@ -15,6 +15,13 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-12',
     entries: [
       <>
+        New error guide:{' '}
+        <Link href="/blog/not-enough-elements-in-enumeration-error">There Weren&apos;t Enough Elements in the Enumeration</Link>
+        , the opposite of the &quot;too many elements&quot; error: an empty folder behind Combine Files, a renamed file,
+        or a {'{0}'} on a table that&apos;s now empty, and the {'{0}?'} that makes a query survive it. DAX and Power Query
+        docs pages now say which language they cover in their search titles.
+      </>,
+      <>
         Three more DAX pages: <Link href="/docs/dax/window-offset">WINDOW &amp; OFFSET</Link> (previous month and moving
         averages on any sorted column), <Link href="/docs/dax/containsstring-search-find">CONTAINSSTRING, SEARCH &amp;
         FIND</Link> (case, wildcards, and the not-found value that keeps SEARCH from erroring), and{' '}

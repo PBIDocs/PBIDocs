@@ -145,6 +145,13 @@ export const ERROR_GUIDES: ErrorGuide[] = [
     phrases: ['too many elements in the enumeration'],
   },
   {
+    slug: 'not-enough-elements-in-enumeration-error',
+    title: "There weren't enough elements in the enumeration",
+    message: "Expression.Error: There weren't enough elements in the enumeration to complete the operation.",
+    area: 'power-query',
+    phrases: ["weren't enough elements in the enumeration", 'not enough elements in the enumeration', "weren't enough elements"],
+  },
+  {
     slug: 'cyclic-reference-power-query-error',
     title: 'A cyclic reference was encountered during evaluation',
     message: 'Expression.Error: A cyclic reference was encountered during evaluation.',

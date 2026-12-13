@@ -110,6 +110,22 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   );
 }
 
+// The page's <title> for search results. People search "dax divide function" and "power query
+// table.group", so function pages say which language they're about. The on-page heading is unchanged.
+function searchTitle(section: string | undefined, title: string): string {
+  const isFunctionList = /\(\)|^[A-Z][A-Z0-9.]+(,| &| vs)/.test(title);
+  if (section === 'dax' && !/\bDAX\b/.test(title)) {
+    const single = title.match(/^([A-Z][A-Z0-9.]*)(\(\))?$/);
+    if (single) return `DAX ${single[1]} Function`;
+    return isFunctionList ? `DAX ${title}` : `${title} in DAX`;
+  }
+  if (section === 'power-query' && !/Power Query|\bM\b/.test(title)) {
+    if (title === 'Introduction') return 'Introduction to Power Query';
+    return isFunctionList ? `Power Query ${title}` : `${title} in Power Query`;
+  }
+  return title;
+}
+
 export async function generateStaticParams() {
   return source.generateParams();
 }
@@ -120,7 +136,7 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
   if (!page) notFound();
 
   return {
-    title: page.data.title,
+    title: searchTitle(page.slugs[0], page.data.title),
     description: page.data.description,
     alternates: {
       canonical: page.url,

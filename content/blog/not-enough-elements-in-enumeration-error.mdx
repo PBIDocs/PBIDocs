@@ -1,0 +1,124 @@
+---
+title: "Power Query Error: There Weren't Enough Elements in the Enumeration to Complete the Operation"
+description: "Expression.Error: There weren't enough elements in the enumeration means a step asked for item N of a list or table that has fewer items. Usually an empty folder behind a Combine Files query, a renamed file, or a {0} on a table that's now empty. Here's how to find it and make the query survive."
+date: "2026-12-12"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Error"
+  text: "Expression.Error: There weren't enough elements in the enumeration to complete the operation."
+faq:
+  - question: "What does \"There weren't enough elements in the enumeration\" mean?"
+    answer: "A step asked for an item by position, such as the first row or the first file, from a list or table that has fewer items than that, often none at all. It's the opposite of \"too many elements\", which comes from finding more than one value where only one was allowed."
+  - question: "Why does my Combine Files query fail with this error?"
+    answer: "Combine Files creates a hidden Sample File query that takes the first file in the folder, written as {0}. If the folder is empty, or the files it filters for were renamed or moved, there is no first file, and the sample query fails with this error."
+  - question: "How do I stop {0} from failing on an empty table?"
+    answer: "Add a question mark: Source{0}? returns null instead of an error when there's no such row. Then handle the null, or check Table.IsEmpty first and return an empty result."
+---
+
+The full error reads:
+
+```text
+Expression.Error: There weren't enough elements in the enumeration to complete the operation.
+```
+
+A step asked for an item **by position**, such as the first row, the first file, or the third value of a list, and the list or table had fewer items than that. Very often it had none at all.
+
+It's the mirror image of [There Were Too Many Elements in the Enumeration](/blog/too-many-elements-in-enumeration-pivot-error), which comes from finding *more* than one value where only one was allowed.
+
+The step that fails is usually one of these:
+
+```powerquery lineNumbers
+Source{0}                     // the first row of a table
+Folder.Files(...){0}[Content] // the first file in a folder
+List.First(...)               // fine on an empty list: returns null, not this error
+```
+
+---
+
+## Cause 1: An Empty Folder Behind Combine Files
+
+**Combine Files** on a folder creates helper queries, including a **Sample File** query that picks the first file in the folder to work out the transformation:
+
+```powerquery lineNumbers
+Source = Folder.Files("C:\Data\Monthly"),
+Navigation = Source{0}[Content]
+```
+
+If the folder is empty, if this month's files haven't arrived yet, or if a filter step removes every file, there is no item `{0}`, and the sample query fails. The main query reports the error because it depends on the sample.
+
+**Fix:** put at least one valid file back in the folder, or point the Sample File query at a file that will always exist. In the Queries pane, open the **Transform File from …** group, select **Sample File**, and check its first steps.
+
+---
+
+## Cause 2: A Renamed or Moved File
+
+The same thing happens when the query filters the folder for a file name or extension that no longer matches:
+
+```powerquery lineNumbers
+Filtered = Table.SelectRows(Source, each [Name] = "Budget 2026.xlsx"),
+Workbook = Filtered{0}[Content]
+```
+
+Someone renames the file to *Budget 2026 v2.xlsx* and `Filtered` is empty. Microsoft community answers report the same with a SharePoint folder that was moved: a helper query was still pointing at the old location.
+
+**Fix:** match on something stable, such as the extension, or a name that starts with *Budget*, instead of the exact file name:
+
+```powerquery lineNumbers
+Filtered = Table.SelectRows(Source, each Text.StartsWith([Name], "Budget") and [Extension] = ".xlsx")
+```
+
+---
+
+## Cause 3: {0} on a Table That's Now Empty
+
+Any positional reference fails on an empty table: a step that takes the first row of a filtered table, the latest record after a sort, or a parameter value read from a one-row table.
+
+**Fix:** use the **optional item** operator, a question mark after the braces, which returns `null` instead of an error when the item doesn't exist:
+
+```powerquery lineNumbers
+Latest = Table.Sort(Source, {{"Date", Order.Descending}}){0}?
+```
+
+Then decide what an empty result should mean, rather than failing:
+
+```powerquery lineNumbers
+Result = if Table.IsEmpty(Filtered) then #table(Table.ColumnNames(Filtered), {}) else Filtered{0}[Content]
+```
+
+---
+
+## Cause 4: A #table Row With Too Few Values
+
+A table written by hand with `#table` needs every row to have a value for every column:
+
+```powerquery lineNumbers
+#table({"Region", "Target"}, {{"North", 400}, {"South"}})   // South has no Target
+```
+
+**Fix:** give every row the same number of values as there are columns, using `null` for the gaps.
+
+---
+
+## Finding the Step
+
+Click down the **Applied Steps** pane of the failing query until the preview shows the error. If the first failing step is the source itself, check the queries it depends on: a Combine Files query shows the error, but the cause is often in its **Sample File** or **Transform Sample File** helper.
+
+---
+
+## Common Mistakes
+
+**Fixing the main query when the helper is broken.** With Combine Files, look in the helper queries.
+
+**Matching files by exact name.** One rename breaks the refresh. Match by a stable part of the name, or by extension.
+
+**Assuming a scheduled source always has data.** A folder that's empty on the 1st of the month, before files arrive, will fail every time. Use `{0}?` or `Table.IsEmpty` to handle it.
+
+---
+
+## Next Steps
+
+- [There Were Too Many Elements in the Enumeration](/blog/too-many-elements-in-enumeration-pivot-error) — the opposite error
+- [DataSource.Error: Could Not Find File](/blog/could-not-find-file-error) — when the file itself is gone
+- [External Table Is Not in the Expected Format](/blog/external-table-not-in-expected-format-error) — finding the bad file in a folder
+- [Table.FirstN() & Table.Skip()](/docs/power-query/table-firstn-skip)
+- [Error Handling in Power Query](/docs/power-query/error-handling)
