@@ -86,6 +86,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 
 | Function | Description |
 |---|---|
+| [GENERATESERIES](/docs/dax/generateseries) | Builds a one-column table of numbers or dates in equal steps — what-if parameters and chart axes that aren't in the data. |
 | [SUMMARIZECOLUMNS](/docs/dax/summarizecolumns) | Groups by columns from any tables and adds calculations — what every visual's query uses, and drops rows where every result is blank. |
 | [SUMMARIZE](/docs/dax/summarize) | Groups a table by columns, optionally computing an aggregation per group. |
 | [ADDCOLUMNS](/docs/dax/addcolumns-selectcolumns) | Adds computed columns to a table, evaluated per row — keeps every original column too. |
@@ -106,6 +107,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | [SWITCH](/docs/dax/switch) | Evaluates an expression against multiple possible values — a flatter alternative to nested `IF`. |
 | `AND` / `OR` / `NOT` | Combine or invert logical conditions. (`&&` and `\|\|` work the same as `AND`/`OR` inline.) |
 | [IFERROR](/docs/dax/iferror) | Returns a fallback value if an expression errors — doesn't catch or replace a BLANK() result. |
+| [COALESCE](/docs/dax/coalesce) | Returns the first argument that isn't blank — zero instead of blank, or a fallback from one measure to another. |
 | [SELECTEDVALUE](/docs/dax/selectedvalue) | Returns a column's value when exactly one value is selected, and a fallback otherwise. |
 
 ---
@@ -132,6 +134,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | `DATE` | Constructs a date from year, month, and day values. |
 | [TODAY / NOW](/docs/dax/today-now) | Returns the current date, or current date and time — frozen at refresh time in a calculated column, live in a measure. |
 | `YEAR` / `MONTH` / `DAY` | Extracts the year, month, or day from a date. |
+| [EOMONTH](/docs/dax/eomonth) | Returns the last day of the month a number of months before or after a date — month ends, month starts, due dates. |
 | [CALENDAR](/docs/dax/calendar-calendarauto) | Generates a continuous table of dates between a start and end date. |
 | [CALENDARAUTO](/docs/dax/calendar-calendarauto) | Generates a continuous date table automatically, spanning every date column in the *entire model* — not just one table. |
 | [DATEDIFF](/docs/dax/datediff) | Returns the difference between two dates, in a specified unit — counts calendar boundaries crossed, not full elapsed periods. |
@@ -144,6 +147,7 @@ See [Date Tables](/docs/modeling/date-tables) for how `CALENDAR`/`CALENDARAUTO` 
 
 | Function | Description |
 |---|---|
+| [ISINSCOPE / HASONEVALUE / ISFILTERED](/docs/dax/isinscope-hasonevalue) | Tell a detail row from a total row, a single selection from many, and a filtered column from an unfiltered one. |
 | [ISBLANK](/docs/dax/blank-vs-zero) | Returns true if a value is blank — not the same as testing `= 0`, since BLANK() = 0 is also true. |
 | `ISERROR` | Returns true if an expression would produce an error. |
 | `HASONEVALUE` | Returns true if exactly one value is visible in the current filter context for a column. |

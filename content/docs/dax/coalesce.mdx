@@ -1,0 +1,93 @@
+---
+title: COALESCE()
+description: Learn how DAX COALESCE returns the first value that isn't blank, for showing zero instead of blank, falling back from one measure to another, and why replacing every blank with zero can make a visual show every row.
+---
+
+# COALESCE()
+
+`COALESCE()` returns the first of its arguments that isn't blank. If all of them are blank, it returns blank.
+
+```dax lineNumbers
+COALESCE(Expression1, Expression2, [Expression3], ...)
+```
+
+It takes two or more arguments.
+
+---
+
+## Basic Example: Zero Instead of Blank
+
+```dax lineNumbers
+Sales or Zero = COALESCE([Total Sales], 0)
+```
+
+```text
+[Total Sales] = 1,250   ->  1,250
+[Total Sales] = blank   ->  0
+```
+
+This is the short form of the older pattern:
+
+```dax lineNumbers
+Sales or Zero (IF) = IF(ISBLANK([Total Sales]), 0, [Total Sales])
+```
+
+`COALESCE` evaluates `[Total Sales]` once, where the `IF` version names it twice.
+
+---
+
+## Falling Back From One Measure to Another
+
+The arguments are tried in order, so `COALESCE` can fall back through several sources:
+
+```dax lineNumbers
+Forecast or Plan =
+COALESCE([Latest Forecast], [Budget], [Prior Year Sales])
+```
+
+```text
+Forecast exists           -> forecast
+No forecast, budget set   -> budget
+Neither                   -> last year's sales
+```
+
+---
+
+## The Trap: Every Row Comes Back
+
+Power BI hides rows where every measure in a visual is blank. Turn blank into zero, and nothing is blank any more: a table of products by month now lists **every product in every month**, mostly zeros.
+
+```text
+[Total Sales]                 20 rows: products that sold
+COALESCE([Total Sales], 0)    2,400 rows: every product, every month
+```
+
+Use zero where it's meaningful, such as a card or a chart line that should drop to zero instead of breaking. Keep blank in tables and matrices where empty rows should stay hidden, or limit the zero to rows that should show:
+
+```dax lineNumbers
+Sales or Zero (active products) =
+IF(NOT ISBLANK([Product Count]), COALESCE([Total Sales], 0))
+```
+
+See [BLANK vs. Zero](/docs/dax/blank-vs-zero) for how the two behave differently in arithmetic and comparisons.
+
+---
+
+## Common Mistakes
+
+### Zero-Filling Every Measure
+
+It's tempting to make "no blanks" a rule. In tables, it fills the visual with rows nobody wanted. Decide per visual.
+
+### Using It to Catch Errors
+
+`COALESCE` replaces blanks, not errors. For an expression that can fail, see [IFERROR](/docs/dax/iferror), or better, avoid the error with [DIVIDE](/docs/dax/divide).
+
+---
+
+## Next Steps
+
+- [BLANK vs. Zero](/docs/dax/blank-vs-zero)
+- [IF](/docs/dax/if)
+- [DIVIDE()](/docs/dax/divide) — blank instead of an error for division by zero
+- [IFERROR()](/docs/dax/iferror)

@@ -1,0 +1,101 @@
+---
+title: EOMONTH()
+description: Learn how DAX EOMONTH returns the last day of a month a number of months before or after a date, for month-end columns, month-start dates, and due dates, and how it differs from ENDOFMONTH.
+---
+
+# EOMONTH()
+
+`EOMONTH()` returns the last day of the month that's a given number of months before or after a date.
+
+```dax lineNumbers
+EOMONTH(StartDate, Months)
+```
+
+`Months` is 0 for the same month, positive for later months, and negative for earlier ones. A number that isn't whole is rounded to the nearest whole number. The result is a date/time value.
+
+---
+
+## Basic Example: Month End
+
+A month-end column in a date table:
+
+```dax lineNumbers
+Month End = EOMONTH('Date'[Date], 0)
+```
+
+```text
+2026-01-15  ->  2026-01-31
+2026-02-03  ->  2026-02-28
+2024-02-10  ->  2024-02-29   (leap year)
+```
+
+The month-end date is handy as a column for grouping, for snapshots taken at month end, and for a sort key that's a real date.
+
+---
+
+## Month Start
+
+There's no `BOMONTH`. The first day of a month is the day after the previous month's end:
+
+```dax lineNumbers
+Month Start = EOMONTH('Date'[Date], -1) + 1
+```
+
+```text
+2026-02-17  ->  EOMONTH(..., -1) = 2026-01-31  ->  + 1 = 2026-02-01
+```
+
+---
+
+## Due Dates and Ages
+
+Payment terms of "end of next month":
+
+```dax lineNumbers
+Due Date = EOMONTH(Invoices[InvoiceDate], 1)
+```
+
+```text
+Invoice 2026-03-10  ->  due 2026-04-30
+```
+
+And the number of days until then, as a whole number:
+
+```dax lineNumbers
+Days Until Due = DATEDIFF(TODAY(), Invoices[Due Date], DAY)
+```
+
+See [DATEDIFF](/docs/dax/datediff) and [TODAY](/docs/dax/today-now).
+
+---
+
+## EOMONTH vs. ENDOFMONTH
+
+| | EOMONTH | ENDOFMONTH |
+|---|---|---|
+| Takes | A date and a number of months | A column of dates |
+| Returns | One date value | A one-row table, for use as a filter |
+| Typical use | Calculated columns and date arithmetic | Inside CALCULATE, in time intelligence |
+
+`ENDOFMONTH('Date'[Date])` returns the last date of the month **in the current filter context**, as a table, for filters like `CALCULATE([Balance], ENDOFMONTH('Date'[Date]))`. Like `LASTDATE`, it uses the last calendar day, which may have no data; see [Semi-Additive Measures](/docs/dax-patterns/semi-additive).
+
+---
+
+## Common Mistakes
+
+### Expecting a Date Type
+
+The result is a date/time. In a calculated column, set the column's data type to **Date** so it doesn't display a time of 00:00:00.
+
+### Using It as a Filter
+
+`EOMONTH` returns a value, not a table. To filter a measure to the month end, compare a column to it, such as `'Date'[Date] = EOMONTH(MAX('Date'[Date]), 0)`, or use `ENDOFMONTH`.
+
+---
+
+## Next Steps
+
+- [Date Tables](/docs/modeling/date-tables)
+- [DATEDIFF()](/docs/dax/datediff)
+- [Time Intelligence](/docs/dax/time-intelligence)
+- [Semi-Additive Measures](/docs/dax-patterns/semi-additive) — month-end balances

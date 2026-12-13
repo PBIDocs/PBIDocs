@@ -1,0 +1,105 @@
+---
+title: GENERATESERIES()
+description: Learn how DAX GENERATESERIES builds a one-column table of numbers or dates from a start, an end, and a step, for what-if parameters, chart axes, and tables of hours or bins that don't come from the data.
+---
+
+# GENERATESERIES()
+
+`GENERATESERIES()` returns a one-column table of values from a start to an end, in equal steps. The column is called `Value`.
+
+```dax lineNumbers
+GENERATESERIES(StartValue, EndValue, [IncrementValue])
+```
+
+The step defaults to 1 and must be positive. If the end is below the start, the result is an empty table.
+
+---
+
+## Basic Example
+
+```dax lineNumbers
+Discount Options = GENERATESERIES(0, 0.3, 0.05)
+```
+
+```text
+Value
+0.00
+0.05
+0.10
+...
+0.30
+```
+
+Created as a calculated table (**Modeling > New table**), this is a list of discount rates a slicer can offer.
+
+---
+
+## What-If Parameters
+
+**Modeling > New parameter > Numeric range** in Power BI Desktop builds exactly this: a `GENERATESERIES` table, a slicer on it, and a measure that reads the selected value with `SELECTEDVALUE`:
+
+```dax lineNumbers
+Discount Value = SELECTEDVALUE('Discount Options'[Value], 0)
+```
+
+```dax lineNumbers
+Sales After Discount = [Total Sales] * (1 - [Discount Value])
+```
+
+Writing it yourself gives the same result, with control over the table and column names.
+
+---
+
+## An Axis That Isn't in the Data
+
+A chart axis can only show values that exist in some column. To plot a calculation over a range of hours, ages, or test hours, generate the axis:
+
+```dax lineNumbers
+Hours Axis = GENERATESERIES(0, 3000, 100)
+```
+
+```dax lineNumbers
+Fitted Value at Hours =
+VAR H = MAX('Hours Axis'[Value])
+RETURN
+    H * [Rate per Hour]
+```
+
+Leave the generated table **unrelated** to the fact tables, so the measures use the whole data set at every point on the axis. The [Reliability Growth tutorial](/tutorials/build-a-reliability-growth-dashboard) uses this to draw a fitted curve and its projection.
+
+---
+
+## Dates
+
+`GENERATESERIES` works with dates too, stepping in days:
+
+```dax lineNumbers
+Every Monday = GENERATESERIES(DATE(2026, 1, 5), DATE(2026, 12, 28), 7)
+```
+
+For a full date table, use [CALENDAR or CALENDARAUTO](/docs/dax/calendar-calendarauto) instead: they're built for it, and a date table usually needs many more columns than one.
+
+---
+
+## Common Mistakes
+
+### A Negative or Zero Step
+
+The increment must be positive. To count down, generate upwards and sort the column descending.
+
+### Expecting the End Value to Always Appear
+
+The series stops at the last step that doesn't pass the end. `GENERATESERIES(0, 10, 3)` gives 0, 3, 6, 9, without 10.
+
+### Relating the Generated Table to the Data
+
+A relationship from an axis table to a fact table filters the facts by the axis value, which defeats the purpose for a fitted curve or a what-if value.
+
+---
+
+## Next Steps
+
+- [SELECTEDVALUE()](/docs/dax/selectedvalue) — reading the chosen value from a parameter table
+- [CALENDAR & CALENDARAUTO](/docs/dax/calendar-calendarauto)
+- [Calculated Tables](/docs/dax/calculated-tables)
+- [Field Parameters](/docs/visuals/field-parameters) — the other kind of parameter

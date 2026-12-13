@@ -1,0 +1,104 @@
+---
+title: ISINSCOPE, HASONEVALUE & ISFILTERED
+description: Learn the difference between DAX ISINSCOPE, HASONEVALUE, and ISFILTERED, which one tells a total row from a detail row in a matrix, and why HASONEVALUE gets the answer wrong when a slicer narrows the selection to one value.
+---
+
+# ISINSCOPE, HASONEVALUE & ISFILTERED
+
+Three functions that all seem to answer "where am I in this visual?", and are often used interchangeably. They ask different questions:
+
+| Function | Returns TRUE when |
+|---|---|
+| `ISINSCOPE(Column)` | The column is a grouping level the visual is showing at this point |
+| `HASONEVALUE(Column)` | Exactly one value of the column is in the filter context |
+| `ISFILTERED(Column)` | The column is being filtered directly, by anything |
+
+```dax lineNumbers
+ISINSCOPE(Column)
+HASONEVALUE(Column)
+ISFILTERED(Column)
+```
+
+---
+
+## The Classic Use: A Different Result on the Total Row
+
+A matrix with Category and Product on the rows, showing each row as a share of its parent: a product as a share of its category, a category as a share of the total.
+
+```dax lineNumbers
+% of Parent =
+SWITCH(
+    TRUE(),
+    ISINSCOPE(Product[Product]),
+        DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(Product[Product]))),
+    ISINSCOPE(Product[Category]),
+        DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(Product[Category]))),
+    1
+)
+```
+
+`ISINSCOPE(Product[Product])` is TRUE only on rows where the matrix is grouping by product; there, removing the product filter leaves the row's category, so the denominator is the category's total. On a category subtotal, the product column isn't a grouping level, so the next test runs, and the denominator is the grand total. The grand total row is neither, and shows 100%. Test the **lowest** level first, because on a product row the category is also in scope.
+
+---
+
+## Why HASONEVALUE Gets It Wrong
+
+The older pattern uses `HASONEVALUE` to detect "not a total":
+
+```dax lineNumbers
+Sales Display (HASONEVALUE) =
+IF(HASONEVALUE(Product[Product]), [Total Sales], BLANK())
+```
+
+It works until a slicer narrows the selection to **one product**. Then the grand total row also has exactly one product in its filter context, `HASONEVALUE` returns TRUE there too, and the total row behaves like a detail row.
+
+```text
+Slicer: one product selected
+Product row:      HASONEVALUE TRUE    ISINSCOPE TRUE
+Grand total row:  HASONEVALUE TRUE    ISINSCOPE FALSE   <- only ISINSCOPE tells them apart
+```
+
+Use `ISINSCOPE` for "which level is this row", and `HASONEVALUE` for "has the user narrowed this down to one value", such as before showing a single value in a title.
+
+---
+
+## ISFILTERED: Is Anything Filtering the Column?
+
+`ISFILTERED` is TRUE when the column itself has a filter on it: a slicer, a page or visual filter, or a row of a visual grouped by it.
+
+```dax lineNumbers
+Category Title =
+IF(
+    ISFILTERED(Product[Category]),
+    "Selected categories",
+    "All categories"
+)
+```
+
+It doesn't see filters that arrive **through** other columns or tables: filtering `Product[Product]` doesn't make `ISFILTERED(Product[Category])` TRUE. `ISCROSSFILTERED` does count those.
+
+---
+
+## Common Mistakes
+
+### Testing the Higher Level First
+
+On a product row, `ISINSCOPE(Product[Category])` is also TRUE. Order the tests from the lowest level up.
+
+### HASONEVALUE for Totals
+
+It confuses a one-item selection with a detail row. Use `ISINSCOPE`.
+
+### ISFILTERED for "Is a Single Value Selected"
+
+A slicer with three values selected makes `ISFILTERED` TRUE. To check for exactly one, use `HASONEVALUE`, or [SELECTEDVALUE](/docs/dax/selectedvalue) with a fallback.
+
+---
+
+## Next Steps
+
+- [Totals Don't Add Up](/blog/totals-dont-add-up) — why total rows behave differently
+- [Totals Pattern](/docs/dax-patterns/totals)
+- [SELECTEDVALUE()](/docs/dax/selectedvalue)
+- [SWITCH](/docs/dax/switch)
+- [Filter Context](/docs/dax/filter-context)

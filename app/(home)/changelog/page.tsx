@@ -12,6 +12,17 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-12',
+    entries: [
+      <>
+        Four more DAX function pages: <Link href="/docs/dax/generateseries">GENERATESERIES</Link> (what-if parameters
+        and generated axes), <Link href="/docs/dax/isinscope-hasonevalue">ISINSCOPE, HASONEVALUE &amp; ISFILTERED</Link>{' '}
+        (and why HASONEVALUE mistakes the total row for a detail row when one item is selected),{' '}
+        <Link href="/docs/dax/coalesce">COALESCE</Link>, and <Link href="/docs/dax/eomonth">EOMONTH</Link>.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-11',
     entries: [
       <>
