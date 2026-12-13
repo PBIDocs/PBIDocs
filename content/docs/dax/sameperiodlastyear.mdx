@@ -1,0 +1,123 @@
+---
+title: SAMEPERIODLASTYEAR()
+description: "DAX SAMEPERIODLASTYEAR shifts the dates in the filter back one year for prior-year comparisons. Sales LY, YoY %, the year-not-over trap, and the date table it needs."
+---
+
+# SAMEPERIODLASTYEAR()
+
+`SAMEPERIODLASTYEAR()` takes the dates in the current filter and returns the same dates one year earlier, as a table. Inside `CALCULATE`, that turns any measure into its prior-year value.
+
+```dax lineNumbers
+SAMEPERIODLASTYEAR(Dates)
+```
+
+`Dates` is the date column of your date table. It returns the same dates as `DATEADD(Dates, -1, YEAR)`.
+
+---
+
+## Basic Example: Sales Last Year
+
+```dax lineNumbers
+Sales LY =
+CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+```
+
+```text
+Matrix row: March 2026   ->  dates 2026-03-01 to 2026-03-31
+SAMEPERIODLASTYEAR       ->  dates 2025-03-01 to 2025-03-31
+Sales LY                 ->  March 2025's sales
+```
+
+It follows whatever the visual is showing: a month row gets last year's month, a quarter row last year's quarter, a single day last year's day.
+
+---
+
+## Year-over-Year Change and %
+
+```dax lineNumbers
+Sales YoY =
+VAR Current = [Total Sales]
+VAR LastYear = [Sales LY]
+RETURN
+    IF(NOT ISBLANK(Current) && NOT ISBLANK(LastYear), Current - LastYear)
+```
+
+```dax lineNumbers
+Sales YoY % =
+VAR LastYear = [Sales LY]
+RETURN
+    DIVIDE([Total Sales] - LastYear, LastYear)
+```
+
+The `ISBLANK` checks keep the change blank for months with no history, instead of showing this year's full sales as "growth". [DIVIDE](/docs/dax/divide) returns blank when last year is blank or zero.
+
+---
+
+## The Year That Isn't Over Yet
+
+Data runs to the end of **February 2026**. On the **2026** row of a matrix:
+
+```text
+Total Sales (2026)  =  January + February 2026      (two months of data)
+Sales LY (2026)     =  all of 2025                  (twelve months)
+```
+
+`SAMEPERIODLASTYEAR` shifts **every date in the filter**, and the 2026 row's filter is the whole calendar year, so last year is the whole of 2025. The comparison makes 2026 look like a collapse.
+
+Limit the dates to those that have data before shifting them:
+
+```dax lineNumbers
+Sales LY (to date) =
+VAR LastSaleDate = CALCULATE(MAX(Sales[OrderDate]), REMOVEFILTERS('Date'))
+VAR DatesWithData = FILTER(VALUES('Date'[Date]), 'Date'[Date] <= LastSaleDate)
+RETURN
+    CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DatesWithData))
+```
+
+Now the 2026 row compares January and February 2026 with January and February 2025. The [DAX practice](/dax-practice) page has an exercise on exactly this.
+
+---
+
+## What It Needs: a Proper Date Table
+
+Time intelligence functions work on the dates of a **date table**: one row per day, no gaps, covering whole years, related to the fact table and marked as a date table. Given the order date column from a sales table instead, missing days make the shifted period incomplete. See [Date Tables](/docs/modeling/date-tables).
+
+Fiscal years don't need anything special here: shifting by one year works the same whatever month the year starts. Fiscal **year-to-date** does; see [TOTALYTD & DATESYTD](/docs/dax/totalytd-datesytd).
+
+---
+
+## SAMEPERIODLASTYEAR vs. DATEADD vs. PARALLELPERIOD
+
+| | Shifts by | Returns |
+|---|---|---|
+| `SAMEPERIODLASTYEAR(Dates)` | Exactly one year | The same dates, a year earlier |
+| `DATEADD(Dates, -1, YEAR)` | Any number of days, months, quarters, years | The same dates, shifted |
+| `PARALLELPERIOD(Dates, -1, YEAR)` | Any number of periods | The whole shifted period |
+
+`SAMEPERIODLASTYEAR` is the readable choice for last year. For two years back or last month, use [DATEADD](/docs/dax/dateadd-parallelperiod).
+
+---
+
+## Common Mistakes
+
+### Using the Fact Table's Date Column
+
+Gaps in the dates break the shift. Use the date table's column.
+
+### Comparing a Partial Year With a Full One
+
+The year subtotal compares to-date sales with all of last year. Limit the dates to those with data.
+
+### Showing Growth Where There's No History
+
+Without the `ISBLANK` check, the first year of data shows 100% growth everywhere.
+
+---
+
+## Next Steps
+
+- [TOTALYTD & DATESYTD](/docs/dax/totalytd-datesytd) — year to date, and last year's year to date
+- [DATEADD & PARALLELPERIOD](/docs/dax/dateadd-parallelperiod)
+- [Time Intelligence](/docs/dax/time-intelligence)
+- [Date Tables](/docs/modeling/date-tables)
+- [Time Intelligence Generator](/tools/time-intelligence-generator) — prior year, YoY, and YTD measures for any base measure

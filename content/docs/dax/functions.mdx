@@ -64,6 +64,9 @@ All of these evaluate their expression once per row of the given table — see [
 |---|---|
 | `TOTALYTD` / `TOTALQTD` / `TOTALMTD` | Running total from the start of the year, quarter, or month. |
 | `SAMEPERIODLASTYEAR` | The same date range, shifted back exactly one year. |
+| [SAMEPERIODLASTYEAR](/docs/dax/sameperiodlastyear) | The dates in the filter, one year earlier — prior-year and YoY measures, and the year-not-over trap. |
+| [TOTALYTD / DATESYTD](/docs/dax/totalytd-datesytd) | Year to date, including fiscal years — and stopping YTD running flat into future months. |
+| [DATESINPERIOD](/docs/dax/datesinperiod) | A window of dates, such as the last 12 months, for rolling totals and averages. |
 | [DATEADD](/docs/dax/dateadd-parallelperiod) | Shifts a date range by a given number of years, quarters, months, or days — preserving the exact shape of the current selection. |
 | [PARALLELPERIOD](/docs/dax/dateadd-parallelperiod) | Like `DATEADD`, but always snaps the result out to the entire shifted period, regardless of the current selection's shape. |
 | `FIRSTDATE` / `LASTDATE` | The earliest or latest date in the current filter context. |

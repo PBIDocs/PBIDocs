@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-14',
+    entries: [
+      <>
+        Three time intelligence functions in depth: <Link href="/docs/dax/sameperiodlastyear">SAMEPERIODLASTYEAR</Link>{' '}
+        (YoY %, and the year that isn&apos;t over yet), <Link href="/docs/dax/totalytd-datesytd">TOTALYTD &amp; DATESYTD</Link>{' '}
+        (fiscal years, last year&apos;s YTD, and YTD running flat to December), and{' '}
+        <Link href="/docs/dax/datesinperiod">DATESINPERIOD</Link> (rolling 12 months and the incomplete first year). The{' '}
+        <Link href="/dax-functions">DAX Function Reference</Link> now links to them.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-13',
     entries: [
       <>

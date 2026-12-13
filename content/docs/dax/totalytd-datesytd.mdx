@@ -1,0 +1,121 @@
+---
+title: TOTALYTD() & DATESYTD()
+description: "DAX TOTALYTD and DATESYTD give year-to-date totals: fiscal years with the year-end argument, last year's YTD, and stopping YTD from running flat into future months."
+---
+
+# TOTALYTD() & DATESYTD()
+
+Year to date is the total from the first day of the year to the last date in the current filter. DAX has two ways to write it, and they give the same result:
+
+```dax lineNumbers
+TOTALYTD(Expression, Dates, [Filter], [YearEndDate])
+DATESYTD(Dates, [YearEndDate])
+```
+
+- `TOTALYTD` evaluates an expression year to date: a complete measure in one function.
+- `DATESYTD` returns the **dates** from the start of the year, as a table, for use inside `CALCULATE` with other filters.
+
+---
+
+## Basic Example
+
+```dax lineNumbers
+Sales YTD = TOTALYTD([Total Sales], 'Date'[Date])
+```
+
+```dax lineNumbers
+Sales YTD (DATESYTD) =
+CALCULATE([Total Sales], DATESYTD('Date'[Date]))
+```
+
+```text
+Month   Sales   Sales YTD
+Jan     100     100
+Feb     120     220
+Mar      90     310
+```
+
+On a March row, the last date in the filter is March 31, so both measures add January 1 to March 31. On the year's total row, it's December 31: the whole year.
+
+---
+
+## Fiscal Years: the Year-End Argument
+
+Both functions take a year-end date as text. For a fiscal year ending June 30:
+
+```dax lineNumbers
+Sales FYTD = TOTALYTD([Total Sales], 'Date'[Date], "6/30")
+```
+
+```dax lineNumbers
+Sales FYTD (DATESYTD) =
+CALCULATE([Total Sales], DATESYTD('Date'[Date], "6/30"))
+```
+
+Now the total restarts on July 1. The text is read as a month and day in the model's date format, and any year in it is ignored. `TOTALYTD` takes the year end either straight after the dates, as here, or after a filter argument: `TOTALYTD([Total Sales], 'Date'[Date], Sales[Channel] = "Online", "6/30")`.
+
+Fiscal years also need fiscal columns in the date table (fiscal year, fiscal month number) to group the visual by. See [Date Tables](/docs/modeling/date-tables).
+
+---
+
+## Last Year's Year to Date
+
+Combine `DATESYTD` with a one-year shift, so the same point last year is compared:
+
+```dax lineNumbers
+Sales YTD LY =
+CALCULATE([Sales YTD], SAMEPERIODLASTYEAR('Date'[Date]))
+```
+
+On March 2026, that's January 1 to March 31, 2025. See [SAMEPERIODLASTYEAR](/docs/dax/sameperiodlastyear).
+
+---
+
+## YTD That Runs Flat Into the Future
+
+With data to the end of March, a line chart of YTD by month shows April to December at the March total: each later month's YTD includes January to March, and adds nothing. Hide the months after the last sale:
+
+```dax lineNumbers
+Sales YTD (to date) =
+VAR LastSaleDate = CALCULATE(MAX(Sales[OrderDate]), REMOVEFILTERS('Date'))
+RETURN
+    IF(MIN('Date'[Date]) <= LastSaleDate, [Sales YTD])
+```
+
+---
+
+## TOTALYTD or DATESYTD?
+
+| | TOTALYTD | CALCULATE + DATESYTD |
+|---|---|---|
+| Reads as | One function | CALCULATE with a date filter |
+| Other filters | Third argument, one filter | Any number of filter arguments |
+| Combine with a time shift | Wrap it in CALCULATE | Natural: add SAMEPERIODLASTYEAR or DATEADD |
+
+They're interchangeable. `TOTALYTD` is shorter; `DATESYTD` fits better when a measure needs other filters or shifts. `TOTALMTD`/`DATESMTD` and `TOTALQTD`/`DATESQTD` work the same way for month and quarter to date.
+
+---
+
+## Common Mistakes
+
+### No Date Table
+
+Year to date needs a complete date table, related and marked. On a fact table's date column, gaps change the result.
+
+### A Year-End Date in the Wrong Format
+
+`"6/30"` is June 30 in a US-format model. In a model whose locale writes day first, write the date the way that locale does, or the fiscal year ends on the wrong day.
+
+### Charts That Run Flat to December
+
+Hide the months after the last data, or the YTD line ends in a long flat stretch.
+
+---
+
+## Next Steps
+
+- [SAMEPERIODLASTYEAR()](/docs/dax/sameperiodlastyear)
+- [DATESINPERIOD()](/docs/dax/datesinperiod) — rolling 12 months instead of year to date
+- [Time Intelligence](/docs/dax/time-intelligence)
+- [Running Total](/docs/dax-patterns/running-total) — accumulating without resetting each year
+- [Time Intelligence Generator](/tools/time-intelligence-generator)

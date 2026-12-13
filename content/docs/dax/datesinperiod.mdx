@@ -1,0 +1,105 @@
+---
+title: DATESINPERIOD()
+description: "DAX DATESINPERIOD returns a window of dates, such as the last 12 months, for rolling totals and averages. Syntax, the incomplete first year, and DATESBETWEEN."
+---
+
+# DATESINPERIOD()
+
+`DATESINPERIOD()` returns a window of dates: from a start date, a number of days, months, quarters, or years forward or back. Inside `CALCULATE`, it gives rolling totals, such as the last 12 months.
+
+```dax lineNumbers
+DATESINPERIOD(Dates, StartDate, NumberOfIntervals, Interval)
+```
+
+`Interval` is `DAY`, `MONTH`, `QUARTER`, or `YEAR`. A negative number of intervals goes back in time from the start date.
+
+---
+
+## Basic Example: Rolling 12 Months
+
+```dax lineNumbers
+Sales R12M =
+CALCULATE(
+    [Total Sales],
+    DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)
+)
+```
+
+```text
+Matrix row: March 2026
+MAX('Date'[Date])         ->  2026-03-31
+-12 months back from it   ->  2025-04-01 to 2026-03-31
+Sales R12M                ->  April 2025 to March 2026
+```
+
+`MAX('Date'[Date])` is the last date of the row, so each month's value is the 12 months ending with it. On a total row, it's the last date in the whole filter, such as the 12 months ending with the last month shown.
+
+---
+
+## Rolling Average
+
+The average month over the last 12, rather than the total:
+
+```dax lineNumbers
+Sales R12M Avg =
+CALCULATE(
+    AVERAGEX(VALUES('Date'[Year Month]), [Total Sales]),
+    DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)
+)
+```
+
+`AVERAGEX` over the months in the window averages one number per month. Dividing the 12-month total by 12 gives the same answer when every month has sales, and a different one when some don't, because `AVERAGEX` skips blank months. Decide which the report means. See [MAXX, MINX & AVERAGEX](/docs/dax/maxx-minx-averagex).
+
+---
+
+## The Incomplete First Year
+
+If sales start in January 2025, the rolling 12 months for June 2025 covers only six months of data, and the line climbs for a year before it means anything. Show it only once 12 months of history exist:
+
+```dax lineNumbers
+Sales R12M (complete) =
+VAR FirstSaleDate = CALCULATE(MIN(Sales[OrderDate]), REMOVEFILTERS('Date'))
+VAR WindowStart = EDATE(MAX('Date'[Date]), -12) + 1
+RETURN
+    IF(WindowStart >= FirstSaleDate, [Sales R12M])
+```
+
+---
+
+## DATESINPERIOD vs. DATESBETWEEN
+
+| | DATESINPERIOD | DATESBETWEEN |
+|---|---|---|
+| Defined by | A start date and a length | A start date and an end date |
+| Example | 12 months back from today | January 1 to June 30 |
+| Typical use | Rolling windows | Fixed ranges, or ranges from two measures |
+
+```dax lineNumbers
+Sales H1 =
+CALCULATE([Total Sales], DATESBETWEEN('Date'[Date], DATE(2026, 1, 1), DATE(2026, 6, 30)))
+```
+
+---
+
+## Common Mistakes
+
+### Using MIN Instead of MAX as the Start
+
+`MIN('Date'[Date])` on a March row is March 1, so 12 months back ends at March 1 and leaves out the rest of March. Start from `MAX`.
+
+### No Date Table
+
+Like all time intelligence functions, it needs a complete, marked date table. See [Date Tables](/docs/modeling/date-tables).
+
+### Reading the First Year as a Trend
+
+Until 12 months of data exist, a rolling 12-month value only shows the data accumulating. Hide it, or say so on the chart.
+
+---
+
+## Next Steps
+
+- [TOTALYTD & DATESYTD](/docs/dax/totalytd-datesytd) — year to date instead of a rolling window
+- [SAMEPERIODLASTYEAR()](/docs/dax/sameperiodlastyear)
+- [WINDOW & OFFSET](/docs/dax/window-offset) — moving windows over rows, not dates
+- [Time Intelligence](/docs/dax/time-intelligence)
