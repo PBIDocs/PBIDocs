@@ -19,6 +19,26 @@ HASONEVALUE(Column)
 ISFILTERED(Column)
 ```
 
+
+<DaxExample
+  name="Row Level"
+  formula={'SWITCH(TRUE(), ISINSCOPE(Product[Product]), "Product", ISINSCOPE(Product[Category]), "Category", "Total")'}
+  highlights={[{ text: 'ISINSCOPE(Product[Product])', badge: '1' }, { text: 'ISINSCOPE(Product[Category])', badge: '2' }]}
+  title="Matrix with Category, then Product, on the rows"
+  columns={['Row', 'Row Level']}
+  rows={[['Bikes', 'Category'], ['↳ Mountain Bike', 'Product'], ['↳ Road Bike', 'Product'], ['Clothing', 'Category'], ['↳ Jersey', 'Product']]}
+  totalRow={['Total', 'Total']}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 1, col: 1, badge: '1' }, { row: 0, col: 1, badge: '2' }, { row: 5, col: 1, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'product rows', text: 'The matrix groups by Product[Product] here, so ISINSCOPE(Product[Product]) is TRUE.' },
+    { badge: '2', label: 'category rows', text: 'A subtotal: the product isn\'t a grouping level, but the category is.' },
+    { badge: '3', label: 'total row', text: 'Neither column is a grouping level, so the SWITCH falls through to "Total".' },
+    { badge: '✓', label: 'result', text: 'Each row knows its level, whatever slicers are set. HASONEVALUE would call the total a product row when one product is selected.' },
+  ]}
+/>
+
 ---
 
 ## The Classic Use: A Different Result on the Total Row

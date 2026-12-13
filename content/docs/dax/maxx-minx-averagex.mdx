@@ -15,6 +15,26 @@ AVERAGEX(Table, Expression)
 
 They're the iterator versions of `MAX`, `MIN`, and `AVERAGE`. The difference matters most when the expression is a **measure**: then each row is evaluated in its own filter context, and the function answers questions like "which month was best" or "what's the average per customer".
 
+
+<DaxExample
+  name="Best Month Sales"
+  formula={"MAXX(VALUES('Date'[Year Month]), [Total Sales])"}
+  highlights={[{ text: "VALUES('Date'[Year Month])", badge: '1' }, { text: '[Total Sales]', badge: '2' }]}
+  title="Table visual by region — the DAX practice data"
+  columns={['Region', 'Total Sales', 'Best Month Sales']}
+  rows={[['North', 1150, 400], ['South', 450, 350]]}
+  totalRow={['Total', 1600, 400]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 0, col: 2, badge: '✓' }, { row: 2, col: 2, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: 'Every month in the date table: the region filter is on Sales and does not reach it. Months where North sold nothing give blank, and MAXX skips them.' },
+    { badge: '2', label: 'Expression', text: "North's sales in each month: Jan 2025 350, Mar 2025 300, Jan 2026 400, Feb 2026 100." },
+    { badge: '3', label: 'total row', text: 'Not a sum of the rows: the best single month across both regions, which is also 400.' },
+    { badge: '✓', label: 'result', text: "North's best month: 400. South's is February 2025: 300 + 50 = 350." },
+  ]}
+/>
+
 ---
 
 ## The Best Month: MAXX

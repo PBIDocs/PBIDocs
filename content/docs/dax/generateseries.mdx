@@ -13,6 +13,25 @@ GENERATESERIES(StartValue, EndValue, [IncrementValue])
 
 The step defaults to 1 and must be positive. If the end is below the start, the result is an empty table.
 
+
+<DaxExample
+  kind="Calculated table"
+  name="Discount Options"
+  formula="GENERATESERIES(0, 0.3, 0.05)"
+  highlights={[{ text: '0', badge: '1' }, { text: '0.3', badge: '2' }, { text: '0.05', badge: '3' }]}
+  title="The new table"
+  columns={['Value']}
+  rows={[['0.00'], ['0.05'], ['0.10'], ['0.15'], ['0.20'], ['0.25'], ['0.30']]}
+  resultCol={0}
+  marks={[{ row: 0, col: 0, badge: '1' }, { row: 6, col: 0, badge: '2' }]}
+  notes={[
+    { badge: '1', label: 'StartValue', text: 'The first row.' },
+    { badge: '2', label: 'EndValue', text: 'The series stops here. With a step that doesn\'t land on it exactly, it stops at the last value below it.' },
+    { badge: '3', label: 'IncrementValue', text: 'The step between rows: 0.05.' },
+    { badge: '✓', label: 'result', text: 'A one-column table named Value, ready for a slicer of discount rates.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example

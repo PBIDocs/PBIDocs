@@ -15,6 +15,25 @@ DATESYTD(Dates, [YearEndDate])
 - `TOTALYTD` evaluates an expression year to date: a complete measure in one function.
 - `DATESYTD` returns the **dates** from the start of the year, as a table, for use inside `CALCULATE` with other filters.
 
+
+<DaxExample
+  name="Sales YTD"
+  formula={"TOTALYTD([Total Sales], 'Date'[Date])"}
+  highlights={[{ text: '[Total Sales]', badge: '1' }, { text: "'Date'[Date]", badge: '2' }]}
+  title="Table visual by month"
+  columns={['Month', 'Total Sales', 'Sales YTD']}
+  rows={[['Jan 2026', 100, 100], ['Feb 2026', 120, 220], ['Mar 2026', 90, 310], ['Jan 2027', 80, 80]]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 2, col: 2, badge: '✓' }, { row: 3, col: 2, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Expression', text: 'The measure to accumulate.' },
+    { badge: '2', label: 'Dates', text: "The date table's column. On the March row, the last date in the filter is March 31." },
+    { badge: '3', label: 'new year', text: 'January 2027 starts again from zero: year to date resets every January 1, or after the year end you give it.' },
+    { badge: '✓', label: 'result', text: 'March = January 1 to March 31 = 100 + 120 + 90 = 310.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example

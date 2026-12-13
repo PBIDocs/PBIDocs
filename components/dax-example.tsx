@@ -50,8 +50,8 @@ function Formula({ text, highlights }: { text: string; highlights: { text: strin
 }
 
 export interface DaxExampleProps {
-  name: string;
-  kind?: "Measure" | "Calculated column";
+  name?: string;
+  kind?: "Measure" | "Calculated column" | "Calculated table" | "DAX query";
   formula: string;
   highlights?: { text: string; badge: Badge }[];
   title?: string;
@@ -85,11 +85,12 @@ export function DaxExample({
 
   return (
     <div className="not-prose my-6 rounded-xl border border-fd-border bg-fd-secondary/30 p-3 sm:p-5">
-      <div className="mb-4 flex items-center gap-3 overflow-x-auto rounded-lg border border-fd-border bg-fd-background px-3 py-2">
-        <span className="shrink-0 text-xs text-fd-muted-foreground">{kind}</span>
-        <span className="shrink-0 font-serif text-sm text-fd-muted-foreground italic">fx</span>
-        <code className="rounded bg-fd-secondary px-2 py-1 font-mono text-xs whitespace-nowrap">
-          {name} = <Formula text={formula} highlights={highlights} />
+      <div className="mb-4 flex items-start gap-3 rounded-lg border border-fd-border bg-fd-background px-3 py-2">
+        <span className="mt-1 shrink-0 text-xs text-fd-muted-foreground">{kind}</span>
+        <span className="mt-0.5 shrink-0 font-serif text-sm text-fd-muted-foreground italic">fx</span>
+        <code className="min-w-0 rounded bg-fd-secondary px-2 py-1 font-mono text-xs break-words">
+          {name ? `${name} = ` : ""}
+          <Formula text={formula} highlights={highlights} />
         </code>
       </div>
 

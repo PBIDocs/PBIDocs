@@ -17,6 +17,25 @@ SUMMARIZECOLUMNS(
 
 Group-by columns come first, then any filter tables, then name/expression pairs.
 
+
+<DaxExample
+  kind="DAX query"
+  formula={'EVALUATE SUMMARIZECOLUMNS(Sales[Region], \'Date\'[Year], "Sales", [Total Sales])'}
+  highlights={[{ text: 'Sales[Region]', badge: '1' }, { text: "'Date'[Year]", badge: '2' }, { text: '"Sales", [Total Sales]', badge: '3' }]}
+  title="Query result — the DAX practice data"
+  columns={['Region', 'Year', 'Sales']}
+  rows={[['North', '2025', 650], ['North', '2026', 500], ['South', '2025', 450]]}
+  inputCols={[0, 1]}
+  resultCol={2}
+  marks={[{ row: 2, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'GroupBy', text: 'Region, from the Sales table.' },
+    { badge: '2', label: 'GroupBy', text: 'Year, from a different table: the date table.' },
+    { badge: '3', label: 'Name, Expression', text: 'A column called Sales, evaluated for each region and year.' },
+    { badge: '✓', label: 'result', text: 'Only three rows: South sold nothing in 2026, so that combination is blank and removed, as a visual would hide it.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example: A DAX Query

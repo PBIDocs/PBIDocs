@@ -13,6 +13,25 @@ TREATAS(Table_Expression, Column1, [Column2], ...)
 
 It's almost always used inside `CALCULATE`, as a filter argument.
 
+
+<DaxExample
+  name="Budget Amount"
+  formula="CALCULATE(SUM(Budget[BudgetAmount]), TREATAS(VALUES(Product[Category]), Budget[Category]))"
+  highlights={[{ text: 'VALUES(Product[Category])', badge: '1' }, { text: 'Budget[Category]', badge: '2' }]}
+  title="Table visual by Product[Category] — Budget has no relationship to Product"
+  columns={['Category', 'Total Sales', 'Budget Amount']}
+  rows={[['Bikes', 850, 900], ['Clothing', 340, 300], ['Components', 120, 150]]}
+  totalRow={['Total', 1310, 1350]}
+  inputCols={[0]}
+  resultCol={2}
+  marks={[{ row: 0, col: 0, badge: '1' }, { row: 0, col: 2, badge: '2' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: 'The categories in the row\'s filter: on the first row, just Bikes.' },
+    { badge: '2', label: 'Column', text: 'Applied as a filter on Budget[Category], as if a relationship were there, so only Bikes\' budget rows are summed.' },
+    { badge: '✓', label: 'result', text: 'Each category gets its own budget. Without TREATAS, every row would show the whole 1,350.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example: Budget by Category

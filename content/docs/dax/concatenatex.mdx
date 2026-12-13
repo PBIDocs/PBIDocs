@@ -11,6 +11,26 @@ description: Learn how DAX CONCATENATEX joins the values of a table into one tex
 CONCATENATEX(Table, Expression, [Delimiter], [OrderBy_Expression], [Order])
 ```
 
+
+<DaxExample
+  name="Products Sold"
+  formula={'CONCATENATEX(VALUES(Sales[Product]), Sales[Product], ", ", Sales[Product], ASC)'}
+  highlights={[{ text: 'VALUES(Sales[Product])', badge: '1' }, { text: '", "', badge: '2' }, { text: 'Sales[Product], ASC', badge: '3' }]}
+  title="Table visual by region — the DAX practice data"
+  columns={['Region', 'Products Sold']}
+  rows={[['North', 'Gadget, Gizmo, Widget'], ['South', 'Gizmo, Widget']]}
+  totalRow={['Total', 'Gadget, Gizmo, Widget']}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 1, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: 'The products each region sold, once each: South sold Widget twice and Gizmo once.' },
+    { badge: '2', label: 'Delimiter', text: 'What goes between the names.' },
+    { badge: '3', label: 'OrderBy, Order', text: 'Sorted A to Z by name, so the list reads the same every time.' },
+    { badge: '✓', label: 'result', text: 'South: "Gizmo, Widget" — each product once, in order.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example

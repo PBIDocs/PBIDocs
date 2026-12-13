@@ -18,6 +18,25 @@ WINDOW(From, [FromType], To, [ToType], [Relation], [OrderBy], [Blanks], [Partiti
 
 Both return a table, so they're used as a filter in `CALCULATE` or iterated by an X function.
 
+
+<DaxExample
+  name="Sales Previous Month"
+  formula={"CALCULATE([Total Sales], OFFSET(-1, ALLSELECTED('Date'[Year Month], 'Date'[Year Month Number]), ORDERBY('Date'[Year Month Number])))"}
+  highlights={[{ text: '-1', badge: '1' }, { text: "ALLSELECTED('Date'[Year Month], 'Date'[Year Month Number])", badge: '2' }, { text: "ORDERBY('Date'[Year Month Number])", badge: '3' }]}
+  title="Table visual by month"
+  columns={['Month', 'Total Sales', 'Sales Previous Month']}
+  rows={[['Jan 2026', 100, null], ['Feb 2026', 120, 100], ['Mar 2026', 90, 120]]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 0, col: 2, badge: '1' }, { row: 2, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Delta', text: 'One row back. January has no row before it in the visual, so it is blank.' },
+    { badge: '2', label: 'Relation', text: 'The months shown in the visual, including the column it sorts by.' },
+    { badge: '3', label: 'OrderBy', text: 'Sorted by the month number, so "previous" means the month before, not the label before alphabetically.' },
+    { badge: '✓', label: 'result', text: "March's previous month is February: 120." },
+  ]}
+/>
+
 ---
 
 ## The Example
