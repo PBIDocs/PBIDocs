@@ -130,6 +130,7 @@ import { DirectLakeDiagram } from './direct-lake-diagram';
 import { VisualCalculationDiagram } from './visual-calculation-diagram';
 import { DataflowRefreshDiagram } from './dataflow-refresh-diagram';
 import { WorkspaceAppDiagram } from './workspace-app-diagram';
+import { DaxExample } from './dax-example';
 import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
@@ -268,6 +269,7 @@ export function getMDXComponents(components?: MDXComponents) {
     VisualCalculationDiagram,
     DataflowRefreshDiagram,
     WorkspaceAppDiagram,
+    DaxExample,
     RlsMatrixAnatomyDiagram,
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,

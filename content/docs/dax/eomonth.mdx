@@ -13,6 +13,25 @@ EOMONTH(StartDate, Months)
 
 `Months` is 0 for the same month, positive for later months, and negative for earlier ones. A number that isn't whole is rounded to the nearest whole number. The result is a date/time value.
 
+
+<DaxExample
+  kind="Calculated column"
+  name="Month End"
+  formula={"EOMONTH('Date'[Date], 0)"}
+  highlights={[{ text: "'Date'[Date]", badge: '1' }, { text: '0', badge: '2' }]}
+  title="'Date' table"
+  columns={['Date', 'Month End']}
+  rows={[['2026-01-15', '2026-01-31'], ['2026-02-03', '2026-02-28'], ['2024-02-10', '2024-02-29']]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 2, col: 0, badge: '1' }, { row: 2, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'StartDate', text: 'The date on each row.' },
+    { badge: '2', label: 'Months', text: '0 means the same month; -1 would be the month before, 1 the month after.' },
+    { badge: '✓', label: 'result', text: 'The last day of that month, including February 29 in a leap year.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example: Month End

@@ -16,6 +16,25 @@ description: Learn how to check whether text contains other text in DAX with CON
 
 Note the argument order: `CONTAINSSTRING` takes the text to search **first**; `SEARCH` and `FIND` take the text to look for first.
 
+
+<DaxExample
+  kind="Calculated column"
+  name="Is Bike"
+  formula={'CONTAINSSTRING(Product[Product], "bike")'}
+  highlights={[{ text: 'Product[Product]', badge: '1' }, { text: '"bike"', badge: '2' }]}
+  title="Product table"
+  columns={['Product', 'Is Bike']}
+  rows={[['Mountain Bike 200', 'TRUE'], ['BIKE RACK', 'TRUE'], ['Helmet', 'FALSE']]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 1, col: 0, badge: '1' }, { row: 1, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'WithinText', text: 'The text to search in: each product name.' },
+    { badge: '2', label: 'FindText', text: 'The text to look for, in lower case.' },
+    { badge: '✓', label: 'result', text: '"BIKE RACK" is TRUE too: CONTAINSSTRING ignores case. CONTAINSSTRINGEXACT would say FALSE.' },
+  ]}
+/>
+
 ---
 
 ## A Yes/No Question: CONTAINSSTRING

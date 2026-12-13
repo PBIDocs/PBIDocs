@@ -13,6 +13,23 @@ COALESCE(Expression1, Expression2, [Expression3], ...)
 
 It takes two or more arguments.
 
+
+<DaxExample
+  name="Sales or Zero"
+  formula="COALESCE([Total Sales], 0)"
+  highlights={[{ text: '[Total Sales]', badge: '1' }, { text: '0', badge: '2' }]}
+  columns={['Product', 'Total Sales', 'Sales or Zero']}
+  rows={[['Widget', 1250, 1250], ['Gadget', 430, 430], ['Gizmo', null, 0]]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 2, col: 1, badge: '1' }, { row: 2, col: 2, badge: '2' }]}
+  notes={[
+    { badge: '1', label: 'Expression1', text: 'Gizmo has no sales in the filter, so [Total Sales] is blank.' },
+    { badge: '2', label: 'Expression2', text: 'COALESCE moves on to the next argument, 0, which is not blank.' },
+    { badge: '✓', label: 'result', text: 'Gizmo shows 0. Products with sales keep their own value, because the first argument already isn\'t blank.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example: Zero Instead of Blank

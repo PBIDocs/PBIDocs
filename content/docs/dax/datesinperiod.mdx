@@ -13,6 +13,25 @@ DATESINPERIOD(Dates, StartDate, NumberOfIntervals, Interval)
 
 `Interval` is `DAY`, `MONTH`, `QUARTER`, or `YEAR`. A negative number of intervals goes back in time from the start date.
 
+
+<DaxExample
+  name="Sales R3M"
+  formula={"CALCULATE([Total Sales], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -3, MONTH))"}
+  highlights={[{ text: "MAX('Date'[Date])", badge: '1' }, { text: '-3, MONTH', badge: '2' }]}
+  title="Table visual by month — a 3-month window, to keep it small"
+  columns={['Month', 'Total Sales', 'Sales R3M']}
+  rows={[['Jan', 100, 100], ['Feb', 120, 220], ['Mar', 90, 310], ['Apr', 150, 360], ['May', 130, 370], ['Jun', 160, 440]]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 3, col: 2, badge: '✓' }, { row: 0, col: 2, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'StartDate', text: "On the April row, MAX('Date'[Date]) is April 30." },
+    { badge: '2', label: 'Intervals', text: 'Three months back from April 30: February 1 to April 30.' },
+    { badge: '3', label: 'too early', text: 'January has no earlier months, so its "3-month" total is one month. Hide rows without a full window.' },
+    { badge: '✓', label: 'result', text: 'April = 120 + 90 + 150 = 360. The page uses -12 for a rolling year; the idea is the same.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example: Rolling 12 Months

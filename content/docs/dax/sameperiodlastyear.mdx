@@ -13,6 +13,26 @@ SAMEPERIODLASTYEAR(Dates)
 
 `Dates` is the date column of your date table. It returns the same dates as `DATEADD(Dates, -1, YEAR)`.
 
+
+<DaxExample
+  name="Sales LY"
+  formula={"CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))"}
+  highlights={[{ text: "SAMEPERIODLASTYEAR('Date'[Date])", badge: '1' }]}
+  title="Matrix by month, data to February 2026"
+  columns={['Month', 'Total Sales', 'Sales LY']}
+  rows={[['Jan 2026', 400, 350], ['Feb 2026', 100, 350], ['Mar 2026', null, 400]]}
+  totalRow={['2026', 500, 1100]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 0, col: 2, badge: '1' }, { row: 2, col: 2, badge: '2' }, { row: 3, col: 2, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Dates', text: 'January 2026 shifted back a year: January 2025, which sold 350.' },
+    { badge: '2', label: 'no data yet', text: 'March 2026 has no sales yet, but last March did: 400.' },
+    { badge: '3', label: 'year row', text: 'The 2026 row shifts all of 2026, so it compares two months (500) with all of 2025 (1,100).' },
+    { badge: '✓', label: 'result', text: 'Right on month rows; on the year row, limit the dates to those with data first.' },
+  ]}
+/>
+
 ---
 
 ## Basic Example: Sales Last Year

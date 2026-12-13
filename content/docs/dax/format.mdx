@@ -13,6 +13,25 @@ FORMAT(Value, FormatString, [LocaleName])
 
 The result is always text. That's what makes it useful for labels and titles, and what causes nearly every problem it's blamed for.
 
+
+<DaxExample
+  kind="Calculated column"
+  name="Month Label"
+  formula={'FORMAT(\'Date\'[Date], "mmm yyyy")'}
+  highlights={[{ text: "'Date'[Date]", badge: '1' }, { text: '"mmm yyyy"', badge: '2' }]}
+  title="'Date' table"
+  columns={['Date', 'Month Label']}
+  rows={[['2026-01-15', 'Jan 2026'], ['2026-02-03', 'Feb 2026'], ['2026-12-31', 'Dec 2026']]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 0, col: 0, badge: '1' }, { row: 0, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Value', text: 'The date on each row of the date table.' },
+    { badge: '2', label: 'FormatString', text: 'mmm is the short month name, a space, then yyyy the four-digit year.' },
+    { badge: '✓', label: 'result', text: '"Jan 2026" — text, not a date, so give the column a numeric Sort by column or it sorts Apr, Aug, Dec…' },
+  ]}
+/>
+
 ---
 
 ## Basic Example
