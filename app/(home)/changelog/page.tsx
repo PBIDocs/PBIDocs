@@ -12,6 +12,17 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-13',
+    entries: [
+      <>
+        New: the <Link href="/dax-functions">DAX Function Reference</Link>. Search every DAX function PBIDocs explains by
+        name or by what it does, browse by category, and see each one&apos;s syntax at a glance; every card links to the
+        page or section that explains it. It&apos;s in the header as Functions. Search for one we haven&apos;t written up
+        yet, and you can request it.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-12',
     entries: [
       <>

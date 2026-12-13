@@ -1,0 +1,156 @@
+// The DAX function reference at /dax-functions. Only functions with a PBIDocs explanation are
+// listed, each linking to its page or to the section that covers it. Adding a DAX page? Add its
+// functions here; `npm run check:function-reference` fails if a function page isn't listed.
+
+export type DaxCategory =
+  | 'Aggregation'
+  | 'Date and time'
+  | 'Time intelligence'
+  | 'Filter'
+  | 'Table manipulation'
+  | 'Relationships'
+  | 'Logical'
+  | 'Information'
+  | 'Text'
+  | 'Math'
+  | 'Visual calculations'
+  | 'Other';
+
+export const DAX_CATEGORIES: DaxCategory[] = [
+  'Aggregation',
+  'Date and time',
+  'Time intelligence',
+  'Filter',
+  'Table manipulation',
+  'Relationships',
+  'Logical',
+  'Information',
+  'Text',
+  'Math',
+  'Visual calculations',
+  'Other',
+];
+
+export interface DaxFunction {
+  name: string;
+  category: DaxCategory;
+  syntax: string;
+  description: string;
+  href: string;
+}
+
+const D = '/docs/dax';
+
+export const DAX_FUNCTIONS: DaxFunction[] = [
+  // Aggregation
+  { name: 'COUNTROWS', category: 'Aggregation', syntax: 'COUNTROWS(Table)', description: 'Counts the rows in a table, whatever the columns contain.', href: `${D}/countrows` },
+  { name: 'COUNT', category: 'Aggregation', syntax: 'COUNT(Column)', description: 'Counts non-blank values in a column, and why COUNTROWS is usually the better choice.', href: `${D}/countrows#countrows-vs-count-vs-counta` },
+  { name: 'COUNTA', category: 'Aggregation', syntax: 'COUNTA(Column)', description: 'Counts non-blank values of any type, compared with COUNT and COUNTROWS.', href: `${D}/countrows#countrows-vs-count-vs-counta` },
+  { name: 'DISTINCTCOUNT', category: 'Aggregation', syntax: 'DISTINCTCOUNT(Column)', description: 'Counts the distinct values in a column, counting blank as one of them.', href: `${D}/distinctcount` },
+  { name: 'DISTINCTCOUNTNOBLANK', category: 'Aggregation', syntax: 'DISTINCTCOUNTNOBLANK(Column)', description: 'Counts distinct values, leaving blank out.', href: `${D}/distinctcount#how-distinctcount-handles-blanks` },
+  { name: 'SUMX', category: 'Aggregation', syntax: 'SUMX(Table, Expression)', description: 'Evaluates an expression for each row, then adds up the results.', href: `${D}/sumx` },
+  { name: 'MAXX', category: 'Aggregation', syntax: 'MAXX(Table, Expression)', description: 'The highest result of an expression across a table, such as the best month.', href: `${D}/maxx-minx-averagex` },
+  { name: 'MINX', category: 'Aggregation', syntax: 'MINX(Table, Expression)', description: 'The lowest result of an expression across a table, skipping blanks.', href: `${D}/maxx-minx-averagex` },
+  { name: 'AVERAGEX', category: 'Aggregation', syntax: 'AVERAGEX(Table, Expression)', description: 'The average of an expression per row, such as average sales per customer.', href: `${D}/maxx-minx-averagex#average-per-customer-averagex` },
+  { name: 'MAX', category: 'Aggregation', syntax: 'MAX(Column)', description: 'The largest value in a column, and how it differs from MAXX.', href: `${D}/maxx-minx-averagex#max-vs-maxx` },
+  { name: 'AVERAGE', category: 'Aggregation', syntax: 'AVERAGE(Column)', description: 'The average of a column: the average row, not the average customer.', href: `${D}/maxx-minx-averagex#average-per-customer-averagex` },
+
+  // Date and time
+  { name: 'CALENDAR', category: 'Date and time', syntax: 'CALENDAR(StartDate, EndDate)', description: 'A table of every date between two dates, for building a date table.', href: `${D}/calendar-calendarauto` },
+  { name: 'CALENDARAUTO', category: 'Date and time', syntax: 'CALENDARAUTO([FiscalYearEndMonth])', description: 'A date table spanning every date column in the whole model.', href: `${D}/calendar-calendarauto` },
+  { name: 'DATEDIFF', category: 'Date and time', syntax: 'DATEDIFF(Date1, Date2, Interval)', description: 'The difference between two dates, counting boundaries crossed.', href: `${D}/datediff` },
+  { name: 'EOMONTH', category: 'Date and time', syntax: 'EOMONTH(StartDate, Months)', description: 'The last day of a month, months before or after a date.', href: `${D}/eomonth` },
+  { name: 'TODAY', category: 'Date and time', syntax: 'TODAY()', description: "Today's date: frozen at refresh in a column, live in a measure.", href: `${D}/today-now` },
+  { name: 'NOW', category: 'Date and time', syntax: 'NOW()', description: 'The current date and time, and when it is evaluated.', href: `${D}/today-now` },
+
+  // Time intelligence
+  { name: 'DATEADD', category: 'Time intelligence', syntax: 'DATEADD(Dates, NumberOfIntervals, Interval)', description: 'Shifts the selected dates by days, months, quarters, or years.', href: `${D}/dateadd-parallelperiod` },
+  { name: 'PARALLELPERIOD', category: 'Time intelligence', syntax: 'PARALLELPERIOD(Dates, NumberOfIntervals, Interval)', description: 'Shifts dates and widens them to the whole period.', href: `${D}/dateadd-parallelperiod` },
+  { name: 'SAMEPERIODLASTYEAR', category: 'Time intelligence', syntax: 'SAMEPERIODLASTYEAR(Dates)', description: 'The same dates one year earlier, for prior-year comparisons.', href: `${D}/time-intelligence#previous-year-sales` },
+  { name: 'TOTALYTD', category: 'Time intelligence', syntax: 'TOTALYTD(Expression, Dates, [Filter], [YearEndDate])', description: 'An expression evaluated year to date.', href: `${D}/time-intelligence#year-to-date-ytd` },
+  { name: 'TOTALMTD', category: 'Time intelligence', syntax: 'TOTALMTD(Expression, Dates, [Filter])', description: 'An expression evaluated month to date.', href: `${D}/time-intelligence#month-to-date-mtd` },
+  { name: 'TOTALQTD', category: 'Time intelligence', syntax: 'TOTALQTD(Expression, Dates, [Filter])', description: 'An expression evaluated quarter to date.', href: `${D}/time-intelligence#quarter-to-date-qtd` },
+  { name: 'DATESYTD', category: 'Time intelligence', syntax: 'DATESYTD(Dates, [YearEndDate])', description: 'The dates from the start of the year, as a table for CALCULATE.', href: `${D}/time-intelligence#datesytd` },
+  { name: 'DATESINPERIOD', category: 'Time intelligence', syntax: 'DATESINPERIOD(Dates, StartDate, NumberOfIntervals, Interval)', description: 'A window of dates, such as the last 12 months, for rolling totals.', href: `${D}/time-intelligence#rolling-12-month-sales` },
+  { name: 'LASTDATE', category: 'Time intelligence', syntax: 'LASTDATE(Dates)', description: 'The last date in the context, and why it misses closing balances.', href: '/docs/dax-patterns/semi-additive#closing-balance-the-obvious-version' },
+  { name: 'LASTNONBLANK', category: 'Time intelligence', syntax: 'LASTNONBLANK(Column, Expression)', description: 'The last date with data, for closing balances.', href: '/docs/dax-patterns/semi-additive#closing-balance-the-last-date-with-data' },
+  { name: 'ENDOFMONTH', category: 'Time intelligence', syntax: 'ENDOFMONTH(Dates)', description: 'The last date of the month in the context, as a table.', href: `${D}/eomonth#eomonth-vs-endofmonth` },
+
+  // Filter
+  { name: 'CALCULATE', category: 'Filter', syntax: 'CALCULATE(Expression, [Filter1], ...)', description: 'Evaluates an expression with filters added, replaced, or removed.', href: `${D}/calculate` },
+  { name: 'CALCULATETABLE', category: 'Filter', syntax: 'CALCULATETABLE(Table, [Filter1], ...)', description: 'CALCULATE for tables: a table evaluated under modified filters.', href: `${D}/calculatetable` },
+  { name: 'FILTER', category: 'Filter', syntax: 'FILTER(Table, Condition)', description: 'The rows of a table that meet a condition.', href: `${D}/filter` },
+  { name: 'ALL', category: 'Filter', syntax: 'ALL(TableOrColumn, [Column], ...)', description: 'Removes filters, for percent of total and grand totals.', href: `${D}/filter-functions#the-all-function` },
+  { name: 'ALLEXCEPT', category: 'Filter', syntax: 'ALLEXCEPT(Table, Column, ...)', description: 'Removes every filter on a table except the columns named.', href: `${D}/filter-functions#allexcept` },
+  { name: 'ALLSELECTED', category: 'Filter', syntax: 'ALLSELECTED([TableOrColumn], ...)', description: "Removes the visual's own filters but keeps slicers and page filters.", href: `${D}/filter-functions#allselected` },
+  { name: 'REMOVEFILTERS', category: 'Filter', syntax: 'REMOVEFILTERS([TableOrColumn], ...)', description: 'Clears filters inside CALCULATE, the clearer name for ALL there.', href: `${D}/filter-functions#removefilters` },
+  { name: 'KEEPFILTERS', category: 'Filter', syntax: 'KEEPFILTERS(Expression)', description: 'Adds a filter alongside existing ones instead of replacing them.', href: `${D}/keepfilters` },
+  { name: 'LOOKUPVALUE', category: 'Filter', syntax: 'LOOKUPVALUE(Result, SearchColumn, SearchValue, ...)', description: 'A value from another table by matching columns, no relationship needed.', href: `${D}/lookupvalue` },
+  { name: 'SELECTEDVALUE', category: 'Filter', syntax: 'SELECTEDVALUE(Column, [AlternateResult])', description: 'The one selected value, or a fallback when there are several.', href: `${D}/selectedvalue` },
+  { name: 'WINDOW', category: 'Filter', syntax: 'WINDOW(From, [FromType], To, [ToType], [Relation], [OrderBy], ...)', description: 'A range of rows around the current one: moving averages and running totals.', href: `${D}/window-offset#moving-average-with-window` },
+  { name: 'OFFSET', category: 'Filter', syntax: 'OFFSET(Delta, [Relation], [OrderBy], ...)', description: 'The row before or after the current one, such as the previous month.', href: `${D}/window-offset#previous-month-with-offset` },
+
+  // Table manipulation
+  { name: 'ADDCOLUMNS', category: 'Table manipulation', syntax: 'ADDCOLUMNS(Table, Name, Expression, ...)', description: 'Adds calculated columns to a table, keeping the original ones.', href: `${D}/addcolumns-selectcolumns` },
+  { name: 'SELECTCOLUMNS', category: 'Table manipulation', syntax: 'SELECTCOLUMNS(Table, Name, Expression, ...)', description: 'A table with only the columns listed, optionally renamed.', href: `${D}/addcolumns-selectcolumns#selectcolumns-only-whats-listed` },
+  { name: 'SUMMARIZE', category: 'Table manipulation', syntax: 'SUMMARIZE(Table, GroupByColumn, ...)', description: 'Groups a table by columns, for virtual tables inside measures.', href: `${D}/summarize` },
+  { name: 'SUMMARIZECOLUMNS', category: 'Table manipulation', syntax: 'SUMMARIZECOLUMNS(GroupByColumn, ..., Name, Expression, ...)', description: "Groups by columns from any tables: every visual's query.", href: `${D}/summarizecolumns` },
+  { name: 'IGNORE', category: 'Table manipulation', syntax: 'IGNORE(Expression)', description: "Keeps an expression from counting toward SUMMARIZECOLUMNS' blank-row test.", href: `${D}/summarizecolumns#it-drops-rows-where-everything-is-blank` },
+  { name: 'VALUES', category: 'Table manipulation', syntax: 'VALUES(TableOrColumn)', description: 'The distinct values in the context, plus a blank row for unmatched facts.', href: `${D}/values-distinct` },
+  { name: 'DISTINCT', category: 'Table manipulation', syntax: 'DISTINCT(Column)', description: "Distinct values, without VALUES' referential-integrity blank row.", href: `${D}/values-distinct#the-referential-integrity-blank-row` },
+  { name: 'TOPN', category: 'Table manipulation', syntax: 'TOPN(N, Table, OrderBy, [Order], ...)', description: 'The top or bottom N rows by an expression, ties included.', href: `${D}/topn` },
+  { name: 'UNION', category: 'Table manipulation', syntax: 'UNION(Table1, Table2, ...)', description: 'Stacks tables, matching columns by position and keeping duplicates.', href: `${D}/union` },
+  { name: 'EXCEPT', category: 'Table manipulation', syntax: 'EXCEPT(Table1, Table2)', description: 'Rows in the first table that are not in the second.', href: `${D}/union#except-and-intersect-share-the-same-rule` },
+  { name: 'INTERSECT', category: 'Table manipulation', syntax: 'INTERSECT(Table1, Table2)', description: 'Rows that appear in both tables.', href: `${D}/union#except-and-intersect-share-the-same-rule` },
+  { name: 'GENERATESERIES', category: 'Table manipulation', syntax: 'GENERATESERIES(StartValue, EndValue, [IncrementValue])', description: 'A one-column table of numbers or dates: what-if parameters and axes.', href: `${D}/generateseries` },
+  { name: 'TREATAS', category: 'Table manipulation', syntax: 'TREATAS(Table, Column1, ...)', description: 'Applies values as a filter on other columns: a virtual relationship.', href: `${D}/treatas` },
+
+  // Relationships
+  { name: 'RELATED', category: 'Relationships', syntax: 'RELATED(Column)', description: "A value from the one side of a relationship, for the current row.", href: `${D}/related` },
+  { name: 'RELATEDTABLE', category: 'Relationships', syntax: 'RELATEDTABLE(Table)', description: 'The related rows from the many side, as a table.', href: `${D}/related#relatedtable-pulling-multiple-rows` },
+  { name: 'USERELATIONSHIP', category: 'Relationships', syntax: 'USERELATIONSHIP(Column1, Column2)', description: 'Turns on an inactive relationship for one calculation.', href: `${D}/userelationship` },
+  { name: 'CROSSFILTER', category: 'Relationships', syntax: 'CROSSFILTER(Column1, Column2, Direction)', description: "Changes a relationship's filter direction, or turns it off, for one calculation.", href: `${D}/crossfilter` },
+
+  // Logical
+  { name: 'IF', category: 'Logical', syntax: 'IF(Condition, ValueIfTrue, [ValueIfFalse])', description: 'One of two results depending on a condition.', href: `${D}/if` },
+  { name: 'SWITCH', category: 'Logical', syntax: 'SWITCH(Expression, Value, Result, ..., [Else])', description: 'Matches a value against a list; SWITCH(TRUE(), ...) for ranges.', href: `${D}/switch` },
+  { name: 'IFERROR', category: 'Logical', syntax: 'IFERROR(Value, ValueIfError)', description: 'A fallback when an expression errors, not when it is blank.', href: `${D}/iferror` },
+  { name: 'COALESCE', category: 'Logical', syntax: 'COALESCE(Expression1, Expression2, ...)', description: 'The first argument that is not blank: zero instead of blank, or a fallback.', href: `${D}/coalesce` },
+
+  // Information
+  { name: 'ISBLANK', category: 'Information', syntax: 'ISBLANK(Value)', description: 'TRUE for blank, and why testing = 0 is not the same.', href: `${D}/blank-vs-zero` },
+  { name: 'ISINSCOPE', category: 'Information', syntax: 'ISINSCOPE(Column)', description: 'TRUE when a column is the level a visual is showing: total vs. detail rows.', href: `${D}/isinscope-hasonevalue` },
+  { name: 'HASONEVALUE', category: 'Information', syntax: 'HASONEVALUE(Column)', description: 'TRUE when exactly one value is in the filter context.', href: `${D}/isinscope-hasonevalue#why-hasonevalue-gets-it-wrong` },
+  { name: 'ISFILTERED', category: 'Information', syntax: 'ISFILTERED(Column)', description: 'TRUE when the column itself is being filtered.', href: `${D}/isinscope-hasonevalue#isfiltered-is-anything-filtering-the-column` },
+  { name: 'ISCROSSFILTERED', category: 'Information', syntax: 'ISCROSSFILTERED(Column)', description: 'TRUE when a column is filtered directly or through other columns.', href: `${D}/isinscope-hasonevalue#isfiltered-is-anything-filtering-the-column` },
+  { name: 'CONTAINSSTRING', category: 'Information', syntax: 'CONTAINSSTRING(WithinText, FindText)', description: 'TRUE if text contains other text, ignoring case.', href: `${D}/containsstring-search-find` },
+  { name: 'CONTAINSSTRINGEXACT', category: 'Information', syntax: 'CONTAINSSTRINGEXACT(WithinText, FindText)', description: 'TRUE if text contains other text, matching case.', href: `${D}/containsstring-search-find` },
+  { name: 'SELECTEDMEASURE', category: 'Information', syntax: 'SELECTEDMEASURE()', description: 'The measure a calculation group item is applied to.', href: '/docs/modeling/calculation-groups#selectedmeasure-the-placeholder' },
+  { name: 'ISSELECTEDMEASURE', category: 'Information', syntax: 'ISSELECTEDMEASURE(Measure, ...)', description: 'Lets measures opt out of a calculation group item.', href: '/docs/modeling/calculation-groups#leaving-some-measures-alone' },
+
+  // Text
+  { name: 'FORMAT', category: 'Text', syntax: 'FORMAT(Value, FormatString, [LocaleName])', description: 'A number or date as text, such as "Jan 2026", for labels and titles.', href: `${D}/format` },
+  { name: 'CONCATENATEX', category: 'Text', syntax: 'CONCATENATEX(Table, Expression, [Delimiter], [OrderBy], [Order])', description: 'Joins the values of a table into one string, for titles that list selections.', href: `${D}/concatenatex` },
+  { name: 'SEARCH', category: 'Text', syntax: 'SEARCH(FindText, WithinText, [StartPosition], [NotFoundValue])', description: 'Where text starts, ignoring case, with wildcards.', href: `${D}/containsstring-search-find#where-in-the-text-search-and-find` },
+  { name: 'FIND', category: 'Text', syntax: 'FIND(FindText, WithinText, [StartPosition], [NotFoundValue])', description: 'Where text starts, matching case, without wildcards.', href: `${D}/containsstring-search-find#where-in-the-text-search-and-find` },
+  { name: 'LEFT', category: 'Text', syntax: 'LEFT(Text, [NumberOfCharacters])', description: 'The first characters of a text value.', href: `${D}/mid-left-right` },
+  { name: 'RIGHT', category: 'Text', syntax: 'RIGHT(Text, [NumberOfCharacters])', description: 'The last characters of a text value.', href: `${D}/mid-left-right` },
+  { name: 'MID', category: 'Text', syntax: 'MID(Text, StartPosition, NumberOfCharacters)', description: 'Characters from the middle of a text value, counting from 1.', href: `${D}/mid-left-right` },
+  { name: 'TRIM', category: 'Text', syntax: 'TRIM(Text)', description: 'Removes leading and trailing spaces, and collapses double spaces inside.', href: `${D}/trim-upper-lower#trim-also-collapses-internal-spaces` },
+  { name: 'UPPER', category: 'Text', syntax: 'UPPER(Text)', description: 'Converts text to upper case.', href: `${D}/trim-upper-lower` },
+  { name: 'LOWER', category: 'Text', syntax: 'LOWER(Text)', description: 'Converts text to lower case.', href: `${D}/trim-upper-lower` },
+
+  // Math
+  { name: 'DIVIDE', category: 'Math', syntax: 'DIVIDE(Numerator, Denominator, [AlternateResult])', description: 'Division that returns blank or a fallback instead of a divide-by-zero error.', href: `${D}/divide` },
+
+  // Visual calculations
+  { name: 'RUNNINGSUM', category: 'Visual calculations', syntax: 'RUNNINGSUM(Column, [Axis], [Blanks], [Reset])', description: 'A running total down the visual.', href: `${D}/visual-calculations#the-core-functions` },
+  { name: 'MOVINGAVERAGE', category: 'Visual calculations', syntax: 'MOVINGAVERAGE(Column, WindowSize, ...)', description: 'The average over a window of rows in the visual.', href: `${D}/visual-calculations#the-core-functions` },
+  { name: 'PREVIOUS', category: 'Visual calculations', syntax: 'PREVIOUS(Column, [Steps], [Axis], ...)', description: 'The value in the row before, in the visual.', href: `${D}/visual-calculations#the-core-functions` },
+  { name: 'COLLAPSEALL', category: 'Visual calculations', syntax: 'COLLAPSEALL(Expression, Axis)', description: 'The value at the total level, for percent of total.', href: `${D}/visual-calculations#the-core-functions` },
+
+  // Other
+  { name: 'BLANK', category: 'Other', syntax: 'BLANK()', description: 'A blank value, and how it differs from zero in comparisons.', href: `${D}/blank-vs-zero` },
+  { name: 'EARLIER', category: 'Other', syntax: 'EARLIER(Column, [Number])', description: 'An outer row context from inside a nested one; VAR usually does it better.', href: `${D}/earlier` },
+  { name: 'RANKX', category: 'Other', syntax: 'RANKX(Table, Expression, [Value], [Order], [Ties])', description: 'The rank of a value among the results of an expression over a table.', href: `${D}/rankx` },
+];

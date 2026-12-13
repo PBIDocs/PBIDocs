@@ -22,6 +22,7 @@ export function baseOptions(): BaseLayoutProps {
       // the whole nav bar and was unreliable). Mobile: plain links in
       // Fumadocs' collapsible menu.
       { type: 'custom', on: 'nav', children: <SiteNavMenu /> },
+      { text: 'DAX Functions', url: '/dax-functions', on: 'menu' },
       { text: 'Tools', url: '/tools', on: 'menu' },
       { text: 'Blog', url: '/blog', on: 'menu' },
       { text: 'Pricing', url: '/pricing', on: 'menu' },

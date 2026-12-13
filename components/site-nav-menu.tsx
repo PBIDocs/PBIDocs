@@ -172,6 +172,7 @@ export function SiteNavMenu() {
     <li className="list-none">
       <NavigationMenu.Root value={value} onValueChange={setValue} delayDuration={80} skipDelayDuration={300}>
         <NavigationMenu.List className="flex items-center gap-2 text-sm">
+          <TopLink href="/dax-functions">Functions</TopLink>
           <NavigationMenu.Item value="tools">
             <NavigationMenu.Trigger
               ref={(el) => {
