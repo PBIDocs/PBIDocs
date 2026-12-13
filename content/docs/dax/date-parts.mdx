@@ -1,0 +1,105 @@
+---
+title: YEAR, MONTH, DAY, QUARTER, WEEKDAY & WEEKNUM
+description: "DAX YEAR, MONTH, DAY, QUARTER, WEEKDAY and WEEKNUM pull numbers out of a date for date-table columns. Which day WEEKDAY counts from, and US vs. ISO week numbers."
+---
+
+# YEAR, MONTH, DAY, QUARTER, WEEKDAY & WEEKNUM
+
+These functions take a date and return one part of it as a whole number. They're how a date table gets its Year, Month Number, and Week columns.
+
+```dax lineNumbers
+YEAR(Date)
+QUARTER(Date)
+MONTH(Date)
+DAY(Date)
+WEEKDAY(Date, [ReturnType])
+WEEKNUM(Date, [ReturnType])
+```
+
+| For 2026-03-15 (a Sunday) | Returns |
+|---|---|
+| `YEAR` | 2026 |
+| `QUARTER` | 1 |
+| `MONTH` | 3 |
+| `DAY` | 15 |
+| `WEEKDAY(…, 2)` | 7 (Monday = 1) |
+| `WEEKNUM(…, 21)` | 11 (ISO week) |
+
+<DaxExample
+  kind="Calculated column"
+  name="ISO Week"
+  formula={"WEEKNUM('Date'[Date], 21)"}
+  highlights={[{ text: "'Date'[Date]", badge: '1' }, { text: '21', badge: '2' }]}
+  title="'Date' table — WEEKNUM with the default (US) system alongside, for comparison"
+  columns={['Date', 'WEEKNUM default', 'ISO Week']}
+  rows={[['2026-01-01 Thu', 1, 1], ['2026-03-15 Sun', 12, 11], ['2026-12-31 Thu', 53, 53], ['2027-01-01 Fri', 1, 53]]}
+  inputCols={[0]}
+  resultCol={2}
+  marks={[{ row: 1, col: 2, badge: '2' }, { row: 3, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Date', text: 'The date on each row.' },
+    { badge: '2', label: 'ReturnType', text: '21 is ISO 8601: weeks start on Monday, and week 1 is the week with the year\'s first Thursday. The default counts from Sunday and January 1, so March 15 is week 12 there and week 11 in ISO.' },
+    { badge: '✓', label: 'result', text: 'January 1, 2027 is in ISO week 53 — the last week of 2026 — but week 1 in the default system. Pair ISO weeks with an ISO year column, not YEAR.' },
+  ]}
+/>
+
+---
+
+## WEEKDAY: Which Day Is 1?
+
+| ReturnType | Numbering |
+|---|---|
+| 1 (default) | Sunday = 1 … Saturday = 7 |
+| 2 | Monday = 1 … Sunday = 7 |
+| 3 | Monday = 0 … Sunday = 6 |
+
+With type 2, a weekend flag is simply:
+
+```dax lineNumbers
+Is Weekend = WEEKDAY('Date'[Date], 2) > 5
+```
+
+For the day's **name**, use `FORMAT('Date'[Date], "dddd")`, and sort it by the `WEEKDAY` number. See [FORMAT](/docs/dax/format).
+
+---
+
+## A Date Table's Number Columns
+
+```dax lineNumbers
+Year = YEAR('Date'[Date])
+```
+
+```dax lineNumbers
+Month Number = MONTH('Date'[Date])
+```
+
+```dax lineNumbers
+Year Month Number = YEAR('Date'[Date]) * 100 + MONTH('Date'[Date])
+```
+
+`Year Month Number` gives 202603 for March 2026: one number per month that sorts correctly across years, for a `Year Month` label's **Sort by column**. See [Date Tables](/docs/modeling/date-tables), or generate the whole table with the [Date Table Generator](/tools/date-table-generator).
+
+---
+
+## Common Mistakes
+
+### Mixing ISO Weeks With Calendar Years
+
+ISO week 53 of 2026 includes January 1, 2027. Grouped by `YEAR`, that day lands in 2027's week 53. Use an ISO year column with ISO weeks.
+
+### Sorting by Day Name
+
+Text day names sort Friday, Monday, Saturday… Sort by `WEEKDAY`.
+
+### Using Them in a Measure on a Date Column
+
+These take one date. In a measure, use them on a single value, such as `YEAR(MAX('Date'[Date]))`, not on a column.
+
+---
+
+## Next Steps
+
+- [Date Tables](/docs/modeling/date-tables)
+- [EOMONTH()](/docs/dax/eomonth) — month ends and month starts
+- [NETWORKDAYS()](/docs/dax/networkdays) — working days between dates
+- [FORMAT()](/docs/dax/format) — month and day names as text

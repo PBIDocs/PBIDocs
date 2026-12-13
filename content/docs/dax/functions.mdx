@@ -127,6 +127,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | [FORMAT](/docs/dax/format) | Turns a number or date into text with a format string — for labels and titles, not for formatting measures. |
 | [CONCATENATEX](/docs/dax/concatenatex) | Joins a table's values into one text string with a delimiter and sort order — for titles that list the selection. |
 | [CONTAINSSTRING / SEARCH / FIND](/docs/dax/containsstring-search-find) | Check whether text contains other text, or where — which are case-sensitive, which take wildcards, and why SEARCH needs its not-found value. |
+| [SUBSTITUTE / REPLACE](/docs/dax/substitute-replace) | Replace text by matching it (case-sensitive) or by position. |
 | [UPPER / LOWER](/docs/dax/trim-upper-lower) | Converts text to all uppercase or lowercase. |
 | [LEFT / RIGHT / MID](/docs/dax/mid-left-right) | Extracts a substring from the start, end, or middle of a text value — MID counts positions from 1, unlike Power Query's Text.Middle. |
 | [TRIM](/docs/dax/trim-upper-lower#trim-also-collapses-internal-spaces) | Removes leading and trailing spaces — and collapses internal double spaces too, unlike Power Query's Text.Trim. |
@@ -142,6 +143,8 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | `DATE` | Constructs a date from year, month, and day values. |
 | [TODAY / NOW](/docs/dax/today-now) | Returns the current date, or current date and time — frozen at refresh time in a calculated column, live in a measure. |
 | `YEAR` / `MONTH` / `DAY` | Extracts the year, month, or day from a date. |
+| [YEAR / MONTH / DAY / QUARTER / WEEKDAY / WEEKNUM](/docs/dax/date-parts) | Parts of a date as numbers, for date-table columns — and US vs. ISO week numbers. |
+| [NETWORKDAYS](/docs/dax/networkdays) | Working days between two dates, both included, skipping weekends and holidays. |
 | [EOMONTH](/docs/dax/eomonth) | Returns the last day of the month a number of months before or after a date — month ends, month starts, due dates. |
 | [CALENDAR](/docs/dax/calendar-calendarauto) | Generates a continuous table of dates between a start and end date. |
 | [CALENDARAUTO](/docs/dax/calendar-calendarauto) | Generates a continuous date table automatically, spanning every date column in the *entire model* — not just one table. |
@@ -159,6 +162,7 @@ See [Date Tables](/docs/modeling/date-tables) for how `CALENDAR`/`CALENDARAUTO` 
 | [ISBLANK](/docs/dax/blank-vs-zero) | Returns true if a value is blank — not the same as testing `= 0`, since BLANK() = 0 is also true. |
 | `ISERROR` | Returns true if an expression would produce an error. |
 | `HASONEVALUE` | Returns true if exactly one value is visible in the current filter context for a column. |
+| [ROUND / ROUNDUP / ROUNDDOWN / MROUND / INT / TRUNC](/docs/dax/round) | Rounding — DAX rounds halves away from zero, unlike Power Query. |
 | [DIVIDE](/docs/dax/divide) | Divides two numbers, returning blank (or a specified fallback) instead of Infinity or NaN when the denominator is zero or blank. |
 
 `DIVIDE` in particular should be the default over the `/` operator in report-facing measures — see [Best Practices](/docs/dax/performance) for where this comes up.

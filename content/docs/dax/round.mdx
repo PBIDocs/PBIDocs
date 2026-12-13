@@ -1,0 +1,87 @@
+---
+title: ROUND, ROUNDUP, ROUNDDOWN, MROUND, INT & TRUNC
+description: "DAX ROUND rounds halves away from zero, unlike Power Query. ROUNDUP, ROUNDDOWN, MROUND, INT and TRUNC compared, and when to round in DAX vs. just format."
+---
+
+# ROUND, ROUNDUP, ROUNDDOWN, MROUND, INT & TRUNC
+
+```dax lineNumbers
+ROUND(Number, NumDigits)
+ROUNDUP(Number, NumDigits)
+ROUNDDOWN(Number, NumDigits)
+MROUND(Number, Multiple)
+INT(Number)
+TRUNC(Number, [NumDigits])
+```
+
+`NumDigits` is the number of decimal places: 2 for cents, 0 for whole numbers, and negative to round to tens (-1), hundreds (-2), and so on.
+
+<DaxExample
+  kind="Calculated column"
+  name="Rounded"
+  formula="ROUND(Readings[Value], 0)"
+  highlights={[{ text: 'Readings[Value]', badge: '1' }, { text: '0', badge: '2' }]}
+  title="Readings table"
+  columns={['Value', 'Rounded']}
+  rows={[[2.4, 2], [2.5, 3], [3.5, 4], [-2.5, -3]]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 1, col: 1, badge: '✓' }, { row: 3, col: 1, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Number', text: 'The value to round.' },
+    { badge: '2', label: 'NumDigits', text: '0 decimal places: a whole number.' },
+    { badge: '3', label: 'negatives', text: '-2.5 goes to -3: away from zero, the same way as 2.5 goes to 3.' },
+    { badge: '✓', label: 'result', text: '2.5 rounds up to 3. Power Query\'s Number.Round(2.5) gives 2, rounding halves to the even number, so the same data can round differently in the query and the model.' },
+  ]}
+/>
+
+---
+
+## All Six Side by Side
+
+| Value | ROUND(…, 0) | ROUNDUP(…, 0) | ROUNDDOWN(…, 0) | INT | TRUNC | MROUND(…, 5) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 12.4 | 12 | 13 | 12 | 12 | 12 | 10 |
+| 12.5 | 13 | 13 | 12 | 12 | 12 | 15 |
+| -12.5 | -13 | -13 | -12 | -13 | -12 | — |
+
+- `ROUNDUP` and `ROUNDDOWN` go away from and towards zero, whatever the digit.
+- `INT` rounds **down** to the next whole number, so -12.5 becomes -13. `TRUNC` just cuts the decimals off, so -12.5 becomes -12. They only differ for negatives.
+- `MROUND` rounds to the nearest multiple, such as the nearest 5 or 0.25. The number and the multiple must have the same sign, so `MROUND(-12.5, 5)` is an error.
+
+---
+
+## Round the Value, or Just Its Display?
+
+To show 12,345.678 as 12,346, set the measure's **format** to no decimals; the value stays exact, and totals add up the exact values. Round in DAX only when the rounded value is the business rule, such as an invoice line rounded to cents before it's summed:
+
+```dax lineNumbers
+Invoice Total = SUMX(InvoiceLines, ROUND(InvoiceLines[Qty] * InvoiceLines[UnitPrice], 2))
+```
+
+That's different from `ROUND(SUMX(...), 2)`: rounding each line and adding them can differ from adding first and rounding the total. See [Number.Round](/docs/power-query/number-functions) for the Power Query side.
+
+---
+
+## Common Mistakes
+
+### Expecting Power Query and DAX to Agree on Halves
+
+DAX's `ROUND` takes 2.5 to 3; Power Query's default takes it to 2. Round in one place, or tell Power Query to round away from zero.
+
+### Using INT on Negative Numbers to Drop Decimals
+
+`INT(-12.5)` is -13. Use `TRUNC` to drop decimals.
+
+### Rounding When Formatting Would Do
+
+A rounded measure gives rounded totals of rounded parts. If only the display needs to change, change the format.
+
+---
+
+## Next Steps
+
+- [Number.Round, RoundUp & RoundDown in Power Query](/docs/power-query/number-functions)
+- [FORMAT()](/docs/dax/format) — rounded text for labels
+- [Format String Builder](/tools/format-string-builder) — decimal places by format, not by DAX
+- [DIVIDE()](/docs/dax/divide)

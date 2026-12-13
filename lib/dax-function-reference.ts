@@ -63,6 +63,14 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'TODAY', category: 'Date and time', syntax: 'TODAY()', description: "Today's date: frozen at refresh in a column, live in a measure.", href: `${D}/today-now` },
   { name: 'NOW', category: 'Date and time', syntax: 'NOW()', description: 'The current date and time, and when it is evaluated.', href: `${D}/today-now` },
 
+  { name: 'YEAR', category: 'Date and time', syntax: 'YEAR(Date)', description: 'The year of a date, as a number.', href: `${D}/date-parts` },
+  { name: 'QUARTER', category: 'Date and time', syntax: 'QUARTER(Date)', description: 'The quarter of a date, 1 to 4.', href: `${D}/date-parts` },
+  { name: 'MONTH', category: 'Date and time', syntax: 'MONTH(Date)', description: 'The month of a date, 1 to 12, for sort columns.', href: `${D}/date-parts` },
+  { name: 'DAY', category: 'Date and time', syntax: 'DAY(Date)', description: 'The day of the month, 1 to 31.', href: `${D}/date-parts` },
+  { name: 'WEEKDAY', category: 'Date and time', syntax: 'WEEKDAY(Date, [ReturnType])', description: 'The day of the week as a number, counting from Sunday or Monday.', href: `${D}/date-parts#weekday-which-day-is-1` },
+  { name: 'WEEKNUM', category: 'Date and time', syntax: 'WEEKNUM(Date, [ReturnType])', description: 'The week number: US by default, ISO with return type 21.', href: `${D}/date-parts` },
+  { name: 'NETWORKDAYS', category: 'Date and time', syntax: 'NETWORKDAYS(StartDate, EndDate, [Weekend], [Holidays])', description: 'Working days between two dates, both included, skipping weekends and holidays.', href: `${D}/networkdays` },
+
   // Time intelligence
   { name: 'DATEADD', category: 'Time intelligence', syntax: 'DATEADD(Dates, NumberOfIntervals, Interval)', description: 'Shifts the selected dates by days, months, quarters, or years.', href: `${D}/dateadd-parallelperiod` },
   { name: 'PARALLELPERIOD', category: 'Time intelligence', syntax: 'PARALLELPERIOD(Dates, NumberOfIntervals, Interval)', description: 'Shifts dates and widens them to the whole period.', href: `${D}/dateadd-parallelperiod` },
@@ -141,8 +149,18 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'UPPER', category: 'Text', syntax: 'UPPER(Text)', description: 'Converts text to upper case.', href: `${D}/trim-upper-lower` },
   { name: 'LOWER', category: 'Text', syntax: 'LOWER(Text)', description: 'Converts text to lower case.', href: `${D}/trim-upper-lower` },
 
+  { name: 'SUBSTITUTE', category: 'Text', syntax: 'SUBSTITUTE(Text, OldText, NewText, [InstanceNumber])', description: 'Replaces matching text, case-sensitive, every time or one occurrence.', href: `${D}/substitute-replace` },
+  { name: 'REPLACE', category: 'Text', syntax: 'REPLACE(OldText, StartPosition, NumberOfCharacters, NewText)', description: 'Replaces characters by position, such as masking a card number.', href: `${D}/substitute-replace#replace-by-position` },
+
   // Math
   { name: 'DIVIDE', category: 'Math', syntax: 'DIVIDE(Numerator, Denominator, [AlternateResult])', description: 'Division that returns blank or a fallback instead of a divide-by-zero error.', href: `${D}/divide` },
+
+  { name: 'ROUND', category: 'Math', syntax: 'ROUND(Number, NumDigits)', description: 'Rounds to a number of decimals, halves away from zero.', href: `${D}/round` },
+  { name: 'ROUNDUP', category: 'Math', syntax: 'ROUNDUP(Number, NumDigits)', description: 'Always rounds away from zero.', href: `${D}/round#all-six-side-by-side` },
+  { name: 'ROUNDDOWN', category: 'Math', syntax: 'ROUNDDOWN(Number, NumDigits)', description: 'Always rounds towards zero.', href: `${D}/round#all-six-side-by-side` },
+  { name: 'MROUND', category: 'Math', syntax: 'MROUND(Number, Multiple)', description: 'Rounds to the nearest multiple, such as the nearest 5.', href: `${D}/round#all-six-side-by-side` },
+  { name: 'INT', category: 'Math', syntax: 'INT(Number)', description: 'Rounds down to a whole number: -12.5 becomes -13.', href: `${D}/round#all-six-side-by-side` },
+  { name: 'TRUNC', category: 'Math', syntax: 'TRUNC(Number, [NumDigits])', description: 'Drops the decimals: -12.5 becomes -12.', href: `${D}/round#all-six-side-by-side` },
 
   // Visual calculations
   { name: 'RUNNINGSUM', category: 'Visual calculations', syntax: 'RUNNINGSUM(Column, [Axis], [Blanks], [Reset])', description: 'A running total down the visual.', href: `${D}/visual-calculations#the-core-functions` },

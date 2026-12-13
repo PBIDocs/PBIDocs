@@ -15,6 +15,13 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-14',
     entries: [
       <>
+        Four more DAX pages, each with a worked example: <Link href="/docs/dax/networkdays">NETWORKDAYS</Link>,{' '}
+        <Link href="/docs/dax/date-parts">YEAR, MONTH, WEEKDAY &amp; WEEKNUM</Link> (January 1, 2027 is ISO week 53),{' '}
+        <Link href="/docs/dax/round">ROUND and friends</Link> (DAX rounds 2.5 to 3; Power Query rounds it to 2), and{' '}
+        <Link href="/docs/dax/substitute-replace">SUBSTITUTE &amp; REPLACE</Link>. Every DAX function page now has a
+        see-it-work example.
+      </>,
+      <>
         Three time intelligence functions in depth: <Link href="/docs/dax/sameperiodlastyear">SAMEPERIODLASTYEAR</Link>{' '}
         (YoY %, and the year that isn&apos;t over yet), <Link href="/docs/dax/totalytd-datesytd">TOTALYTD &amp; DATESYTD</Link>{' '}
         (fiscal years, last year&apos;s YTD, and YTD running flat to December), and{' '}

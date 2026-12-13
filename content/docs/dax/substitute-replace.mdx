@@ -1,0 +1,101 @@
+---
+title: SUBSTITUTE() & REPLACE()
+description: "DAX SUBSTITUTE replaces text by matching it, case-sensitive; REPLACE replaces characters by position. Removing characters, replacing one occurrence, and the Power Query option."
+---
+
+# SUBSTITUTE() & REPLACE()
+
+Both change part of a text value. They find the part differently:
+
+```dax lineNumbers
+SUBSTITUTE(Text, OldText, NewText, [InstanceNumber])
+REPLACE(OldText, StartPosition, NumberOfCharacters, NewText)
+```
+
+- `SUBSTITUTE` finds text **by matching it**: every `-`, or the word *Ltd*. It's case-sensitive.
+- `REPLACE` finds text **by position**: four characters starting at character 5.
+
+<DaxExample
+  kind="Calculated column"
+  name="Clean Code"
+  formula={'SUBSTITUTE(Product[Code], "-", "")'}
+  highlights={[{ text: 'Product[Code]', badge: '1' }, { text: '"-"', badge: '2' }, { text: '""', badge: '3' }]}
+  title="Product table"
+  columns={['Code', 'Clean Code']}
+  rows={[['SKU-1042-A', 'SKU1042A'], ['SKU-77', 'SKU77'], ['P1009', 'P1009']]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 0, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Text', text: 'The text to change: each product code.' },
+    { badge: '2', label: 'OldText', text: 'What to find: a hyphen.' },
+    { badge: '3', label: 'NewText', text: 'What to put instead: nothing, so the hyphens are removed.' },
+    { badge: '✓', label: 'result', text: 'Every hyphen goes, both of them in SKU-1042-A. A code with none is left as it is.' },
+  ]}
+/>
+
+---
+
+## Replacing Only One Occurrence
+
+The fourth argument picks which match to replace, counting from 1:
+
+```dax lineNumbers
+First Hyphen to Space = SUBSTITUTE(Product[Code], "-", " ", 1)
+```
+
+```text
+"SKU-1042-A"  ->  "SKU 1042-A"
+```
+
+---
+
+## Case Matters
+
+`SUBSTITUTE(Customer[Name], "ltd", "Limited")` doesn't change *Acme Ltd*: the capital L doesn't match. Normalize first, or substitute each spelling:
+
+```dax lineNumbers
+Name Clean =
+SUBSTITUTE(SUBSTITUTE(Customer[Name], "Ltd", "Limited"), "LTD", "Limited")
+```
+
+For many replacements, or anything case-insensitive, Power Query's **Replace Values** is easier, and it runs once at refresh rather than in the model. See [Table.ReplaceValue()](/docs/power-query/table-replacevalue).
+
+---
+
+## REPLACE: By Position
+
+```dax lineNumbers
+Masked Card = REPLACE(Payments[CardNumber], 1, 12, "************")
+```
+
+```text
+"4111111111111111"  ->  "************1111"
+```
+
+Positions count from 1. To find the position first, use [SEARCH or FIND](/docs/dax/containsstring-search-find).
+
+---
+
+## Common Mistakes
+
+### Expecting SUBSTITUTE to Ignore Case
+
+It matches exactly. "ltd" doesn't match "Ltd".
+
+### Using REPLACE When the Position Varies
+
+`REPLACE` changes whatever is at that position. If the text you want moves around, use `SUBSTITUTE`, or find it with `SEARCH` first.
+
+### Cleaning Data in DAX That Belongs in Power Query
+
+A calculated column of cleaned codes is stored in the model. Cleaning the codes in Power Query keeps one clean column instead of two.
+
+---
+
+## Next Steps
+
+- [LEFT, RIGHT & MID](/docs/dax/mid-left-right)
+- [TRIM, UPPER & LOWER](/docs/dax/trim-upper-lower)
+- [CONTAINSSTRING, SEARCH & FIND](/docs/dax/containsstring-search-find)
+- [Table.ReplaceValue() in Power Query](/docs/power-query/table-replacevalue)

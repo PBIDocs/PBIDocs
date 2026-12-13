@@ -1,0 +1,118 @@
+---
+title: NETWORKDAYS()
+description: "DAX NETWORKDAYS counts the working days between two dates, both included, skipping weekends and holidays. Weekend codes, a holidays table, and a date-table alternative."
+---
+
+# NETWORKDAYS()
+
+`NETWORKDAYS()` counts the working days between two dates, **including both of them**, leaving out weekends and, optionally, holidays.
+
+```dax lineNumbers
+NETWORKDAYS(StartDate, EndDate, [Weekend], [Holidays])
+```
+
+`Weekend` is a code for which days are the weekend; the default, 1, is Saturday and Sunday. `Holidays` is a one-column table of dates to skip too.
+
+<DaxExample
+  kind="Calculated column"
+  name="Working Days"
+  formula="NETWORKDAYS(Tasks[Start], Tasks[End])"
+  highlights={[{ text: 'Tasks[Start]', badge: '1' }, { text: 'Tasks[End]', badge: '2' }]}
+  title="Tasks table"
+  columns={['Task', 'Start', 'End', 'Working Days']}
+  rows={[['Design review', '2026-12-21', '2026-12-25', 5], ['Build', '2026-12-14', '2026-12-31', 14]]}
+  inputCols={[1, 2]}
+  resultCol={3}
+  marks={[{ row: 0, col: 3, badge: '✓' }, { row: 1, col: 3, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'StartDate', text: 'Monday, December 21, 2026. The start date counts.' },
+    { badge: '2', label: 'EndDate', text: 'Friday, December 25. The end date counts too.' },
+    { badge: '3', label: 'two weeks', text: 'December 14 to 31: 18 days, minus four weekend days, is 14.' },
+    { badge: '✓', label: 'result', text: 'Monday to Friday is 5 working days, not 4. With December 25 in a holidays table, it would be 4.' },
+  ]}
+/>
+
+---
+
+## Weekends Other Than Saturday and Sunday
+
+| Weekend code | Weekend days |
+|---|---|
+| 1 (default) | Saturday, Sunday |
+| 2 | Sunday, Monday |
+| 7 | Friday, Saturday |
+| 11 | Sunday only |
+| 17 | Saturday only |
+
+```dax lineNumbers
+Working Days (Fri-Sat weekend) = NETWORKDAYS(Tasks[Start], Tasks[End], 7)
+```
+
+Codes 2 to 7 are other pairs of days, and 11 to 17 single days.
+
+---
+
+## Holidays
+
+Pass a table with one column of dates. A holidays table in the model works, filtered to the dates that apply:
+
+```dax lineNumbers
+Working Days (with holidays) =
+NETWORKDAYS(Tasks[Start], Tasks[End], 1, Holidays)
+```
+
+The table must have exactly one column. If your holidays table has more, such as a name and a country, select the date column:
+
+```dax lineNumbers
+Working Days (UK holidays) =
+NETWORKDAYS(
+    Tasks[Start],
+    Tasks[End],
+    1,
+    SELECTCOLUMNS(FILTER(Holidays, Holidays[Country] = "UK"), "Date", Holidays[Date])
+)
+```
+
+---
+
+## The Date-Table Alternative
+
+For working-day counts across many rows, or working days in a period on a chart, a flag in the date table is simpler and faster:
+
+```dax lineNumbers
+Is Working Day =
+NOT(WEEKDAY('Date'[Date], 2) > 5)
+    && ISBLANK(LOOKUPVALUE(Holidays[Date], Holidays[Date], 'Date'[Date]))
+```
+
+```dax lineNumbers
+Working Days in Period =
+CALCULATE(COUNTROWS('Date'), 'Date'[Is Working Day] = TRUE())
+```
+
+The flag is computed once per date at refresh, and a measure counts it for any period the visual shows. See [Date Tables](/docs/modeling/date-tables).
+
+---
+
+## Common Mistakes
+
+### Expecting the Start Date to Be Excluded
+
+Monday to Friday is 5 working days. To count days *after* the start, subtract 1, or start the next day.
+
+### A Holidays Table With Several Columns
+
+The holidays argument takes one column of dates. Select it, as above.
+
+### Text Instead of Dates
+
+Both dates must be dates. A start date stored as text needs converting in Power Query first.
+
+---
+
+## Next Steps
+
+- [DATEDIFF()](/docs/dax/datediff) — every day, or months and years between dates
+- [YEAR, MONTH, WEEKDAY & WEEKNUM](/docs/dax/date-parts) — WEEKDAY for weekend flags
+- [Date Tables](/docs/modeling/date-tables)
+- [Schedule Risk Simulator](/tools/schedule-risk-simulator) — finish dates for a whole schedule
