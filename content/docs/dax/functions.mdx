@@ -49,6 +49,7 @@ See [Filter Context](/docs/dax/filter-context) for how these functions interact 
 | `AVERAGEX` | Evaluates an expression per row, then averages the results. |
 | `COUNTX` / `COUNTAX` | Evaluates an expression per row, then counts non-blank results. |
 | `MAXX` / `MINX` | Evaluates an expression per row, then returns the largest or smallest result. |
+| [MAXX / MINX / AVERAGEX](/docs/dax/maxx-minx-averagex) | Evaluate an expression per row and take the highest, lowest, or average result — the best month, the average per customer. |
 | [RANKX](/docs/dax/rankx) | Ranks a value against every other value produced by an expression across a table. |
 
 All of these evaluate their expression once per row of the given table — see [Iterators](/docs/dax/iterator) for how row-by-row evaluation actually works, and [Performance Optimization](/docs/dax/performance) for when iterators get expensive.
@@ -93,6 +94,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | [SELECTCOLUMNS](/docs/dax/addcolumns-selectcolumns#selectcolumns-only-whats-listed) | Returns a table with only specific columns, optionally renamed — drops everything else entirely. |
 | [VALUES](/docs/dax/values-distinct) | Returns the distinct values of a column — adds an extra blank row for unmatched fact rows if a relationship's referential integrity is violated. |
 | [DISTINCT](/docs/dax/values-distinct#the-referential-integrity-blank-row) | Returns the distinct values of a column, without VALUES' referential-integrity blank row. |
+| [WINDOW / OFFSET](/docs/dax/window-offset) | Reach the previous or next row, or a range of rows, in a measure — month-over-month and moving averages on any sorted column. |
 | [TOPN](/docs/dax/topn) | Returns the top (or bottom) N rows of a table by a given expression. |
 | [UNION](/docs/dax/union) | Stacks two or more tables into one — matches columns by position, not by name. |
 | [EXCEPT / INTERSECT](/docs/dax/union#except-and-intersect-share-the-same-rule) | Returns rows in one table but not another, or rows common to both — same positional column matching as UNION. |
@@ -119,6 +121,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | `CONCATENATE` | Joins two text values. (The `&` operator does the same thing, and is more common in practice.) |
 | [FORMAT](/docs/dax/format) | Turns a number or date into text with a format string — for labels and titles, not for formatting measures. |
 | [CONCATENATEX](/docs/dax/concatenatex) | Joins a table's values into one text string with a delimiter and sort order — for titles that list the selection. |
+| [CONTAINSSTRING / SEARCH / FIND](/docs/dax/containsstring-search-find) | Check whether text contains other text, or where — which are case-sensitive, which take wildcards, and why SEARCH needs its not-found value. |
 | [UPPER / LOWER](/docs/dax/trim-upper-lower) | Converts text to all uppercase or lowercase. |
 | [LEFT / RIGHT / MID](/docs/dax/mid-left-right) | Extracts a substring from the start, end, or middle of a text value — MID counts positions from 1, unlike Power Query's Text.Middle. |
 | [TRIM](/docs/dax/trim-upper-lower#trim-also-collapses-internal-spaces) | Removes leading and trailing spaces — and collapses internal double spaces too, unlike Power Query's Text.Trim. |

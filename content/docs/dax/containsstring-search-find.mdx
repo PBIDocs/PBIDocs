@@ -1,0 +1,113 @@
+---
+title: CONTAINSSTRING, SEARCH & FIND
+description: Learn how to check whether text contains other text in DAX with CONTAINSSTRING, SEARCH, and FIND, which ones are case-sensitive and accept wildcards, and why SEARCH and FIND need their not-found argument.
+---
+
+# CONTAINSSTRING, SEARCH & FIND
+
+"Does the product name contain *bike*?" DAX has four ways to ask, and they differ in two things: **upper and lower case**, and **wildcards**.
+
+| Function | Returns | Case-sensitive | Wildcards `?` `*` |
+|---|---|---|---|
+| `CONTAINSSTRING(Within, Find)` | TRUE / FALSE | No | Yes |
+| `CONTAINSSTRINGEXACT(Within, Find)` | TRUE / FALSE | Yes | No |
+| `SEARCH(Find, Within, [Start], [NotFound])` | Position, from 1 | No | Yes |
+| `FIND(Find, Within, [Start], [NotFound])` | Position, from 1 | Yes | No |
+
+Note the argument order: `CONTAINSSTRING` takes the text to search **first**; `SEARCH` and `FIND` take the text to look for first.
+
+---
+
+## A Yes/No Question: CONTAINSSTRING
+
+```dax lineNumbers
+Is Bike = CONTAINSSTRING(Product[Product], "bike")
+```
+
+```text
+"Mountain Bike 200"   ->  TRUE
+"BIKE RACK"           ->  TRUE    (not case-sensitive)
+"Helmet"              ->  FALSE
+```
+
+In a measure, to count matching products:
+
+```dax lineNumbers
+Bike Products =
+COUNTROWS(FILTER(VALUES(Product[Product]), CONTAINSSTRING(Product[Product], "bike")))
+```
+
+Use `CONTAINSSTRINGEXACT` when case matters, for codes like *SKU-a* and *SKU-A*.
+
+---
+
+## Where in the Text: SEARCH and FIND
+
+`SEARCH` and `FIND` return the **position** where the text starts, counting from 1:
+
+```dax lineNumbers
+Dash Position = SEARCH("-", Product[Code], 1, 0)
+```
+
+```text
+"SKU-1042"  ->  4
+"ABC"       ->  0    (not found: the fourth argument)
+```
+
+That position is useful with [LEFT, RIGHT, and MID](/docs/dax/mid-left-right), such as taking everything before the dash:
+
+```dax lineNumbers
+Code Prefix =
+VAR DashAt = SEARCH("-", Product[Code], 1, 0)
+RETURN
+    IF(DashAt > 0, LEFT(Product[Code], DashAt - 1), Product[Code])
+```
+
+---
+
+## Always Give SEARCH and FIND a Not-Found Value
+
+Without the fourth argument, a value that isn't found is an **error**, not a blank or a zero, and one row without a dash breaks the whole column:
+
+```dax lineNumbers
+Dash Position (breaks) = SEARCH("-", Product[Code])
+```
+
+Microsoft's documentation calls the argument optional but strongly recommended. Pass `0`, `-1`, or `BLANK()`, whichever reads best in the formula that uses the result.
+
+---
+
+## Wildcards
+
+`CONTAINSSTRING` and `SEARCH` accept `?` for any one character and `*` for any run of characters:
+
+```dax lineNumbers
+Is Model Code = CONTAINSSTRING(Product[Code], "SKU-??42")
+```
+
+To search for a literal `?` or `*`, put a tilde in front: `"~?"`. `FIND` and `CONTAINSSTRINGEXACT` treat `?` and `*` as ordinary characters.
+
+---
+
+## Common Mistakes
+
+### Swapping the Arguments
+
+`CONTAINSSTRING(Within, Find)` and `SEARCH(Find, Within)` have them the opposite way round. Swapped, the formula runs and quietly returns the wrong answer.
+
+### Leaving Out SEARCH's Not-Found Value
+
+The column errors as soon as one row doesn't match.
+
+### Expecting Case-Insensitive FIND
+
+`FIND("bike", "Mountain Bike")` finds nothing, because of the capital B. Use `SEARCH` or `CONTAINSSTRING` when case doesn't matter.
+
+---
+
+## Next Steps
+
+- [LEFT, RIGHT & MID](/docs/dax/mid-left-right)
+- [TRIM, UPPER & LOWER](/docs/dax/trim-upper-lower) — normalizing text before comparing it
+- [FILTER](/docs/dax/filter)
+- [DAX Text Functions Cheat Sheet](/blog/dax-text-functions-cheat-sheet)

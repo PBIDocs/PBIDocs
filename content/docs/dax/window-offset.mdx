@@ -1,0 +1,138 @@
+---
+title: WINDOW() & OFFSET()
+description: Learn how DAX OFFSET reaches the previous or next row and WINDOW a range of rows in a measure, for month-over-month changes and moving averages on any ordered column, and how they compare with DATEADD and visual calculations.
+---
+
+# WINDOW() & OFFSET()
+
+`OFFSET` and `WINDOW` let a **measure** look at other rows of the visual's data: the previous month, the next product in a ranking, the last three periods. They work on any column you can sort, not only dates.
+
+```dax lineNumbers
+OFFSET(Delta, [Relation], [OrderBy], [Blanks], [PartitionBy], [MatchBy], [Reset])
+WINDOW(From, [FromType], To, [ToType], [Relation], [OrderBy], [Blanks], [PartitionBy], [MatchBy], [Reset])
+```
+
+- `OFFSET` returns **one** row: `-1` is the row before the current one, `1` the row after.
+- `WINDOW` returns a **range** of rows, from one position to another. With `REL` (the default), positions count from the current row; with `ABS`, from the start.
+- `Relation` is the table of rows to move through, and `ORDERBY()` says how they're sorted.
+
+Both return a table, so they're used as a filter in `CALCULATE` or iterated by an X function.
+
+---
+
+## The Example
+
+A 'Date' table with a `Year Month` label (*Jan 2026*), sorted by a `Year Month Number` column (*202601*), and a table visual by month.
+
+---
+
+## Previous Month With OFFSET
+
+```dax lineNumbers
+Sales Previous Month =
+CALCULATE(
+    [Total Sales],
+    OFFSET(
+        -1,
+        ALLSELECTED('Date'[Year Month], 'Date'[Year Month Number]),
+        ORDERBY('Date'[Year Month Number])
+    )
+)
+```
+
+```text
+Month      Sales   Sales Previous Month
+Jan 2026   100     (blank)
+Feb 2026   120     100
+Mar 2026    90     120
+```
+
+`ALLSELECTED(...)` is the list of months in the visual, `ORDERBY` sorts them by the number, and `OFFSET(-1, ...)` picks the month before the current row. January has no month before it in the visual, so it's blank.
+
+Put the columns the visual groups by in the relation, including a sort-by column: here both the label and its number.
+
+```dax lineNumbers
+Change vs Previous Month =
+VAR Previous = [Sales Previous Month]
+RETURN
+    IF(NOT ISBLANK(Previous), [Total Sales] - Previous)
+```
+
+---
+
+## Moving Average With WINDOW
+
+```dax lineNumbers
+Sales 3M Avg =
+AVERAGEX(
+    WINDOW(
+        -2, REL, 0, REL,
+        ALLSELECTED('Date'[Year Month], 'Date'[Year Month Number]),
+        ORDERBY('Date'[Year Month Number])
+    ),
+    [Total Sales]
+)
+```
+
+`WINDOW(-2, REL, 0, REL, ...)` is the current month and the two before it; `AVERAGEX` evaluates `[Total Sales]` for each of those months and averages them. At the start, the window is cut off at the first month, so January averages one month and February two.
+
+`WINDOW(1, ABS, 0, REL, ...)` runs from the first row to the current one: a running total, when wrapped in `SUMX`.
+
+---
+
+## Restarting Each Year: PARTITIONBY
+
+To compare each month with the previous month **within the same year only**, partition the rows:
+
+```dax lineNumbers
+Sales Previous Month (same year) =
+CALCULATE(
+    [Total Sales],
+    OFFSET(
+        -1,
+        ALLSELECTED('Date'[Year], 'Date'[Year Month], 'Date'[Year Month Number]),
+        ORDERBY('Date'[Year Month Number]),
+        PARTITIONBY('Date'[Year])
+    )
+)
+```
+
+Now January of each year is blank, instead of reaching back to December.
+
+---
+
+## OFFSET vs. DATEADD vs. Visual Calculations
+
+| | OFFSET / WINDOW | DATEADD | Visual calculation `PREVIOUS` |
+|---|---|---|---|
+| Works on | Any sorted column | Dates, with a date table | The visual's own rows |
+| Lives in | A model measure | A model measure | One visual |
+| "Previous" means | The previous row in the relation | The same period shifted in time | The previous row in the visual |
+
+For calendar comparisons such as last year or last month, [DATEADD](/docs/dax/dateadd-parallelperiod) with a marked date table is simpler and handles gaps by date. Use `OFFSET` and `WINDOW` for "previous" by position, such as the previous product in a ranking or the previous fiscal period in a custom calendar. For one-off calculations on a single visual, [visual calculations](/docs/dax/visual-calculations) are shorter still.
+
+---
+
+## Common Mistakes
+
+### Ordering by the Label
+
+`ORDERBY('Date'[Year Month])` sorts *Apr, Aug, Dec...* alphabetically. Order by a number or a date.
+
+### Leaving the Visual's Columns Out of the Relation
+
+The relation decides what "the current row" is. If the visual groups by a column that isn't in it, the result is blank or wrong.
+
+### Expecting Gaps to Be Skipped by Date
+
+`OFFSET(-1, ...)` is the previous row, not the previous calendar month. If March is missing from the data, April's previous row is February.
+
+---
+
+## Next Steps
+
+- [DATEADD & PARALLELPERIOD](/docs/dax/dateadd-parallelperiod)
+- [Visual Calculations](/docs/dax/visual-calculations)
+- [Running Total](/docs/dax-patterns/running-total)
+- [MAXX, MINX & AVERAGEX](/docs/dax/maxx-minx-averagex) — iterating the rows WINDOW returns
+- [RANKX](/docs/dax/rankx)

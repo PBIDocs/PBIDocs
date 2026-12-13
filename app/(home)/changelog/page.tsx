@@ -15,6 +15,13 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-12',
     entries: [
       <>
+        Three more DAX pages: <Link href="/docs/dax/window-offset">WINDOW &amp; OFFSET</Link> (previous month and moving
+        averages on any sorted column), <Link href="/docs/dax/containsstring-search-find">CONTAINSSTRING, SEARCH &amp;
+        FIND</Link> (case, wildcards, and the not-found value that keeps SEARCH from erroring), and{' '}
+        <Link href="/docs/dax/maxx-minx-averagex">MAXX, MINX &amp; AVERAGEX</Link> (the best month, and average per
+        customer vs. average per row).
+      </>,
+      <>
         Four more DAX function pages: <Link href="/docs/dax/generateseries">GENERATESERIES</Link> (what-if parameters
         and generated axes), <Link href="/docs/dax/isinscope-hasonevalue">ISINSCOPE, HASONEVALUE &amp; ISFILTERED</Link>{' '}
         (and why HASONEVALUE mistakes the total row for a detail row when one item is selected),{' '}

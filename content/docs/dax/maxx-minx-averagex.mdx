@@ -1,0 +1,108 @@
+---
+title: MAXX, MINX & AVERAGEX
+description: Learn how DAX MAXX, MINX, and AVERAGEX evaluate an expression for each row of a table and take the highest, lowest, or average result, for the best month, average sales per customer, and why AVERAGE of a column answers a different question.
+---
+
+# MAXX, MINX & AVERAGEX
+
+`MAXX`, `MINX`, and `AVERAGEX` walk a table, evaluate an expression for each row, and return the highest, the lowest, or the average of the results.
+
+```dax lineNumbers
+MAXX(Table, Expression)
+MINX(Table, Expression)
+AVERAGEX(Table, Expression)
+```
+
+They're the iterator versions of `MAX`, `MIN`, and `AVERAGE`. The difference matters most when the expression is a **measure**: then each row is evaluated in its own filter context, and the function answers questions like "which month was best" or "what's the average per customer".
+
+---
+
+## The Best Month: MAXX
+
+```dax lineNumbers
+Best Month Sales =
+MAXX(VALUES('Date'[Year Month]), [Total Sales])
+```
+
+```text
+Jan 100, Feb 120, Mar 90  ->  120
+```
+
+`VALUES('Date'[Year Month])` lists the months in the current filter context. For each one, `[Total Sales]` is evaluated for that month alone, and `MAXX` keeps the highest. In a card for 2026, it's the best month of 2026; in a matrix by region, each region's own best month.
+
+`MINX` works the same way for the lowest. Both skip blanks, so a month with no sales doesn't count as a minimum of nothing.
+
+---
+
+## Average Per Customer: AVERAGEX
+
+```dax lineNumbers
+Avg Sales per Customer =
+AVERAGEX(VALUES(Customer[CustomerKey]), [Total Sales])
+```
+
+This averages **one number per customer**: each customer's total sales.
+
+Compare it with a plain average of the sales column:
+
+```dax lineNumbers
+Avg Sale Amount = AVERAGE(Sales[Amount])
+```
+
+That averages **one number per sales row**, so it's the average order line, not the average customer. A customer with 50 small orders and one with a single large order count as 51 rows, not 2 customers. Which is right depends on the question; the names should say which it is.
+
+`AVERAGEX` skips blanks, so customers with no sales in the current filter don't drag the average down. Zeros do count.
+
+---
+
+## The Name of the Best Month
+
+`MAXX` returns the value, not the month. To show which month it was, rank the months and take the top one:
+
+```dax lineNumbers
+Best Month Name =
+VAR BestMonth =
+    TOPN(1, VALUES('Date'[Year Month]), [Total Sales], DESC)
+RETURN
+    CONCATENATEX(BestMonth, 'Date'[Year Month], ", ")
+```
+
+`TOPN` keeps ties, so if two months are equal, both names are shown. See [TOPN](/docs/dax/topn) and [CONCATENATEX](/docs/dax/concatenatex).
+
+---
+
+## MAX vs. MAXX
+
+| | MAX(Column) | MAXX(Table, Expression) |
+|---|---|---|
+| Looks at | The values in one column | One result per row of a table |
+| With a measure | Not possible | Each row in its own filter context |
+| Typical use | Latest date, highest price | Best month, largest customer |
+
+`MAX(Sales[OrderDate])` is the latest order date. `MAXX(VALUES(Customer[CustomerKey]), [Total Sales])` is the biggest customer's total.
+
+---
+
+## Common Mistakes
+
+### Iterating the Fact Table
+
+`MAXX(Sales, [Total Sales])` evaluates the measure once for every **sales row**, which is slow and rarely the question. Iterate `VALUES()` of the column you want the maximum over: months, customers, products.
+
+### AVERAGE When the Question Is "Per Customer"
+
+`AVERAGE(Sales[Amount])` is the average row. For an average per customer, product, or month, use `AVERAGEX` over that column's values.
+
+### Expecting Blanks to Count as Zero
+
+Blanks are skipped. If a month with no sales should count as zero in an average, wrap the measure: `COALESCE([Total Sales], 0)`, and expect the average to change.
+
+---
+
+## Next Steps
+
+- [SUMX](/docs/dax/sumx) — the same idea, adding the results
+- [Iterator Functions](/docs/dax/iterator)
+- [Context Transition](/docs/dax/row-context) — why a measure inside an iterator is evaluated per row
+- [TOPN](/docs/dax/topn)
+- [WINDOW & OFFSET](/docs/dax/window-offset)
