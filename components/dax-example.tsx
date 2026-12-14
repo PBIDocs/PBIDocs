@@ -135,7 +135,7 @@ export function DaxExample({
                         )}
                       >
                         <span className="inline-flex items-center gap-2">
-                          {cell(v) || <span className="text-fd-muted-foreground/60 italic">(blank)</span>}
+                          {v === null ? <span className="text-fd-muted-foreground/60 italic">(blank)</span> : cell(v)}
                           {m && <Badge n={m.badge} />}
                         </span>
                       </td>

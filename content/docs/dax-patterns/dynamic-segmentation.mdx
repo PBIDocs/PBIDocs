@@ -1,0 +1,144 @@
+---
+title: "Dynamic Segmentation"
+description: "Group customers or products into bands such as Small, Medium and Large by a measure, in DAX, so the bands follow the slicers. A segment table, the measures, and static vs. dynamic."
+---
+
+# Dynamic Segmentation
+
+Segmentation puts customers, products, or stores into **bands** by a measure: customers who spent under 100, 100 to 500, and 500 or more. The question is then "how many customers are in each band, and what did each band buy?"
+
+**Dynamic** segmentation recalculates the bands for whatever is filtered. Pick 2025 in a slicer and each customer is banded by their 2025 sales; pick one region and only that region's sales count.
+
+```text
+Segments table (Segment, Min, Max)        <- no relationship to anything
+        |
+Customers in Segment   = customers whose [Total Sales] is between Min and Max
+Sales in Segment       = [Total Sales] of those customers
+```
+
+<DaxExample
+  name="Customers in Segment"
+  formula="COUNTROWS(FILTER(VALUES(Customer[CustomerKey]), [Total Sales] >= MIN(Segments[Min]) && [Total Sales] < MAX(Segments[Max])))"
+  highlights={[{ text: 'VALUES(Customer[CustomerKey])', badge: '1' }, { text: '[Total Sales] >= MIN(Segments[Min]) && [Total Sales] < MAX(Segments[Max])', badge: '2' }]}
+  title="Table visual by Segments[Segment] — six customers: A 120, B 450, C 80, D 1,200, E 300, F 60"
+  columns={['Segment', 'Min', 'Max', 'Customers in Segment', 'Sales in Segment']}
+  rows={[['Small', 0, 100, 2, 140], ['Medium', 100, 500, 3, 870], ['Large', 500, '∞', 1, 1200]]}
+  totalRow={['Total', '', '', 6, 2210]}
+  inputCols={[1, 2]}
+  resultCol={3}
+  marks={[{ row: 1, col: 3, badge: '2' }, { row: 3, col: 3, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: 'Every customer in the current filter, one row each.' },
+    { badge: '2', label: 'Condition', text: "Each customer's own total, compared with the segment's range. Medium (100 to under 500): A 120, E 300, and B 450." },
+    { badge: '3', label: 'total row', text: 'With no segment selected, MIN(Min) is 0 and MAX(Max) is the top of Large, so every customer counts once: 6.' },
+    { badge: '✓', label: 'result', text: 'Each customer lands in exactly one band, because the bands are half-open: 100 counts as Medium, not Small.' },
+  ]}
+/>
+
+---
+
+## The Segment Table
+
+Create the bands as a small table, and **don't relate it** to anything. The measures read its ranges; a relationship would filter the wrong thing.
+
+```dax lineNumbers
+Segments =
+DATATABLE(
+    "Segment", STRING,
+    "Min", DOUBLE,
+    "Max", DOUBLE,
+    "Sort", INTEGER,
+    {
+        { "Small", 0, 100, 1 },
+        { "Medium", 100, 500, 2 },
+        { "Large", 500, 1000000000, 3 }
+    }
+)
+```
+
+Set `Segment` to sort by `Sort`. The top band's `Max` just needs to be larger than any customer will reach. Changing the bands is then a change to this table, not to the measures.
+
+---
+
+## The Measures
+
+```dax lineNumbers
+Customers in Segment =
+VAR Lo = MIN(Segments[Min])
+VAR Hi = MAX(Segments[Max])
+RETURN
+    COUNTROWS(
+        FILTER(
+            VALUES(Customer[CustomerKey]),
+            VAR CustomerSales = [Total Sales]
+            RETURN CustomerSales >= Lo && CustomerSales < Hi
+        )
+    )
+```
+
+```dax lineNumbers
+Sales in Segment =
+VAR Lo = MIN(Segments[Min])
+VAR Hi = MAX(Segments[Max])
+RETURN
+    CALCULATE(
+        [Total Sales],
+        FILTER(
+            VALUES(Customer[CustomerKey]),
+            VAR CustomerSales = [Total Sales]
+            RETURN CustomerSales >= Lo && CustomerSales < Hi
+        )
+    )
+```
+
+`[Total Sales]` inside `FILTER` is evaluated for **each customer**, through [context transition](/docs/dax/row-context), so each one is banded by their own total in the current filters. Customers with no sales in the filter have a blank total, which doesn't pass `>= 0` and isn't counted, so they don't swell the Small band.
+
+`>= Lo` and `< Hi` make the ranges half-open: a customer at exactly 100 is Medium, and nobody is counted twice.
+
+---
+
+## Dynamic vs. Static
+
+| | Dynamic (these measures) | Static (a calculated column) |
+|---|---|---|
+| Bands by | Sales in the current filters | Sales over all time, at refresh |
+| A customer's band | Changes with the slicer | Fixed |
+| Can be a slicer or axis on its own | Through the segment table | Yes, it's a column |
+| Typical question | "In 2025, how many big customers?" | "Who are our big customers?" |
+
+The static version is a column on the customer table:
+
+```dax lineNumbers
+Customer Band =
+VAR CustomerSales = CALCULATE([Total Sales])
+RETURN
+    SWITCH(TRUE(), CustomerSales >= 500, "Large", CustomerSales >= 100, "Medium", "Small")
+```
+
+Use it when the band is a fixed label that other reports filter by. Use the dynamic measures when the band should answer to the slicers.
+
+---
+
+## Common Mistakes
+
+### Relating the Segment Table
+
+A relationship from the segment table to a fact table filters sales by the band value, not by each customer's total. Leave it disconnected.
+
+### Overlapping Bands
+
+`>= Lo && <= Hi` counts a customer at exactly 100 in both Small and Medium. Use `<` at the top.
+
+### Expecting the Static Column to Follow Slicers
+
+A calculated column is computed at refresh, for all time. Filter to 2025 and the customer keeps their all-time band.
+
+---
+
+## Next Steps
+
+- [New vs. Returning Customers](/docs/dax-patterns/new-returning-customers)
+- [Ranking](/docs/dax-patterns/ranking) — top N customers instead of bands
+- [Pareto Chart Builder](/tools/pareto-chart-builder) — the customers that make up 80% of sales
+- [FILTER()](/docs/dax/filter)
+- [Context Transition](/docs/dax/row-context)

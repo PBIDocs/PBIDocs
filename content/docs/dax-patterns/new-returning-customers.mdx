@@ -1,0 +1,129 @@
+---
+title: "New vs. Returning Customers"
+description: "Count new customers (first purchase in the period) and returning customers in DAX, why returning customers don't add up across months, and how to keep the measure fast."
+---
+
+# New vs. Returning Customers
+
+Every customer who buys in a period is either **new**, buying for the first time ever, or **returning**, having bought before. Reporting the split each month shows whether growth comes from winning customers or keeping them.
+
+```text
+Customers in the period
+        |
+        +-- New:        first-ever purchase falls in this period
+        +-- Returning:  first-ever purchase was before this period
+```
+
+<DaxExample
+  name="New Customers"
+  formula="COUNTROWS(FILTER(VALUES(Sales[CustomerKey]), CALCULATE(MIN(Sales[OrderDate]), REMOVEFILTERS('Date')) >= MIN('Date'[Date])))"
+  highlights={[{ text: 'VALUES(Sales[CustomerKey])', badge: '1' }, { text: "CALCULATE(MIN(Sales[OrderDate]), REMOVEFILTERS('Date'))", badge: '2' }]}
+  title="Table visual by month — customers A, B, C buy in January; A, D in February; B, D, E in March"
+  columns={['Month', 'Customers', 'New Customers', 'Returning Customers']}
+  rows={[['Jan 2026', 3, 3, 0], ['Feb 2026', 2, 1, 1], ['Mar 2026', 3, 1, 2]]}
+  totalRow={['Q1 2026', 5, 5, 0]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 1, col: 2, badge: '2' }, { row: 3, col: 3, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: 'The customers who bought in the period: in February, A and D.' },
+    { badge: '2', label: 'first purchase', text: "Each customer's first-ever order date, with the date filter removed. D's is in February, so D is new; A's is in January, so A is returning." },
+    { badge: '3', label: 'quarter row', text: 'Over the whole quarter, all five customers first bought inside it, so none is returning: 0, not 0 + 1 + 2.' },
+    { badge: '✓', label: 'result', text: 'New customers add up across months (3 + 1 + 1 = 5). Returning customers never do.' },
+  ]}
+/>
+
+---
+
+## The Measures
+
+```dax lineNumbers
+Customers =
+DISTINCTCOUNT(Sales[CustomerKey])
+```
+
+```dax lineNumbers
+New Customers =
+VAR PeriodStart = MIN('Date'[Date])
+VAR CustomersInPeriod = VALUES(Sales[CustomerKey])
+RETURN
+    COUNTROWS(
+        FILTER(
+            CustomersInPeriod,
+            CALCULATE(MIN(Sales[OrderDate]), REMOVEFILTERS('Date')) >= PeriodStart
+        )
+    )
+```
+
+```dax lineNumbers
+Returning Customers =
+[Customers] - [New Customers]
+```
+
+For each customer in the period, `CALCULATE(MIN(Sales[OrderDate]), REMOVEFILTERS('Date'))` finds their first order **ever**: [context transition](/docs/dax/row-context) filters the sales to that customer, and `REMOVEFILTERS('Date')` lifts the month so all of their history counts. If that first order is on or after the period's first day, the customer is new. A first order **after** the period can't happen, because the customer bought in it.
+
+Other filters, such as a region or a product slicer, still apply to the first-order search. "New" then means new **to that region** or **to that product**: often exactly what's wanted, but worth saying on the report.
+
+---
+
+## Why Returning Customers Don't Add Up
+
+A customer who buys in January and again in March is new in January and returning in March. Over the quarter, they're one customer, and new: their first purchase is inside the quarter.
+
+```text
+Month rows:     New 3 + 1 + 1 = 5      Returning 0 + 1 + 2 = 3
+Quarter row:    New 5                  Returning 0
+```
+
+The quarter's total is right; the months are right; they just answer different questions. Don't sum returning customers across periods, and label the total as "returning to the quarter".
+
+---
+
+## Making It Fast
+
+Looking up every customer's first order on every refresh of a visual gets slow with millions of rows. The first order date doesn't change with the filters, so store it once, as a calculated column on the **customer** table:
+
+```dax lineNumbers
+First Order Date =
+CALCULATE(MIN(Sales[OrderDate]))
+```
+
+`CALCULATE` turns the current customer row into a filter, which reaches the sales through the relationship, so each customer gets their own first order date. It's computed at refresh, with no slicers involved. Then count the customers whose stored date falls in the period:
+
+```dax lineNumbers
+New Customers (customer table) =
+VAR PeriodStart = MIN('Date'[Date])
+VAR PeriodEnd = MAX('Date'[Date])
+RETURN
+    CALCULATE(
+        [Customers],
+        FILTER(Customer, Customer[First Order Date] >= PeriodStart && Customer[First Order Date] <= PeriodEnd)
+    )
+```
+
+The stored date ignores slicers, so this version means new **to the business**, whatever region or product is selected.
+
+---
+
+## Common Mistakes
+
+### Leaving the Date Filter On
+
+Without `REMOVEFILTERS('Date')`, the first order is searched for only inside the period, so every customer looks new.
+
+### Summing Returning Customers
+
+Monthly returning customers can't be added into a quarterly figure. Show the quarter's own value.
+
+### Not Saying What "New" Is Relative To
+
+With a region slicer, "new" means new to that region. Decide whether that's the intent, and use the stored first-order date if it isn't.
+
+---
+
+## Next Steps
+
+- [Dynamic Segmentation](/docs/dax-patterns/dynamic-segmentation) — banding customers by what they spend
+- [DISTINCTCOUNT()](/docs/dax/distinctcount)
+- [Context Transition](/docs/dax/row-context)
+- [Totals Don't Add Up](/blog/totals-dont-add-up) — the general version of the returning-customers total

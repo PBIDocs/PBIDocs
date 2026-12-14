@@ -12,6 +12,18 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-15',
+    entries: [
+      <>
+        Two new DAX patterns, each with a worked example:{' '}
+        <Link href="/docs/dax-patterns/dynamic-segmentation">Dynamic Segmentation</Link> (customers banded by sales,
+        re-banded by the slicers) and{' '}
+        <Link href="/docs/dax-patterns/new-returning-customers">New vs. Returning Customers</Link> (and why returning
+        customers never add up across months).
+      </>,
+    ],
+  },
+  {
     date: '2026-12-14',
     entries: [
       <>
