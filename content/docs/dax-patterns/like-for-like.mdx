@@ -1,0 +1,121 @@
+---
+title: "Like-for-Like Comparison"
+description: "Compare this year with last year using only the stores, products, or customers present in both years, so openings and closures don't distort growth. The DAX, and how the total changes."
+---
+
+# Like-for-Like Comparison
+
+Total sales grew 5%. But a new store opened this year and an old one closed last year. How much of that 5% is the stores that were trading both years?
+
+A **like-for-like** (or same-store) comparison answers that: it compares this year with last year using only the stores that have sales in **both**. Openings and closures drop out of both sides.
+
+<DaxExample
+  name="Sales LFL"
+  formula="CALCULATE([Total Sales], FILTER(VALUES(Store[StoreKey]), NOT ISBLANK([Total Sales]) && NOT ISBLANK([Sales LY])))"
+  highlights={[{ text: 'VALUES(Store[StoreKey])', badge: '1' }, { text: 'NOT ISBLANK([Total Sales]) && NOT ISBLANK([Sales LY])', badge: '2' }]}
+  title="Table visual by store, 2026 vs. 2025"
+  columns={['Store', 'Sales 2026', 'Sales 2025', 'Sales LFL']}
+  rows={[['A', 500, 450, 500], ['B', 300, 320, 300], ['C (opened 2026)', 200, null, null], ['D (closed 2025)', null, 180, null]]}
+  totalRow={['Total', 1000, 950, 800]}
+  inputCols={[1, 2]}
+  resultCol={3}
+  marks={[{ row: 2, col: 3, badge: '2' }, { row: 4, col: 3, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: 'The stores in the current filter.' },
+    { badge: '2', label: 'Condition', text: 'A store counts only if it sold in both years. C has no 2025 sales and D no 2026 sales, so both drop out.' },
+    { badge: '✓', label: 'result', text: 'Like-for-like 2026 is 800, against 770 the year before: 3.9% growth, not the 5.3% the totals suggest.' },
+  ]}
+/>
+
+---
+
+## The Measures
+
+```dax lineNumbers
+Sales LY =
+CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+```
+
+```dax lineNumbers
+Sales LFL =
+VAR StoresInBothYears =
+    FILTER(
+        VALUES(Store[StoreKey]),
+        NOT ISBLANK([Total Sales]) && NOT ISBLANK([Sales LY])
+    )
+RETURN
+    CALCULATE([Total Sales], StoresInBothYears)
+```
+
+```dax lineNumbers
+Sales LY LFL =
+VAR StoresInBothYears =
+    FILTER(
+        VALUES(Store[StoreKey]),
+        NOT ISBLANK([Total Sales]) && NOT ISBLANK([Sales LY])
+    )
+RETURN
+    CALCULATE([Sales LY], StoresInBothYears)
+```
+
+```dax lineNumbers
+LFL Growth % =
+DIVIDE([Sales LFL] - [Sales LY LFL], [Sales LY LFL])
+```
+
+Both like-for-like measures use the **same** set of stores, so the comparison is fair on both sides. Inside `FILTER`, `[Total Sales]` and `[Sales LY]` are evaluated per store, through [context transition](/docs/dax/row-context).
+
+```text
+All stores:      1,000 vs. 950   ->  +5.3%
+Like-for-like:     800 vs. 770   ->  +3.9%
+```
+
+---
+
+## Partial Years Make It Stricter
+
+Store A opened in March 2025. In 2026 it has a full year, and in 2025 ten months, so even like-for-like, its growth is partly just having more months open. A stricter version compares only months each store traded in both years, by testing per store **and month**:
+
+```dax lineNumbers
+Sales LFL (by month) =
+SUMX(VALUES('Date'[Year Month]), [Sales LFL])
+```
+
+Evaluated once per month, `[Sales LFL]` keeps a store only in the months it sold in both years: Store A's January and February 2026 drop out, because it had no sales in those months of 2025. Retail reporting often uses "open for a full 12 months" as the rule instead; a store attribute such as an opening date makes that explicit.
+
+---
+
+## Not Just Stores
+
+The same pattern works for anything that comes and goes:
+
+- **Products**: growth from products sold both years, leaving out launches and discontinued lines.
+- **Customers**: spend from customers who bought both years, the basis of retention reporting.
+- **Sites, machines, programs**: any unit that starts or stops partway through.
+
+Swap `Store[StoreKey]` for the key of the unit.
+
+---
+
+## Common Mistakes
+
+### Filtering Only This Year's Side
+
+Comparing like-for-like this year with *all* of last year still includes the closed store in the baseline. Filter both measures to the same set.
+
+### Treating a Store With a Bad Month as Closed
+
+A store with no sales in one month isn't closed. Base the rule on the period you compare, or on a store status, not on a single blank.
+
+### Calling Total Growth "Same-Store"
+
+Label the two growth figures clearly: total growth and like-for-like growth answer different questions.
+
+---
+
+## Next Steps
+
+- [SAMEPERIODLASTYEAR()](/docs/dax/sameperiodlastyear)
+- [New vs. Returning Customers](/docs/dax-patterns/new-returning-customers) — customers who come and go
+- [FILTER()](/docs/dax/filter)
+- [Context Transition](/docs/dax/row-context)

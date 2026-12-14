@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-15',
     entries: [
       <>
+        Two more patterns: <Link href="/docs/dax-patterns/like-for-like">Like-for-Like Comparison</Link> (5.3% growth in
+        total, 3.9% from the stores open both years) and{' '}
+        <Link href="/docs/dax-patterns/parent-child-hierarchies">Parent-Child Hierarchies</Link>, flattening a spacecraft
+        work breakdown structure with PATH so a matrix can roll it up.
+      </>,
+      <>
         Two new DAX patterns, each with a worked example:{' '}
         <Link href="/docs/dax-patterns/dynamic-segmentation">Dynamic Segmentation</Link> (customers banded by sales,
         re-banded by the slicers) and{' '}
