@@ -1,0 +1,147 @@
+---
+title: "Currency Conversion"
+description: "Convert sales recorded in several currencies into one reporting currency with DAX or at refresh, using the exchange rate for each month and currency, and avoid adding euros to pounds."
+---
+
+# Currency Conversion
+
+Sales come in euros, pounds, and dollars. A total has to be in **one** currency, and each amount has to be converted at the rate **for its own currency and date**, not with one rate at the end.
+
+```text
+Sales (Date, Currency, Amount)        Rates (Year Month, Currency, RateToUSD)
+        |                                       |
+        +---- Amount x the rate for that row's month and currency ----+
+                                     |
+                            Amount in USD, safe to add up
+```
+
+<DaxExample
+  name="Sales USD"
+  formula="SUMX(SUMMARIZE(Sales, 'Date'[Year Month], Sales[Currency]), CALCULATE(SUM(Sales[Amount])) * LOOKUPVALUE(Rates[RateToUSD], Rates[Year Month], 'Date'[Year Month], Rates[Currency], Sales[Currency]))"
+  highlights={[{ text: "SUMMARIZE(Sales, 'Date'[Year Month], Sales[Currency])", badge: '1' }, { text: "LOOKUPVALUE(Rates[RateToUSD], Rates[Year Month], 'Date'[Year Month], Rates[Currency], Sales[Currency])", badge: '2' }]}
+  title="Table visual by month and currency"
+  columns={['Month', 'Currency', 'Amount', 'RateToUSD', 'Sales USD']}
+  rows={[['Jan 2026', 'EUR', 100, 1.1, 110], ['Jan 2026', 'GBP', 50, 1.25, 62.5], ['Feb 2026', 'EUR', 100, 1.05, 105]]}
+  totalRow={['Total', '', '', '', 277.5]}
+  inputCols={[2, 3]}
+  resultCol={4}
+  marks={[{ row: 1, col: 4, badge: '2' }, { row: 3, col: 2, badge: '3' }, { row: 3, col: 4, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'groups', text: 'One row per month and currency in the filter, so each group has exactly one rate.' },
+    { badge: '2', label: 'rate lookup', text: "The rate for that group's month and currency: £50 in January × 1.25 = $62.50." },
+    { badge: '3', label: 'no total', text: 'The Amount column has no total on purpose: 100 + 50 + 100 = "250" would add euros to pounds.' },
+    { badge: '✓', label: 'result', text: 'Every group is converted first, then added: 110 + 62.50 + 105 = $277.50.' },
+  ]}
+/>
+
+---
+
+## The Rates Table
+
+One row per currency per period, with the rate to the reporting currency:
+
+```text
+Year Month  Currency  RateToUSD
+2026-01     EUR       1.10
+2026-01     GBP       1.25
+2026-02     EUR       1.05
+2026-01     USD       1.00
+```
+
+Include the reporting currency itself at 1.00, so its amounts convert like any other. Monthly average rates are the common choice for sales; daily rates work the same way with a date column instead.
+
+Leave the rates table **unrelated**: the measure looks rates up by month and currency, and a relationship on one of them alone would filter the wrong way.
+
+---
+
+## Converting at Refresh: the Simple Option
+
+If the reporting currency is always the same, convert each sales row once, as a calculated column on `Sales`:
+
+```dax lineNumbers
+Amount USD =
+Sales[Amount]
+    * LOOKUPVALUE(
+        Rates[RateToUSD],
+        Rates[Year Month], RELATED('Date'[Year Month]),
+        Rates[Currency], Sales[Currency]
+    )
+```
+
+```dax lineNumbers
+Sales USD = SUM(Sales[Amount USD])
+```
+
+The conversion happens once at refresh, and every measure afterwards is an ordinary sum. Doing the same merge in Power Query, before loading, is better still for a large table. See [LOOKUPVALUE](/docs/dax/lookupvalue).
+
+---
+
+## Converting in a Measure
+
+Convert in a measure when the rates can change without a refresh of the sales, or when the reporting currency is chosen by the user. The measure in the example above groups the sales by month and currency first, so it looks up one rate per **group** rather than one per sales row:
+
+```dax lineNumbers
+Sales USD =
+SUMX(
+    SUMMARIZE(Sales, 'Date'[Year Month], Sales[Currency]),
+    CALCULATE(SUM(Sales[Amount]))
+        * LOOKUPVALUE(
+            Rates[RateToUSD],
+            Rates[Year Month], 'Date'[Year Month],
+            Rates[Currency], Sales[Currency]
+        )
+)
+```
+
+`CALCULATE(SUM(Sales[Amount]))` totals each group, through [context transition](/docs/dax/row-context). A few dozen groups convert much faster than millions of rows.
+
+For a **chosen** reporting currency, add the target currency to the rates table, read the slicer with `SELECTEDVALUE`, and look up the rate from each source currency to that target.
+
+---
+
+## Missing Rates Disappear Quietly
+
+If a month has no rate for a currency, `LOOKUPVALUE` returns blank, and that group's sales drop out of the converted total, with no error. Check for it:
+
+```dax lineNumbers
+Groups Missing a Rate =
+COUNTROWS(
+    FILTER(
+        SUMMARIZE(Sales, 'Date'[Year Month], Sales[Currency]),
+        ISBLANK(
+            LOOKUPVALUE(
+                Rates[RateToUSD],
+                Rates[Year Month], 'Date'[Year Month],
+                Rates[Currency], Sales[Currency]
+            )
+        )
+    )
+)
+```
+
+Show it on a data-quality page; anything above zero means the converted totals are short.
+
+---
+
+## Common Mistakes
+
+### Adding Amounts Across Currencies
+
+A sum of the Amount column with no conversion mixes currencies. Hide the raw column's total, or don't offer the raw column in reports at all.
+
+### Converting the Total With One Rate
+
+Multiplying the month's total by one average rate is only right if every row is in the same currency. Convert per currency, then add.
+
+### A Rates Table Without the Reporting Currency
+
+USD sales then look up a USD rate that isn't there and vanish. Include it at 1.00.
+
+---
+
+## Next Steps
+
+- [LOOKUPVALUE()](/docs/dax/lookupvalue)
+- [SUMMARIZE()](/docs/dax/summarize)
+- [SUMX()](/docs/dax/sumx)
+- [Like-for-Like Comparison](/docs/dax-patterns/like-for-like)

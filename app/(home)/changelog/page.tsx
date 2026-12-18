@@ -12,6 +12,16 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-17',
+    entries: [
+      <>
+        New DAX pattern: <Link href="/docs/dax-patterns/currency-conversion">Currency Conversion</Link>. Convert each
+        month and currency at its own rate, at refresh or in a measure, catch months with a missing rate before they
+        quietly shrink the total, and never add euros to pounds.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-15',
     entries: [
       <>
