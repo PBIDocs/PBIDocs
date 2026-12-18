@@ -57,6 +57,9 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'PERCENTILE.INC', category: 'Aggregation', syntax: 'PERCENTILE.INC(Column, K)', description: 'The Kth percentile of a column, K from 0 to 1 inclusive.', href: `${D}/median-percentile#percentileinc-and-percentileexc` },
   { name: 'PERCENTILE.EXC', category: 'Aggregation', syntax: 'PERCENTILE.EXC(Column, K)', description: 'The Kth percentile, K strictly between 0 and 1.', href: `${D}/median-percentile#percentileinc-and-percentileexc` },
   { name: 'PERCENTILEX.INC', category: 'Aggregation', syntax: 'PERCENTILEX.INC(Table, Expression, K)', description: 'The Kth percentile of an expression per row.', href: `${D}/median-percentile#percentile-of-a-measure-percentilexinc` },
+  { name: 'STDEV.S', category: 'Aggregation', syntax: 'STDEV.S(Column)', description: 'The standard deviation of a column treated as a sample (divides by n − 1).', href: `${D}/stdev#sample-vs-population` },
+  { name: 'STDEV.P', category: 'Aggregation', syntax: 'STDEV.P(Column)', description: 'The standard deviation of a column treated as the whole population (divides by n).', href: `${D}/stdev#sample-vs-population` },
+  { name: 'STDEVX.S', category: 'Aggregation', syntax: 'STDEVX.S(Table, Expression)', description: 'The standard deviation of an expression per row, such as monthly sales.', href: `${D}/stdev#standard-deviation-of-a-measure-stdevxs` },
   { name: 'MAX', category: 'Aggregation', syntax: 'MAX(Column)', description: 'The largest value in a column, and how it differs from MAXX.', href: `${D}/maxx-minx-averagex#max-vs-maxx` },
   { name: 'AVERAGE', category: 'Aggregation', syntax: 'AVERAGE(Column)', description: 'The average of a column: the average row, not the average customer.', href: `${D}/maxx-minx-averagex#average-per-customer-averagex` },
 
@@ -122,6 +125,7 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'CROSSJOIN', category: 'Table manipulation', syntax: 'CROSSJOIN(Table1, Table2, [Table3], ...)', description: 'Every combination of the rows of two or more tables.', href: `${D}/crossjoin-generate#crossjoin-every-combination` },
   { name: 'GENERATE', category: 'Table manipulation', syntax: 'GENERATE(Table1, Table2)', description: 'Runs a table expression for each row and stacks the results: top N per group.', href: `${D}/crossjoin-generate#generate-a-table-for-each-row` },
   { name: 'GENERATEALL', category: 'Table manipulation', syntax: 'GENERATEALL(Table1, Table2)', description: 'Like GENERATE, but keeps rows whose inner table is empty.', href: `${D}/crossjoin-generate#generate-vs-generateall` },
+  { name: 'DATATABLE', category: 'Table manipulation', syntax: 'DATATABLE(Name1, Type1, ..., {{Values}, ...})', description: 'A small table of typed constants: targets, slicer options, test data.', href: `${D}/datatable` },
   { name: 'GENERATESERIES', category: 'Table manipulation', syntax: 'GENERATESERIES(StartValue, EndValue, [IncrementValue])', description: 'A one-column table of numbers or dates: what-if parameters and axes.', href: `${D}/generateseries` },
   { name: 'TREATAS', category: 'Table manipulation', syntax: 'TREATAS(Table, Column1, ...)', description: 'Applies values as a filter on other columns: a virtual relationship.', href: `${D}/treatas` },
 
@@ -139,6 +143,9 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
 
   // Information
   { name: 'ISBLANK', category: 'Information', syntax: 'ISBLANK(Value)', description: 'TRUE for blank, and why testing = 0 is not the same.', href: `${D}/blank-vs-zero` },
+  { name: 'USERPRINCIPALNAME', category: 'Information', syntax: 'USERPRINCIPALNAME()', description: 'The signed-in user, such as alice@contoso.com: dynamic row-level security.', href: `${D}/userprincipalname` },
+  { name: 'USERNAME', category: 'Information', syntax: 'USERNAME()', description: 'The signed-in user; DOMAIN\\user in Desktop, the UPN in the Service.', href: `${D}/userprincipalname#desktop-vs-the-service` },
+  { name: 'USEROBJECTID', category: 'Information', syntax: 'USEROBJECTID()', description: 'The Microsoft Entra object ID of the signed-in user.', href: `${D}/userprincipalname#desktop-vs-the-service` },
   { name: 'ISINSCOPE', category: 'Information', syntax: 'ISINSCOPE(Column)', description: 'TRUE when a column is the level a visual is showing: total vs. detail rows.', href: `${D}/isinscope-hasonevalue` },
   { name: 'HASONEVALUE', category: 'Information', syntax: 'HASONEVALUE(Column)', description: 'TRUE when exactly one value is in the filter context.', href: `${D}/isinscope-hasonevalue#why-hasonevalue-gets-it-wrong` },
   { name: 'ISFILTERED', category: 'Information', syntax: 'ISFILTERED(Column)', description: 'TRUE when the column itself is being filtered.', href: `${D}/isinscope-hasonevalue#isfiltered-is-anything-filtering-the-column` },

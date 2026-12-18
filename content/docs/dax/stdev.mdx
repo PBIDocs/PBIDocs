@@ -1,0 +1,140 @@
+---
+title: STDEV.S() & STDEV.P()
+description: Learn how DAX STDEV.S and STDEV.P measure the spread of values around the average, when to use the sample or population version, STDEVX for a measure per row, and the fewer-than-two-values error.
+---
+
+# STDEV.S() & STDEV.P()
+
+The **standard deviation** says how far values typically sit from their average. Two machines can make parts with the same average size, but the one with the bigger standard deviation is less consistent.
+
+```dax lineNumbers
+STDEV.S(Column)
+STDEV.P(Column)
+STDEVX.S(Table, Expression)
+STDEVX.P(Table, Expression)
+```
+
+- `STDEV.S` treats the rows as a **sample** of a larger process, and divides by n − 1.
+- `STDEV.P` treats the rows as the **whole population**, and divides by n.
+- Blank rows are ignored. With fewer than two non-blank values, these functions return an error.
+
+<DaxExample
+  name="Std Dev"
+  formula={"STDEV.S(Measurements[Value])"}
+  highlights={[{ text: 'Measurements[Value]', badge: '1' }]}
+  title="Table visual by machine, one row per measured part"
+  columns={['Machine', 'Readings', 'Average', 'Std Dev']}
+  rows={[['A', '10, 12, 14', 12, 2], ['B', '11, 12, 13, 12', 12, 0.816]]}
+  totalRow={['Total', 'all 7', 12, 1.291]}
+  inputCols={[1]}
+  resultCol={3}
+  marks={[{ row: 0, col: 3, badge: '✓' }, { row: 0, col: 2, badge: '2' }, { row: 1, col: 3, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Column', text: "The measured values in the current filter: each machine's parts, then all parts on the total row." },
+    { badge: '2', label: 'average', text: 'Both machines average 12, so the average alone says nothing about consistency.' },
+    { badge: '3', label: 'machine B', text: 'Readings close together: deviations of 1, 0, 1, 0 give 0.816.' },
+    { badge: '✓', label: 'result', text: 'Machine A: deviations of 2, 0, 2. Squared and summed: 8. Divided by n − 1 = 2, then the square root: 2.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Measurements table with one row per part: the Machine that made it and the measured `Value`. Both machines average 12.
+
+---
+
+## Sample vs. Population
+
+```dax lineNumbers
+Std Dev = STDEV.S(Measurements[Value])
+Std Dev (Population) = STDEV.P(Measurements[Value])
+```
+
+```text
+Machine   Readings         STDEV.S   STDEV.P
+A         10, 12, 14       2.000     1.633
+B         11, 12, 13, 12   0.816     0.707
+```
+
+Both start the same way: the distance of each value from the average, squared and added up. `STDEV.S` divides by n − 1 and `STDEV.P` by n, then each takes the square root. For Machine A that's √(8 ÷ 2) = 2 versus √(8 ÷ 3) = 1.633.
+
+Use `STDEV.S` when the rows are a sample of something ongoing, such as the parts measured so far from a process that keeps running. That's the usual case. Use `STDEV.P` only when the rows are every member there is, such as all 50 states. With many rows the two are nearly the same.
+
+---
+
+## Standard Deviation of a Measure: STDEVX.S
+
+To measure how much **monthly sales** vary, evaluate sales per month and take the standard deviation of those results:
+
+```dax lineNumbers
+Monthly Sales Std Dev =
+STDEVX.S(
+    VALUES('Date'[Year Month]),
+    [Total Sales]
+)
+```
+
+Months with no sales give a blank, which is left out.
+
+### Coefficient of Variation
+
+A standard deviation of 50 is large for values around 100 and small for values around 10,000. Divide by the average to compare spreads across different scales:
+
+```dax lineNumbers
+Coefficient of Variation =
+DIVIDE(
+    STDEVX.S(VALUES('Date'[Year Month]), [Total Sales]),
+    AVERAGEX(VALUES('Date'[Year Month]), [Total Sales])
+)
+```
+
+---
+
+## Control Limits
+
+A common use is a band around the average, such as the average ± 3 standard deviations:
+
+```dax lineNumbers
+Upper Limit =
+VAR Center = CALCULATE(AVERAGE(Measurements[Value]), REMOVEFILTERS(Measurements))
+VAR Spread = CALCULATE(STDEV.S(Measurements[Value]), REMOVEFILTERS(Measurements))
+RETURN
+    Center + 3 * Spread
+```
+
+For process control charts, the standard deviation over all readings mixes a process shift into "noise", so individuals charts estimate sigma from the moving range instead. The [SPC control chart tutorial](/tutorials/build-an-spc-control-chart-dashboard) shows both, and the [Control Chart Builder](/tools/control-chart-builder) generates the measures.
+
+---
+
+## Common Mistakes
+
+### Filtering Down to One Value
+
+With fewer than two non-blank values, `STDEV.S` and `STDEV.P` return an error, which breaks the visual. That happens when a slicer narrows to a single part or month. Guard it:
+
+```dax lineNumbers
+Std Dev (Safe) =
+IF(
+    COUNT(Measurements[Value]) >= 2,
+    STDEV.S(Measurements[Value])
+)
+```
+
+### Passing an Expression to STDEV.S
+
+`STDEV.S` takes a column, not an expression. For anything calculated, such as a measure per month, use `STDEVX.S`.
+
+### Using the Population Version for a Sample
+
+`STDEV.P` is smaller than `STDEV.S`, and with few rows noticeably so. Underestimating spread makes control limits too tight, and normal variation gets flagged as a problem.
+
+---
+
+## Next Steps
+
+- [MEDIAN & PERCENTILE](/docs/dax/median-percentile): spread and middle values that resist outliers
+- [MAXX / MINX / AVERAGEX](/docs/dax/maxx-minx-averagex)
+- [Build an SPC Control Chart Dashboard](/tutorials/build-an-spc-control-chart-dashboard)
+- [Control Chart Builder](/tools/control-chart-builder)

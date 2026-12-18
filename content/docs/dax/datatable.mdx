@@ -1,0 +1,132 @@
+---
+title: DATATABLE()
+description: Learn how DAX DATATABLE builds a small table of typed constant values for targets, slicer options, and test data, which data types it accepts, why it can't use expressions, and when to use the table constructor or Enter data instead.
+---
+
+# DATATABLE()
+
+`DATATABLE` creates a small table by listing its values, with a name and a data type for each column. It's useful for targets, slicer options, and test data that don't come from a source.
+
+```dax lineNumbers
+DATATABLE(
+    ColumnName1, DataType1,
+    ColumnName2, DataType2, ...,
+    { { Value1, Value2, ... }, { Value1, Value2, ... }, ... }
+)
+```
+
+- Each column has a name in quotes and a type: `STRING`, `INTEGER`, `DOUBLE`, `CURRENCY`, `DATETIME`, or `BOOLEAN`.
+- The rows go inside outer braces, one set of inner braces per row.
+- Values must be **constants**. `BLANK()`, `DATE()`, `TIME()`, and minus signs are allowed; columns, measures, and other functions aren't.
+
+<DaxExample
+  name="Region Targets"
+  kind="Calculated table"
+  formula={'DATATABLE("Region", STRING, "Target", INTEGER, {{"North", 1000}, {"South", 800}, {"West", BLANK()}})'}
+  highlights={[{ text: '"Region", STRING', badge: '1' }, { text: '"Target", INTEGER', badge: '2' }, { text: '{"West", BLANK()}', badge: '3' }]}
+  title="The resulting table"
+  columns={['Region', 'Target']}
+  rows={[['North', 1000], ['South', 800], ['West', null]]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 0, col: 1, badge: '✓' }, { row: 2, col: 1, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'column 1', text: 'A text column named Region.' },
+    { badge: '2', label: 'column 2', text: 'A whole-number column named Target.' },
+    { badge: '3', label: 'blank', text: 'West has no target yet. A missing value is treated the same as BLANK().' },
+    { badge: '✓', label: 'result', text: 'A three-row table with typed columns, ready to relate to the Region table.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A model with a Region table (North, South, West) and a `[Total Sales]` measure. The targets for each region aren't in any source system.
+
+---
+
+## A Targets Table
+
+In **Modeling → New table**:
+
+```dax lineNumbers
+Region Targets =
+DATATABLE(
+    "Region", STRING,
+    "Target", INTEGER,
+    {
+        { "North", 1000 },
+        { "South", 800 },
+        { "West", BLANK() }
+    }
+)
+```
+
+Relate `Region Targets[Region]` to `Region[Region]`, and a measure compares the two:
+
+```dax lineNumbers
+Sales vs Target =
+DIVIDE([Total Sales], SUM('Region Targets'[Target]))
+```
+
+### Dates
+
+Use `DATE()` for date values, with the `DATETIME` type:
+
+```dax lineNumbers
+Milestones =
+DATATABLE(
+    "Milestone", STRING,
+    "Due", DATETIME,
+    {
+        { "PDR", DATE(2026, 3, 15) },
+        { "CDR", DATE(2026, 9, 30) }
+    }
+)
+```
+
+---
+
+## DATATABLE vs. the Table Constructor
+
+DAX also has a shorter table constructor:
+
+```dax lineNumbers
+Region Targets = { ("North", 1000), ("South", 800) }
+```
+
+| | DATATABLE | Table constructor `{ }` |
+|---|---|---|
+| Column names | You choose them | `Value1`, `Value2`, ... |
+| Data types | You set them | Inferred from the values |
+| Values | Constants only | Any expression, such as `TODAY()` or `[Total Sales]` |
+
+Use `DATATABLE` for a calculated table with proper names and types. Use the table constructor inside a measure, for example `{ 1, 2, 3 }` as a list to iterate, or when the values need expressions. To rename its columns, wrap it in [SELECTCOLUMNS](/docs/dax/addcolumns-selectcolumns).
+
+---
+
+## DATATABLE vs. Enter Data
+
+**Home → Enter data** creates a Power Query table that you edit in a grid. For a table that business users will update, such as targets that change each quarter, that's usually easier to maintain than editing DAX. `DATATABLE` keeps the values in the formula, which suits short lists that rarely change, and DAX samples in documentation and tests.
+
+---
+
+## Common Mistakes
+
+### Using an Expression as a Value
+
+`{ "Today", TODAY() }` returns an error: `DATATABLE` accepts only constants and a few functions such as `DATE` and `BLANK`. Use the table constructor if a value must be calculated.
+
+### Mismatched Types
+
+A value must fit its column's type. Putting `"1,000"` with quotes in an `INTEGER` column fails, because it's text.
+
+---
+
+## Next Steps
+
+- [Calculated Tables](/docs/dax/calculated-tables)
+- [GENERATESERIES](/docs/dax/generateseries): a table of numbers or dates in steps
+- [CROSSJOIN & GENERATE](/docs/dax/crossjoin-generate)
+- [Field Parameters](/docs/visuals/field-parameters)

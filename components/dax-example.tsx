@@ -51,7 +51,7 @@ function Formula({ text, highlights }: { text: string; highlights: { text: strin
 
 export interface DaxExampleProps {
   name?: string;
-  kind?: "Measure" | "Calculated column" | "Calculated table" | "DAX query";
+  kind?: "Measure" | "Calculated column" | "Calculated table" | "DAX query" | "Role filter";
   formula: string;
   highlights?: { text: string; badge: Badge }[];
   title?: string;

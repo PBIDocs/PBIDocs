@@ -1,0 +1,112 @@
+---
+title: USERPRINCIPALNAME() & USERNAME()
+description: Learn how DAX USERPRINCIPALNAME and USERNAME return the signed-in user for dynamic row-level security, why USERNAME returns DOMAIN\user in Desktop but an email-style UPN in the Service, and how to test it.
+---
+
+# USERPRINCIPALNAME() & USERNAME()
+
+`USERPRINCIPALNAME()` returns who is looking at the report. Compare it with an email column in a role filter, and each person sees only their own rows: **dynamic row-level security**.
+
+```dax lineNumbers
+USERPRINCIPALNAME()
+USERNAME()
+USEROBJECTID()
+```
+
+- None of them take arguments.
+- In the Power BI Service, `USERPRINCIPALNAME()` and `USERNAME()` both return the user's sign-in name (UPN), such as *alice@contoso.com*.
+- In Power BI Desktop they differ: `USERNAME()` returns *DOMAIN\alice*, and `USERPRINCIPALNAME()` returns *alice@contoso.com*.
+
+<DaxExample
+  kind="Role filter"
+  formula={"[ManagerEmail] = USERPRINCIPALNAME()"}
+  highlights={[{ text: '[ManagerEmail]', badge: '1' }, { text: 'USERPRINCIPALNAME()', badge: '2' }]}
+  title="The Region table, with Alice signed in"
+  columns={['Region', 'ManagerEmail', 'Alice sees it']}
+  rows={[['North', 'alice@contoso.com', 'TRUE'], ['South', 'bob@contoso.com', 'FALSE'], ['West', 'alice@contoso.com', 'TRUE']]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 1, col: 2, badge: '3' }, { row: 2, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'column', text: "The email of each region's manager, stored in the model." },
+    { badge: '2', label: 'signed-in user', text: 'alice@contoso.com, when Alice opens the report in the Service.' },
+    { badge: '3', label: 'filtered out', text: "Bob's region. Alice's visuals behave as if South didn't exist, and its sales are filtered out through the relationship." },
+    { badge: '✓', label: 'result', text: 'Alice sees North and West. Bob, with the same role, sees only South.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Region table with a `ManagerEmail` column, related one-to-many to a Sales table. One role, **Region Manager**, has the filter above on the Region table, and every manager is a member of it.
+
+---
+
+## Dynamic RLS With One Role
+
+In **Modeling → Manage roles**, create a role, select the Region table, and enter the filter:
+
+```dax lineNumbers
+[ManagerEmail] = USERPRINCIPALNAME()
+```
+
+The filter runs for each row of Region. Rows where it's TRUE stay visible, and the relationship carries the filter to Sales. One role covers every manager: you don't need a role per person.
+
+If one person manages several regions, or one region has several managers, use a separate user-to-region mapping table instead. See [Dynamic RLS with a mapping table](/docs/power-bi-service/security#dynamic-rls-with-a-mapping-table).
+
+---
+
+## Desktop vs. the Service
+
+| | Power BI Desktop | Power BI Service |
+|---|---|---|
+| `USERPRINCIPALNAME()` | *alice@contoso.com* | *alice@contoso.com* |
+| `USERNAME()` | *CONTOSO\alice* | *alice@contoso.com* |
+
+Because `USERNAME()` changes format, a filter written with it can work in the Service but match nothing in Desktop. Use `USERPRINCIPALNAME()` and the same filter works in both.
+
+The UPN is the user's **sign-in name**, which is usually, but not always, their email address. If the two differ in your organization, store the sign-in name in the model.
+
+`USEROBJECTID()` returns the user's Microsoft Entra object ID: a GUID that doesn't change if the user is renamed. Use it when the model stores object IDs rather than emails.
+
+---
+
+## Seeing Who You Are
+
+A measure makes it easy to check what the function returns:
+
+```dax lineNumbers
+Signed In As = USERPRINCIPALNAME()
+```
+
+Put it in a card. To test a role, use **Modeling → View as**, tick the role and **Other user**, and enter an email such as *alice@contoso.com*. The card shows that address, and the visuals show what Alice would see.
+
+---
+
+## Common Mistakes
+
+### Using USERNAME() and Testing in Desktop
+
+`USERNAME()` returns *DOMAIN\user* in Desktop, so the filter matches no emails and every visual is empty. Switch to `USERPRINCIPALNAME()`.
+
+### Expecting RLS to Apply to Workspace Admins, Members, and Contributors
+
+RLS filters only users with **Viewer** access, or users given access through an app or by sharing. Workspace Admins, Members, and Contributors see all the data. Test with a Viewer account. See [RLS works in Desktop but not in the Service](/blog/rls-works-in-desktop-not-in-service).
+
+### Putting the Filter on the Wrong Table
+
+The filter belongs on the table that holds the email (or one related to it on the "one" side). A filter on Sales alone doesn't hide Region rows from slicers.
+
+### Forgetting to Add People to the Role
+
+In the Service, open the semantic model's **Security** settings and add the users or groups to the role. A role with no members filters nobody.
+
+---
+
+## Next Steps
+
+- [Row-Level Security](/docs/power-bi-service/security): roles, mapping tables, and testing
+- [RLS Matrix](/docs/governance/rls-matrix): which roles see which rows
+- [RLS works in Desktop but not in the Service](/blog/rls-works-in-desktop-not-in-service)
+- [LOOKUPVALUE](/docs/dax/lookupvalue): reading a user's attributes from a mapping table

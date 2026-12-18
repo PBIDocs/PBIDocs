@@ -12,6 +12,21 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-18',
+    entries: [
+      <>
+        Six new DAX function pages:{' '}
+        <Link href="/docs/dax/rank-rownumber-index">RANK, ROWNUMBER &amp; INDEX</Link>,{' '}
+        <Link href="/docs/dax/median-percentile">MEDIAN &amp; PERCENTILE</Link>,{' '}
+        <Link href="/docs/dax/crossjoin-generate">CROSSJOIN &amp; GENERATE</Link>,{' '}
+        <Link href="/docs/dax/userprincipalname">USERPRINCIPALNAME &amp; USERNAME</Link>,{' '}
+        <Link href="/docs/dax/datatable">DATATABLE</Link>, and <Link href="/docs/dax/stdev">STDEV</Link>, each
+        with a see-it-work example. The <Link href="/dax-functions">DAX Function Reference</Link> now lists 122
+        functions.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-17',
     entries: [
       <>
