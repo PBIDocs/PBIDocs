@@ -1,0 +1,139 @@
+---
+title: PREVIOUSMONTH() & PREVIOUSYEAR()
+description: Learn how DAX PREVIOUSMONTH, PREVIOUSYEAR, PREVIOUSDAY, and NEXTMONTH return the whole previous or next period, why a quarter row shows only one month, and how they differ from DATEADD.
+---
+
+# PREVIOUSMONTH() & PREVIOUSYEAR()
+
+`PREVIOUSMONTH` returns **every date of the month before** the current dates. `PREVIOUSYEAR`, `PREVIOUSQUARTER`, and `PREVIOUSDAY` do the same for other periods, and `NEXTMONTH` and its family look forward.
+
+```dax lineNumbers
+PREVIOUSDAY(Dates)
+PREVIOUSMONTH(Dates)
+PREVIOUSQUARTER(Dates)
+PREVIOUSYEAR(Dates, [YearEndDate])
+NEXTDAY(Dates)  NEXTMONTH(Dates)  NEXTQUARTER(Dates)  NEXTYEAR(Dates, [YearEndDate])
+```
+
+- The `PREVIOUS` functions start from the **first** date in the current filter.
+- The `NEXT` functions start from the **last** date in the current filter.
+- The result is always the **whole** period: all of last month, all of last year.
+
+<DaxExample
+  name="Sales Previous Month"
+  formula={"CALCULATE([Total Sales], PREVIOUSMONTH('Date'[Date]))"}
+  highlights={[{ text: "PREVIOUSMONTH('Date'[Date])", badge: '1' }]}
+  title="Matrix by quarter and month"
+  columns={['Month', 'Total Sales', 'Sales Previous Month']}
+  rows={[['Jan 2026', 100, 80], ['Feb 2026', 120, 100], ['Mar 2026', 90, 120]]}
+  totalRow={['Q1 2026', 310, 80]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 0, col: 2, badge: '2' }, { row: 2, col: 2, badge: '✓' }, { row: 3, col: 2, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Dates', text: 'All dates of the month before the first date in the current filter.' },
+    { badge: '2', label: 'January', text: 'The first date is Jan 1, so the previous month is December 2025: 80.' },
+    { badge: '3', label: 'quarter row', text: "Q1's first date is also Jan 1, so it shows December only: 80, not the previous quarter." },
+    { badge: '✓', label: 'result', text: "March's row shows all of February: 120." },
+  ]}
+/>
+
+---
+
+## The Example
+
+A 'Date' table marked as a date table, related to Sales, with quarter and month columns. Sales were 80 in December 2025, then 100, 120, and 90 in Q1 2026.
+
+---
+
+## Last Month's Sales
+
+```dax lineNumbers
+Sales Previous Month =
+CALCULATE([Total Sales], PREVIOUSMONTH('Date'[Date]))
+
+Sales vs Previous Month % =
+DIVIDE([Total Sales] - [Sales Previous Month], [Sales Previous Month])
+```
+
+On a month row, this is simple: the month before. On any other row, remember that it takes the **first** date and returns that one month:
+
+- On the **Q1** row, it's December, not Q4.
+- On a **day** row, such as March 10, it's all of February, not February 10.
+- On the **total** row of a year, it's December of the year before.
+
+Show it only on month rows if the other levels would mislead:
+
+```dax lineNumbers
+Sales Previous Month (months only) =
+IF(
+    ISINSCOPE('Date'[Year Month]),
+    CALCULATE([Total Sales], PREVIOUSMONTH('Date'[Date]))
+)
+```
+
+---
+
+## PREVIOUSYEAR and Fiscal Years
+
+```dax lineNumbers
+Sales Previous Year =
+CALCULATE([Total Sales], PREVIOUSYEAR('Date'[Date]))
+
+Sales Previous Fiscal Year =
+CALCULATE([Total Sales], PREVIOUSYEAR('Date'[Date], "6/30"))
+```
+
+`PREVIOUSYEAR` returns the whole year before the first date: on any row in 2026, all of 2025. The optional year-end date makes it a fiscal year, here ending June 30. Like [TOTALYTD](/docs/dax/totalytd-datesytd), the year-end date is text in the model's date format, and any year in it is ignored.
+
+---
+
+## PREVIOUSMONTH vs. DATEADD
+
+| | PREVIOUSMONTH | [DATEADD(…, -1, MONTH)](/docs/dax/dateadd-parallelperiod) |
+|---|---|---|
+| Returns | The whole previous month | The current dates, shifted back one month |
+| On a month row | The previous month | The previous month |
+| On a day row (Mar 10) | All of February | February 10 |
+| On a quarter row (Q1) | December | December to February |
+
+On month rows, both give the same answer. Use `DATEADD` when the measure must behave at every level of the hierarchy, and `PREVIOUSMONTH` when you always want a whole month, such as "last month's total" on a daily chart.
+
+For the same dates last year, use [SAMEPERIODLASTYEAR](/docs/dax/sameperiodlastyear). It shifts the current dates, just as `DATEADD` does, rather than returning a whole year.
+
+---
+
+## NEXTMONTH: Looking Forward
+
+```dax lineNumbers
+Forecast Next Month =
+CALCULATE([Forecast], NEXTMONTH('Date'[Date]))
+```
+
+`NEXTMONTH` starts from the **last** date in the current filter. On the Q1 row, that's March 31, so it returns April.
+
+---
+
+## Common Mistakes
+
+### Expecting the Previous Quarter on a Quarter Row
+
+`PREVIOUSMONTH` always returns one month, based on the first date. Use `PREVIOUSQUARTER` for quarters, or `DATEADD` for a measure that follows the hierarchy.
+
+### Using the Fact Table's Date Column
+
+Time intelligence needs a complete date table with every date. On `Sales[OrderDate]`, months with no sales aren't there to return. See [Date Tables](/docs/modeling/date-tables).
+
+### Blank on the First Month
+
+The first month in the data has no previous month, so it's blank. That's correct. Use [COALESCE](/docs/dax/coalesce) only if a zero is genuinely more meaningful.
+
+---
+
+## Next Steps
+
+- [DATEADD & PARALLELPERIOD](/docs/dax/dateadd-parallelperiod)
+- [SAMEPERIODLASTYEAR](/docs/dax/sameperiodlastyear)
+- [ISINSCOPE](/docs/dax/isinscope-hasonevalue)
+- [Time Intelligence](/docs/dax/time-intelligence)
+- [WINDOW & OFFSET](/docs/dax/window-offset): the previous row on any sorted column

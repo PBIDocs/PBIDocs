@@ -1,0 +1,147 @@
+---
+title: AND, OR, NOT & IN
+description: Learn how DAX combines conditions with && and ||, why the AND and OR functions take only two arguments, how IN checks a list of values, and how NOT IN, blanks, and parentheses change the result.
+---
+
+# AND, OR, NOT & IN
+
+DAX combines TRUE/FALSE conditions with operators or functions:
+
+| Operator | Function | TRUE when |
+|---|---|---|
+| `&&` | `AND(a, b)` | Both are TRUE |
+| `\|\|` | `OR(a, b)` | At least one is TRUE |
+| | `NOT(a)` | `a` is FALSE |
+| `x IN { ... }` | | `x` equals any value in the list |
+
+- The `AND` and `OR` functions take **exactly two** arguments. The operators chain as many as you need.
+- `IN` compares a value with a list in braces, the [table constructor](/docs/dax/datatable#datatable-vs-the-table-constructor).
+
+<DaxExample
+  name="Priority"
+  kind="Calculated column"
+  formula={'IF(Sales[Region] IN {"North", "West"} && Sales[Amount] >= 500, "Priority", "Standard")'}
+  highlights={[{ text: 'Sales[Region] IN {"North", "West"}', badge: '1' }, { text: '&&', badge: '2' }, { text: 'Sales[Amount] >= 500', badge: '3' }]}
+  title="The Sales table"
+  columns={['Region', 'Amount', 'Priority']}
+  rows={[['North', 600, 'Priority'], ['West', 300, 'Standard'], ['South', 800, 'Standard'], ['West', 700, 'Priority']]}
+  inputCols={[0, 1]}
+  resultCol={2}
+  marks={[{ row: 1, col: 2, badge: '3' }, { row: 2, col: 2, badge: '1' }, { row: 3, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'IN', text: 'Region is North or West. South fails here, so its 800 order is Standard.' },
+    { badge: '2', label: '&&', text: 'Both conditions must be TRUE.' },
+    { badge: '3', label: 'comparison', text: 'At least 500. The 300 West order fails here.' },
+    { badge: '✓', label: 'result', text: 'West and 700: both conditions are TRUE, so Priority.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Sales table with a Region and an Amount column. A **Priority** order is one from North or West worth at least 500.
+
+---
+
+## && and AND()
+
+```dax lineNumbers
+Priority =
+IF(
+    Sales[Region] IN { "North", "West" } && Sales[Amount] >= 500,
+    "Priority",
+    "Standard"
+)
+```
+
+The `AND` function does the same for two conditions, but only two:
+
+```dax lineNumbers
+-- Works
+AND(Sales[Amount] >= 500, Sales[Region] = "West")
+
+-- Error: AND takes two arguments
+AND(Sales[Amount] >= 500, Sales[Region] = "West", Sales[Channel] = "Online")
+
+-- Works: chain with &&
+Sales[Amount] >= 500 && Sales[Region] = "West" && Sales[Channel] = "Online"
+```
+
+Use `&&` and `||`. They read left to right and take any number of conditions.
+
+---
+
+## || and OR()
+
+```dax lineNumbers
+Needs Review =
+Sales[Amount] >= 5000 || Sales[Discount] > 0.3
+```
+
+TRUE if the order is large **or** heavily discounted. `OR()` also takes exactly two arguments.
+
+### Mixing && and ||: Use Parentheses
+
+```dax lineNumbers
+Flagged =
+( Sales[Region] = "West" || Sales[Region] = "North" ) && Sales[Amount] >= 500
+```
+
+Without the parentheses, it isn't obvious to a reader whether the `&&` applies to both regions or only North. Put brackets around each group, every time. That's clearer than relying on precedence.
+
+---
+
+## IN: Any Value in a List
+
+```dax lineNumbers
+West or North = Sales[Region] IN { "North", "West" }
+```
+
+`IN` is TRUE when the value matches any item in the list: a shorter way to write `Sales[Region] = "North" || Sales[Region] = "West"`.
+
+It's especially useful as a filter in `CALCULATE`:
+
+```dax lineNumbers
+Sales Red or Blue =
+CALCULATE([Total Sales], Product[Color] IN { "Red", "Blue" })
+```
+
+### NOT IN
+
+```dax lineNumbers
+Other Regions = NOT ( Sales[Region] IN { "North", "West" } )
+```
+
+DAX has no `NOT IN` keyword. Wrap the `IN` in `NOT( )`.
+
+---
+
+## Blanks in Conditions
+
+Comparisons treat a blank like zero, an empty string, or FALSE. So `Sales[Discount] = 0` is TRUE for a blank discount. To tell blanks apart, test `ISBLANK()` first or compare with `==`, which treats blank as equal only to blank. See [Blank vs. Zero](/docs/dax/blank-vs-zero).
+
+---
+
+## Common Mistakes
+
+### Three Arguments to AND or OR
+
+`AND(a, b, c)` is an error. Use `a && b && c`.
+
+### Writing `x = "A" || "B"`
+
+`Sales[Region] = "North" || "West"` doesn't compare the region with both. Repeat the column on each side, or use `IN { "North", "West" }`.
+
+### Comparing a Measure in a CALCULATE Filter
+
+A boolean filter in `CALCULATE` must compare a **column**. `CALCULATE([Total Sales], [Margin %] > 0.2)` is an error. Use `FILTER` over the rows you want instead. See [FILTER](/docs/dax/filter).
+
+---
+
+## Next Steps
+
+- [IF](/docs/dax/if) and [SWITCH](/docs/dax/switch): returning results from conditions
+- [CALCULATE](/docs/dax/calculate): conditions as filters
+- [FILTER](/docs/dax/filter)
+- [Blank vs. Zero](/docs/dax/blank-vs-zero)

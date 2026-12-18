@@ -24,6 +24,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         with a see-it-work example. The <Link href="/dax-functions">DAX Function Reference</Link> now lists 122
         functions.
       </>,
+      <>
+        Three more: <Link href="/docs/dax/datesbetween">DATESBETWEEN</Link>,{' '}
+        <Link href="/docs/dax/previousmonth">PREVIOUSMONTH &amp; PREVIOUSYEAR</Link> (and why a quarter row shows only
+        December), and <Link href="/docs/dax/and-or-not-in">AND, OR, NOT &amp; IN</Link>. The reference is now at 131
+        functions.
+      </>,
     ],
   },
   {

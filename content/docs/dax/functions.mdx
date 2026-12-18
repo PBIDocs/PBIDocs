@@ -72,6 +72,8 @@ All of these evaluate their expression once per row of the given table — see [
 | [DATESINPERIOD](/docs/dax/datesinperiod) | A window of dates, such as the last 12 months, for rolling totals and averages. |
 | [DATEADD](/docs/dax/dateadd-parallelperiod) | Shifts a date range by a given number of years, quarters, months, or days — preserving the exact shape of the current selection. |
 | [PARALLELPERIOD](/docs/dax/dateadd-parallelperiod) | Like `DATEADD`, but always snaps the result out to the entire shifted period, regardless of the current selection's shape. |
+| [DATESBETWEEN](/docs/dax/datesbetween) | The dates from a start to an end date, inclusive — running totals and fixed campaign periods. |
+| [PREVIOUSMONTH / PREVIOUSYEAR / NEXTMONTH](/docs/dax/previousmonth) | The whole previous or next day, month, quarter, or year. |
 | `FIRSTDATE` / `LASTDATE` | The earliest or latest date in the current filter context. |
 | `STARTOFMONTH` / `ENDOFMONTH` | The first or last date of the month containing the current context. |
 | `STARTOFYEAR` / `ENDOFYEAR` | The first or last date of the year containing the current context. |
@@ -119,7 +121,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 |---|---|
 | [IF](/docs/dax/if) | Returns one of two results based on whether a condition is true. |
 | [SWITCH](/docs/dax/switch) | Evaluates an expression against multiple possible values — a flatter alternative to nested `IF`. |
-| `AND` / `OR` / `NOT` | Combine or invert logical conditions. (`&&` and `\|\|` work the same as `AND`/`OR` inline.) |
+| [AND / OR / NOT / IN](/docs/dax/and-or-not-in) | Combine or invert conditions, and test a value against a list — and why `AND()` takes only two arguments. |
 | [IFERROR](/docs/dax/iferror) | Returns a fallback value if an expression errors — doesn't catch or replace a BLANK() result. |
 | [COALESCE](/docs/dax/coalesce) | Returns the first argument that isn't blank — zero instead of blank, or a fallback from one measure to another. |
 | [SELECTEDVALUE](/docs/dax/selectedvalue) | Returns a column's value when exactly one value is selected, and a fallback otherwise. |

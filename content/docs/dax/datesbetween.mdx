@@ -1,0 +1,142 @@
+---
+title: DATESBETWEEN()
+description: Learn how DAX DATESBETWEEN returns the dates between a start and end date, inclusive, for running totals and fixed campaign periods, what a BLANK start or end means, and why a fixed range shows the same total on every month row.
+---
+
+# DATESBETWEEN()
+
+`DATESBETWEEN` returns the dates from a start date to an end date, including both. Use it in `CALCULATE` for any range you can describe with two dates: a running total, a campaign period, "since launch".
+
+```dax lineNumbers
+DATESBETWEEN(Dates, StartDate, EndDate)
+```
+
+- `Dates` is the date column of your date table.
+- Both ends are **inclusive**: `DATE(2026, 3, 15)` to `DATE(2026, 4, 30)` includes March 15 and April 30.
+- A `BLANK()` start means the earliest date in the column, and a `BLANK()` end means the latest.
+
+<DaxExample
+  name="Sales To Date"
+  formula={"CALCULATE([Total Sales], DATESBETWEEN('Date'[Date], BLANK(), MAX('Date'[Date])))"}
+  highlights={[{ text: "'Date'[Date]", badge: '1' }, { text: 'BLANK()', badge: '2' }, { text: "MAX('Date'[Date])", badge: '3' }]}
+  title="Table visual by month"
+  columns={['Month', 'Total Sales', 'Sales To Date']}
+  rows={[['Jan 2026', 100, 100], ['Feb 2026', 120, 220], ['Mar 2026', 90, 310]]}
+  totalRow={['Total', 310, 310]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 1, col: 2, badge: '✓' }, { row: 3, col: 2, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Dates', text: 'The date column of the marked date table.' },
+    { badge: '2', label: 'StartDate', text: 'Blank: start from the first date in the date table.' },
+    { badge: '3', label: 'EndDate', text: "The last date of the current row: Feb 28 on the February row, Mar 31 on the total row." },
+    { badge: '✓', label: 'result', text: 'Everything up to the end of February: 100 + 120 = 220.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A 'Date' table, marked as a date table and related to Sales, with a `Year Month` column for the visual. Sales start in January 2026: 100, 120, 90.
+
+---
+
+## Running Total: BLANK() to the Current Date
+
+```dax lineNumbers
+Sales To Date =
+CALCULATE(
+    [Total Sales],
+    DATESBETWEEN('Date'[Date], BLANK(), MAX('Date'[Date]))
+)
+```
+
+`MAX('Date'[Date])` is the last date of the current row. `DATESBETWEEN` returns every date from the start of the date table up to it, and because the date table is marked, that range **replaces** the month filter instead of being limited by it. So February's row adds up January and February.
+
+To restart each year instead, use [DATESYTD](/docs/dax/totalytd-datesytd). For the last 12 months, use [DATESINPERIOD](/docs/dax/datesinperiod).
+
+---
+
+## A Fixed Period: The Campaign
+
+```dax lineNumbers
+Campaign Sales =
+CALCULATE(
+    [Total Sales],
+    DATESBETWEEN('Date'[Date], DATE(2026, 3, 15), DATE(2026, 4, 30))
+)
+```
+
+In a card, this is the sales from March 15 to April 30, both included.
+
+In a table by month, it shows the **same number on every row**, including February and May. The range replaces each row's month filter, just as it does for the running total. To show only the part of the campaign in each month, keep the row's filter with [KEEPFILTERS](/docs/dax/keepfilters):
+
+```dax lineNumbers
+Campaign Sales (by month) =
+CALCULATE(
+    [Total Sales],
+    KEEPFILTERS(DATESBETWEEN('Date'[Date], DATE(2026, 3, 15), DATE(2026, 4, 30)))
+)
+```
+
+```text
+Month      Campaign Sales   Campaign Sales (by month)
+Feb 2026   410              (blank)
+Mar 2026   410              160      March 15–31 only
+Apr 2026   410              250
+May 2026   410              (blank)
+Total      410              410
+```
+
+### Dates From a Slicer or a Table
+
+The start and end can be any expression that returns a date, such as a launch date stored in the model:
+
+```dax lineNumbers
+Sales Since Launch =
+VAR Launch = MIN(Product[LaunchDate])
+RETURN
+    CALCULATE(
+        [Total Sales],
+        DATESBETWEEN('Date'[Date], Launch, MAX('Date'[Date]))
+    )
+```
+
+---
+
+## DATESBETWEEN vs. DATESINPERIOD
+
+| | DATESBETWEEN | [DATESINPERIOD](/docs/dax/datesinperiod) |
+|---|---|---|
+| You give | A start date and an end date | A date, a number, and an interval |
+| Best for | Fixed ranges, running totals from the start | "The last 12 months", "the last 90 days" |
+| Open-ended | `BLANK()` start or end | No |
+
+`DATESBETWEEN('Date'[Date], EDATE(MAX('Date'[Date]), -12) + 1, MAX('Date'[Date]))` and `DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)` both give the last 12 months. `DATESINPERIOD` is easier to read.
+
+---
+
+## Common Mistakes
+
+### Expecting the Range to Stay Inside Each Row
+
+With a marked date table, a filter on the date column replaces the row's month or year filter. That's what makes running totals work, and what makes a fixed range repeat on every row. Use `KEEPFILTERS` when the row should still limit it.
+
+### Using the Fact Table's Date Column
+
+`DATESBETWEEN(Sales[OrderDate], ...)` only returns dates that have sales, and the filter applies to the Sales table directly. Use the date table's column, and make sure the date table covers every date. See [Date Tables](/docs/modeling/date-tables).
+
+### Off-by-One End Dates
+
+Both ends are included. A period "from March 1 for 30 days" ends on March 30, not March 31.
+
+---
+
+## Next Steps
+
+- [DATESINPERIOD](/docs/dax/datesinperiod): rolling windows
+- [TOTALYTD & DATESYTD](/docs/dax/totalytd-datesytd)
+- [KEEPFILTERS](/docs/dax/keepfilters)
+- [Time Intelligence](/docs/dax/time-intelligence)
+- [Date Tables](/docs/modeling/date-tables)
