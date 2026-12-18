@@ -31,6 +31,7 @@
     "switch",
     "rankx",
     "window-offset",
+    "rank-rownumber-index",
     "topn",
     "summarize",
     "userelationship",
@@ -39,6 +40,7 @@
     "visual-calculations",
     "sumx",
     "maxx-minx-averagex",
+    "median-percentile",
     "countrows",
     "distinctcount",
     "earlier",
@@ -63,6 +65,7 @@
     "crossfilter",
     "treatas",
     "summarizecolumns",
+    "crossjoin-generate",
     "concatenatex",
     "format",
     "iferror"

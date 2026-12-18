@@ -1,0 +1,140 @@
+---
+title: MEDIAN() & PERCENTILE()
+description: Learn how DAX MEDIAN, MEDIANX, PERCENTILE.INC, and PERCENTILE.EXC find the middle value and the 90th percentile, why the median is safer than the average when a few values are huge, and the blank and range errors to watch for.
+---
+
+# MEDIAN() & PERCENTILE()
+
+The average is pulled around by a few very large values. The **median**, the middle value, isn't. `PERCENTILE` generalizes that: the 50th percentile is the median, and the 90th is the value 90% of rows sit below.
+
+```dax lineNumbers
+MEDIAN(Column)
+MEDIANX(Table, Expression)
+PERCENTILE.INC(Column, K)
+PERCENTILE.EXC(Column, K)
+PERCENTILEX.INC(Table, Expression, K)
+```
+
+- `K` is the percentile as a fraction: `0.9` is the 90th percentile.
+- The `X` versions evaluate an expression for each row of a table, such as sales per customer.
+
+<DaxExample
+  name="Median Order"
+  formula={"MEDIAN(Sales[Amount])"}
+  highlights={[{ text: 'Sales[Amount]', badge: '1' }]}
+  title="Table visual by region, one Sales row per order"
+  columns={['Region', 'Order amounts', 'Average Order', 'Median Order']}
+  rows={[['North', '20, 30, 40, 50, 360', 100, 40], ['South', '90, 100, 110', 100, 100]]}
+  totalRow={['Total', 'all 8 orders', 100, 70]}
+  inputCols={[1]}
+  resultCol={3}
+  marks={[{ row: 0, col: 3, badge: '✓' }, { row: 0, col: 2, badge: '2' }, { row: 2, col: 3, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Column', text: "The order amounts in the current filter: each region's orders, then all of them on the total row." },
+    { badge: '2', label: 'average', text: "North's one 360 order pulls its average up to 100, the same as South's." },
+    { badge: '3', label: 'even count', text: 'With 8 orders there is no single middle value, so the median is the average of the two middle ones: (50 + 90) / 2 = 70.' },
+    { badge: '✓', label: 'result', text: "North's typical order is 40: the middle of five sorted values." },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Sales table with one row per order, an `Amount` column, and a Region column. North has five orders, one of them unusually large; South has three.
+
+---
+
+## MEDIAN: The Typical Value
+
+```dax lineNumbers
+Median Order = MEDIAN(Sales[Amount])
+```
+
+Both regions average 100, but North's typical order is 40 and South's is 100. The median tells you what a normal order looks like. The average tells you the total divided by the count.
+
+`MEDIAN` ignores blanks. It works on numbers only: dates, text, and TRUE/FALSE aren't supported.
+
+### Median of a Measure: MEDIANX
+
+For the median **customer** rather than the median order, evaluate sales per customer and take the middle:
+
+```dax lineNumbers
+Median Customer Sales =
+MEDIANX(
+    FILTER(VALUES(Customer[Customer]), NOT ISBLANK([Total Sales])),
+    [Total Sales]
+)
+```
+
+The `FILTER` matters. Unlike `MEDIAN`, `MEDIANX` does **not** ignore blanks, and customers with no sales in the current filter give a blank. Leave them in and the median drops toward zero.
+
+---
+
+## PERCENTILE.INC and PERCENTILE.EXC
+
+```dax lineNumbers
+Order P90 = PERCENTILE.INC(Sales[Amount], 0.9)
+```
+
+For North's five orders (20, 30, 40, 50, 360), the 90th percentile falls between the 4th and 5th values, so DAX interpolates:
+
+```text
+INC, k = 0.9    position 1 + 0.9 × (5 - 1) = 4.6
+                50 + 0.6 × (360 - 50)       = 236
+```
+
+The two versions differ in how they place the percentiles:
+
+| | PERCENTILE.INC | PERCENTILE.EXC |
+|---|---|---|
+| K allowed | 0 to 1, inclusive | Between 0 and 1, exclusive |
+| Position of K | 1 + K × (n − 1) | K × (n + 1) |
+| North, K = 0.75 | 4 → **50** | 4.5 → 50 + 0.5 × 310 = **205** |
+| North, K = 0.9 | 4.6 → **236** | 5.4 → **error** |
+
+`PERCENTILE.EXC` can't reach past the smallest and largest values, so with only five rows its 90th percentile is outside the data and returns an error. `PERCENTILE.INC` reaches all the way to the minimum and maximum, so it has an answer for small tables too, which is why it's the usual choice. Both match Excel's functions of the same names.
+
+If the column has no rows in the current filter, both return blank.
+
+### Percentile of a Measure: PERCENTILEX.INC
+
+```dax lineNumbers
+Customer Sales P90 =
+PERCENTILEX.INC(
+    FILTER(VALUES(Customer[Customer]), NOT ISBLANK([Total Sales])),
+    [Total Sales],
+    0.9
+)
+```
+
+The 90th-percentile customer: 90% of buying customers spent less than this.
+
+---
+
+## Common Mistakes
+
+### Using the Average for Skewed Data
+
+Order values, delivery times, and response times usually have a long tail. A handful of huge values move the average a lot and the median hardly at all. Show both, or show the median.
+
+### Leaving Blank Rows in MEDIANX
+
+`MEDIANX(VALUES(Customer[Customer]), [Total Sales])` includes every customer, including those who bought nothing in the selected period. Filter them out first, as above.
+
+### Passing 90 Instead of 0.9
+
+`K` is a fraction between 0 and 1. `PERCENTILE.INC(Sales[Amount], 90)` returns an error.
+
+### Expecting the Total Row to Be the Median of the Rows
+
+The total row computes the median of all orders together: 70 above, not the median of 40 and 100.
+
+---
+
+## Next Steps
+
+- [MAXX / MINX / AVERAGEX](/docs/dax/maxx-minx-averagex): the other per-row aggregations
+- [Iterator Functions](/docs/dax/iterator)
+- [Dynamic Segmentation](/docs/dax-patterns/dynamic-segmentation): grouping customers into bands
+- [Blank vs. Zero](/docs/dax/blank-vs-zero)

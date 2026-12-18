@@ -1,0 +1,177 @@
+---
+title: RANK(), ROWNUMBER() & INDEX()
+description: Learn how the DAX window functions RANK, ROWNUMBER, and INDEX rank products in a measure, number rows without ties, and return the top or bottom row, with DENSE vs SKIP ties and how RANK compares with RANKX.
+---
+
+# RANK(), ROWNUMBER() & INDEX()
+
+`RANK`, `ROWNUMBER`, and `INDEX` are window functions, like [OFFSET and WINDOW](/docs/dax/window-offset). They sort a set of rows and then work by position:
+
+- `RANK` gives the current row's rank, with ties sharing a rank.
+- `ROWNUMBER` gives the current row's position, always unique.
+- `INDEX` returns the row at a given position, such as the first or the last.
+
+```dax lineNumbers
+RANK([Ties], [Relation], [OrderBy], [Blanks], [PartitionBy], [MatchBy], [Reset])
+ROWNUMBER([Relation], [OrderBy], [Blanks], [PartitionBy], [MatchBy], [Reset])
+INDEX(Position, [Relation], [OrderBy], [Blanks], [PartitionBy], [MatchBy], [Reset])
+```
+
+- `Relation` is the table of rows to rank, and `ORDERBY()` says how they're sorted. `ORDERBY` can sort by a measure.
+- `Ties` is `SKIP` (the default) or `DENSE`.
+- `PARTITIONBY()` restarts the ranking for each group, such as each category.
+
+<DaxExample
+  name="Sales Rank"
+  formula={"RANK(DENSE, ALLSELECTED(Product[Product]), ORDERBY([Total Sales], DESC))"}
+  highlights={[{ text: 'DENSE', badge: '1' }, { text: 'ALLSELECTED(Product[Product])', badge: '2' }, { text: 'ORDERBY([Total Sales], DESC)', badge: '3' }]}
+  title="Table visual by product"
+  columns={['Product', 'Total Sales', 'Sales Rank']}
+  rows={[['A', 500, 1], ['B', 400, 2], ['C', 400, 2], ['D', 300, 3]]}
+  totalRow={['Total', 1600, null]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 1, col: 2, badge: '1' }, { row: 3, col: 2, badge: '✓' }, { row: 4, col: 2, badge: '4' }]}
+  notes={[
+    { badge: '1', label: 'Ties', text: 'B and C both sold 400 and share rank 2. With DENSE, the next rank is 3.' },
+    { badge: '2', label: 'Relation', text: 'The products shown in the visual: the rows being ranked.' },
+    { badge: '3', label: 'OrderBy', text: 'Highest sales first.' },
+    { badge: '4', label: 'total row', text: 'RANK returns blank on total rows.' },
+    { badge: '✓', label: 'result', text: 'D is rank 3 with DENSE. With SKIP it would be 4, because two products are ahead of it at rank 2.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Product table with four products, a `[Total Sales]` measure, and a table visual by product: A 500, B 400, C 400, D 300.
+
+---
+
+## RANK: DENSE vs SKIP
+
+```dax lineNumbers
+Sales Rank =
+RANK(
+    DENSE,
+    ALLSELECTED(Product[Product]),
+    ORDERBY([Total Sales], DESC)
+)
+```
+
+```text
+Product   Sales   SKIP   DENSE
+A         500     1      1
+B         400     2      2
+C         400     2      2
+D         300     4      3
+```
+
+`SKIP`, the default, leaves a gap after a tie, as in a sports table. `DENSE` doesn't. Either way, tied rows share a rank.
+
+`ALLSELECTED(Product[Product])` ranks among the products in the visual, so a slicer on category re-ranks within the selection. Use `ALL(Product[Product])` to rank against every product regardless of the slicer.
+
+### Ranking Within Each Category
+
+```dax lineNumbers
+Rank in Category =
+RANK(
+    DENSE,
+    ALLSELECTED(Product[Category], Product[Product]),
+    ORDERBY([Total Sales], DESC),
+    PARTITIONBY(Product[Category])
+)
+```
+
+The ranking restarts at 1 for each category. Every column in the visual, here category and product, goes in the relation.
+
+---
+
+## ROWNUMBER: A Unique Number for Every Row
+
+`ROWNUMBER` never gives two rows the same number. Add a second sort column to decide ties yourself:
+
+```dax lineNumbers
+Row Number =
+ROWNUMBER(
+    ALLSELECTED(Product[Product]),
+    ORDERBY([Total Sales], DESC, Product[Product], ASC)
+)
+```
+
+```text
+Product   Sales   Row Number
+A         500     1
+B         400     2
+C         400     3
+D         300     4
+```
+
+B and C both sold 400, so the second sort column puts B first. If you leave the tiebreaker out, `ROWNUMBER` looks for columns of the relation that make every row unique and adds them to the sort. If it can't find any and two rows tie, it returns an error.
+
+Use `ROWNUMBER` when every row needs its own number, for "show the top 10 rows exactly" or numbering lines in a list.
+
+---
+
+## INDEX: The Row at a Position
+
+`INDEX` returns a row rather than a number. Position `1` is the first row, and `-1` is the last.
+
+```dax lineNumbers
+Top Product =
+CALCULATE(
+    SELECTEDVALUE(Product[Product]),
+    INDEX(1, ALLSELECTED(Product[Product]), ORDERBY([Total Sales], DESC))
+)
+
+Bottom Product =
+CALCULATE(
+    SELECTEDVALUE(Product[Product]),
+    INDEX(-1, ALLSELECTED(Product[Product]), ORDERBY([Total Sales], DESC))
+)
+```
+
+In a card, `Top Product` is *A* and `Bottom Product` is *D*. `INDEX` returns a one-row table, so `CALCULATE` uses it as a filter and `SELECTEDVALUE` reads the product name.
+
+If the position doesn't exist, for example `INDEX(10, ...)` with four products, `INDEX` returns an empty table and the measure is blank.
+
+---
+
+## RANK vs. RANKX
+
+| | RANK | [RANKX](/docs/dax/rankx) |
+|---|---|---|
+| Ranks | The current row, by position in a sorted relation | A value, against an expression evaluated over a table |
+| Sorting by more than one column | Yes, list them in `ORDERBY` | No, one expression |
+| Ties | `SKIP` (default) or `DENSE` | `Skip` (default) or `Dense` |
+| Restarting per group | `PARTITIONBY` | Change the table, for example `ALLEXCEPT` |
+| Total row | Blank | A rank, unless you hide it |
+
+Both work. `RANK` is shorter when you need to sort by two columns or restart per group. `RANKX` is still common in existing models, and the [RANKX page](/docs/dax/rankx) covers it in depth.
+
+---
+
+## Common Mistakes
+
+### Leaving the Visual's Columns Out of the Relation
+
+The relation decides what "the current row" is. If the visual groups by category and product but the relation has only product, the result is wrong or an error.
+
+### Expecting ROWNUMBER to Break Ties Your Way
+
+Without a tiebreaker in `ORDERBY`, you don't choose which of two tied rows comes first. Add the column you want to decide it.
+
+### Ranking by a Label
+
+`ORDERBY(Product[Product])` sorts alphabetically. To rank by sales, sort by the measure.
+
+---
+
+## Next Steps
+
+- [WINDOW & OFFSET](/docs/dax/window-offset): the previous row and ranges of rows
+- [RANKX](/docs/dax/rankx)
+- [TOPN](/docs/dax/topn): the top N rows as a table
+- [ISINSCOPE](/docs/dax/isinscope-hasonevalue): show a result only at one level of a hierarchy
+- [ALLSELECTED and the ALL Family](/docs/dax/filter-functions)

@@ -1,0 +1,168 @@
+---
+title: CROSSJOIN() & GENERATE()
+description: Learn how DAX CROSSJOIN builds every combination of two tables, how GENERATE runs a table expression for each row (top N per group), how GENERATEALL keeps rows that return nothing, and the column-name errors to avoid.
+---
+
+# CROSSJOIN() & GENERATE()
+
+Both functions combine tables row by row:
+
+- `CROSSJOIN` pairs **every** row of one table with every row of another: every region with every month.
+- `GENERATE` runs a table expression **for each row** of the first table and stacks the results: the top two products in each region.
+
+```dax lineNumbers
+CROSSJOIN(Table1, Table2, [Table3], ...)
+GENERATE(Table1, Table2)
+GENERATEALL(Table1, Table2)
+```
+
+- In `CROSSJOIN`, the result has (rows of Table1) × (rows of Table2) rows.
+- In `GENERATE`, `Table2` is evaluated once per row of `Table1`, so it can depend on that row.
+- Column names must all be different, or the function returns an error.
+
+<DaxExample
+  name="Region Month Targets"
+  kind="Calculated table"
+  formula={"CROSSJOIN(VALUES(Store[Region]), VALUES('Date'[Month]))"}
+  highlights={[{ text: 'VALUES(Store[Region])', badge: '1' }, { text: "VALUES('Date'[Month])", badge: '2' }]}
+  title="The resulting table"
+  columns={['Region', 'Month']}
+  rows={[['North', 'Jan'], ['North', 'Feb'], ['South', 'Jan'], ['South', 'Feb']]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 1, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Table1', text: 'Two regions: North and South.' },
+    { badge: '2', label: 'Table2', text: 'Two months: Jan and Feb.' },
+    { badge: '✓', label: 'result', text: '2 × 2 = 4 rows, one for every region and month, whether or not anything was sold.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Store table with a Region column (North, South), a 'Date' table with a Month column, a Product table, and a `[Total Sales]` measure. Sales by region and product:
+
+```text
+Product   North   South
+A         300      50
+B         200     150
+C         100     250
+```
+
+---
+
+## CROSSJOIN: Every Combination
+
+```dax lineNumbers
+Region Month Targets =
+CROSSJOIN(VALUES(Store[Region]), VALUES('Date'[Month]))
+```
+
+Four rows: North Jan, North Feb, South Jan, South Feb. Use it to build a grid that must contain every combination, such as a target table to fill in, or to find combinations with no sales:
+
+```dax lineNumbers
+Region Products Not Sold =
+COUNTROWS(
+    FILTER(
+        CROSSJOIN(VALUES(Store[Region]), VALUES(Product[Product])),
+        ISBLANK([Total Sales])
+    )
+)
+```
+
+`[Total Sales]` is evaluated for each region and product pair, and the pairs with no sales are counted.
+
+CROSSJOIN grows fast: 1,000 customers × 5,000 products is 5 million rows. Cross-join the distinct values you need, not whole fact tables.
+
+---
+
+## GENERATE: A Table for Each Row
+
+`GENERATE` evaluates its second argument once for every row of the first. The classic use is top N per group:
+
+```dax lineNumbers
+Top 2 Products per Region =
+GENERATE(
+    VALUES(Store[Region]),
+    TOPN(2, VALUES(Product[Product]), [Total Sales])
+)
+```
+
+```text
+Region   Product
+North    A
+North    B
+South    C
+South    B
+```
+
+For North, `[Total Sales]` inside `TOPN` is North's sales, because the measure turns the current region row into a filter ([context transition](/docs/dax/row-context)). So each region gets its own top two.
+
+---
+
+## GENERATE vs. GENERATEALL
+
+When the second table is **empty** for a row, `GENERATE` drops that row. `GENERATEALL` keeps it, with blanks in the second table's columns.
+
+```dax lineNumbers
+Products Over 200 =
+GENERATE(
+    VALUES(Store[Region]),
+    FILTER(VALUES(Product[Product]), [Total Sales] >= 200)
+)
+```
+
+Add a West region with no sales:
+
+```text
+GENERATE                 GENERATEALL
+Region   Product         Region   Product
+North    A               North    A
+North    B               North    B
+South    C               South    C
+                         West     (blank)
+```
+
+Use `GENERATEALL` when every row of the first table must appear, as with a left outer join.
+
+---
+
+## CROSSJOIN vs. SUMMARIZECOLUMNS
+
+[SUMMARIZECOLUMNS](/docs/dax/summarizecolumns) also cross-joins columns from different tables, but then drops the rows where every calculation is blank. `CROSSJOIN` keeps every combination. Use `CROSSJOIN` when you need the empty combinations, and `SUMMARIZECOLUMNS` when you want only the ones with data.
+
+---
+
+## Common Mistakes
+
+### Joining a Table to Itself
+
+`CROSSJOIN(VALUES(Product[Product]), VALUES(Product[Product]))` returns an error, because both tables have a column with the same name. Rename one first:
+
+```dax lineNumbers
+Product Pairs =
+CROSSJOIN(
+    VALUES(Product[Product]),
+    SELECTCOLUMNS(VALUES(Product[Product]), "Other Product", Product[Product])
+)
+```
+
+### Cross-Joining Large Tables
+
+The row count is the product of the inputs. Check the sizes before cross-joining in a measure.
+
+### Expecting GENERATE to Keep Every Row
+
+If the inner table can be empty, `GENERATE` silently drops the outer row. Use `GENERATEALL` if those rows must stay.
+
+---
+
+## Next Steps
+
+- [TOPN](/docs/dax/topn)
+- [SUMMARIZECOLUMNS](/docs/dax/summarizecolumns)
+- [ADDCOLUMNS & SELECTCOLUMNS](/docs/dax/addcolumns-selectcolumns)
+- [Calculated Tables](/docs/dax/calculated-tables)
+- [UNION](/docs/dax/union): stacking tables instead of combining them

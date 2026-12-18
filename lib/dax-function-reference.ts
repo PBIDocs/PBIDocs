@@ -52,6 +52,11 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'MAXX', category: 'Aggregation', syntax: 'MAXX(Table, Expression)', description: 'The highest result of an expression across a table, such as the best month.', href: `${D}/maxx-minx-averagex` },
   { name: 'MINX', category: 'Aggregation', syntax: 'MINX(Table, Expression)', description: 'The lowest result of an expression across a table, skipping blanks.', href: `${D}/maxx-minx-averagex` },
   { name: 'AVERAGEX', category: 'Aggregation', syntax: 'AVERAGEX(Table, Expression)', description: 'The average of an expression per row, such as average sales per customer.', href: `${D}/maxx-minx-averagex#average-per-customer-averagex` },
+  { name: 'MEDIAN', category: 'Aggregation', syntax: 'MEDIAN(Column)', description: 'The middle value of a column, unaffected by a few huge values.', href: `${D}/median-percentile#median-the-typical-value` },
+  { name: 'MEDIANX', category: 'Aggregation', syntax: 'MEDIANX(Table, Expression)', description: 'The median of an expression per row, such as the median customer. Does not ignore blanks.', href: `${D}/median-percentile#median-of-a-measure-medianx` },
+  { name: 'PERCENTILE.INC', category: 'Aggregation', syntax: 'PERCENTILE.INC(Column, K)', description: 'The Kth percentile of a column, K from 0 to 1 inclusive.', href: `${D}/median-percentile#percentileinc-and-percentileexc` },
+  { name: 'PERCENTILE.EXC', category: 'Aggregation', syntax: 'PERCENTILE.EXC(Column, K)', description: 'The Kth percentile, K strictly between 0 and 1.', href: `${D}/median-percentile#percentileinc-and-percentileexc` },
+  { name: 'PERCENTILEX.INC', category: 'Aggregation', syntax: 'PERCENTILEX.INC(Table, Expression, K)', description: 'The Kth percentile of an expression per row.', href: `${D}/median-percentile#percentile-of-a-measure-percentilexinc` },
   { name: 'MAX', category: 'Aggregation', syntax: 'MAX(Column)', description: 'The largest value in a column, and how it differs from MAXX.', href: `${D}/maxx-minx-averagex#max-vs-maxx` },
   { name: 'AVERAGE', category: 'Aggregation', syntax: 'AVERAGE(Column)', description: 'The average of a column: the average row, not the average customer.', href: `${D}/maxx-minx-averagex#average-per-customer-averagex` },
 
@@ -97,6 +102,9 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'LOOKUPVALUE', category: 'Filter', syntax: 'LOOKUPVALUE(Result, SearchColumn, SearchValue, ...)', description: 'A value from another table by matching columns, no relationship needed.', href: `${D}/lookupvalue` },
   { name: 'SELECTEDVALUE', category: 'Filter', syntax: 'SELECTEDVALUE(Column, [AlternateResult])', description: 'The one selected value, or a fallback when there are several.', href: `${D}/selectedvalue` },
   { name: 'WINDOW', category: 'Filter', syntax: 'WINDOW(From, [FromType], To, [ToType], [Relation], [OrderBy], ...)', description: 'A range of rows around the current one: moving averages and running totals.', href: `${D}/window-offset#moving-average-with-window` },
+  { name: 'RANK', category: 'Filter', syntax: 'RANK([Ties], [Relation], [OrderBy], ...)', description: 'The rank of the current row in a sorted set, with DENSE or SKIP ties.', href: `${D}/rank-rownumber-index#rank-dense-vs-skip` },
+  { name: 'ROWNUMBER', category: 'Filter', syntax: 'ROWNUMBER([Relation], [OrderBy], ...)', description: 'A unique number for each row in a sorted set.', href: `${D}/rank-rownumber-index#rownumber-a-unique-number-for-every-row` },
+  { name: 'INDEX', category: 'Filter', syntax: 'INDEX(Position, [Relation], [OrderBy], ...)', description: 'The row at a position, such as the top or bottom product.', href: `${D}/rank-rownumber-index#index-the-row-at-a-position` },
   { name: 'OFFSET', category: 'Filter', syntax: 'OFFSET(Delta, [Relation], [OrderBy], ...)', description: 'The row before or after the current one, such as the previous month.', href: `${D}/window-offset#previous-month-with-offset` },
 
   // Table manipulation
@@ -111,6 +119,9 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'UNION', category: 'Table manipulation', syntax: 'UNION(Table1, Table2, ...)', description: 'Stacks tables, matching columns by position and keeping duplicates.', href: `${D}/union` },
   { name: 'EXCEPT', category: 'Table manipulation', syntax: 'EXCEPT(Table1, Table2)', description: 'Rows in the first table that are not in the second.', href: `${D}/union#except-and-intersect-share-the-same-rule` },
   { name: 'INTERSECT', category: 'Table manipulation', syntax: 'INTERSECT(Table1, Table2)', description: 'Rows that appear in both tables.', href: `${D}/union#except-and-intersect-share-the-same-rule` },
+  { name: 'CROSSJOIN', category: 'Table manipulation', syntax: 'CROSSJOIN(Table1, Table2, [Table3], ...)', description: 'Every combination of the rows of two or more tables.', href: `${D}/crossjoin-generate#crossjoin-every-combination` },
+  { name: 'GENERATE', category: 'Table manipulation', syntax: 'GENERATE(Table1, Table2)', description: 'Runs a table expression for each row and stacks the results: top N per group.', href: `${D}/crossjoin-generate#generate-a-table-for-each-row` },
+  { name: 'GENERATEALL', category: 'Table manipulation', syntax: 'GENERATEALL(Table1, Table2)', description: 'Like GENERATE, but keeps rows whose inner table is empty.', href: `${D}/crossjoin-generate#generate-vs-generateall` },
   { name: 'GENERATESERIES', category: 'Table manipulation', syntax: 'GENERATESERIES(StartValue, EndValue, [IncrementValue])', description: 'A one-column table of numbers or dates: what-if parameters and axes.', href: `${D}/generateseries` },
   { name: 'TREATAS', category: 'Table manipulation', syntax: 'TREATAS(Table, Column1, ...)', description: 'Applies values as a filter on other columns: a virtual relationship.', href: `${D}/treatas` },
 

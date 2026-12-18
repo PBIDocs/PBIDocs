@@ -53,6 +53,7 @@ See [Filter Context](/docs/dax/filter-context) for how these functions interact 
 | `MAXX` / `MINX` | Evaluates an expression per row, then returns the largest or smallest result. |
 | [MAXX / MINX / AVERAGEX](/docs/dax/maxx-minx-averagex) | Evaluate an expression per row and take the highest, lowest, or average result — the best month, the average per customer. |
 | [RANKX](/docs/dax/rankx) | Ranks a value against every other value produced by an expression across a table. |
+| [MEDIANX / PERCENTILEX.INC](/docs/dax/median-percentile#median-of-a-measure-medianx) | The median or a percentile of an expression evaluated per row, such as the median customer. |
 
 All of these evaluate their expression once per row of the given table — see [Iterators](/docs/dax/iterator) for how row-by-row evaluation actually works, and [Performance Optimization](/docs/dax/performance) for when iterators get expensive.
 
@@ -99,6 +100,9 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | [SELECTCOLUMNS](/docs/dax/addcolumns-selectcolumns#selectcolumns-only-whats-listed) | Returns a table with only specific columns, optionally renamed — drops everything else entirely. |
 | [VALUES](/docs/dax/values-distinct) | Returns the distinct values of a column — adds an extra blank row for unmatched fact rows if a relationship's referential integrity is violated. |
 | [DISTINCT](/docs/dax/values-distinct#the-referential-integrity-blank-row) | Returns the distinct values of a column, without VALUES' referential-integrity blank row. |
+| [RANK / ROWNUMBER / INDEX](/docs/dax/rank-rownumber-index) | Rank the current row with DENSE or SKIP ties, number rows uniquely, or return the first or last row by a sort order. |
+| [CROSSJOIN](/docs/dax/crossjoin-generate) | Every combination of the rows of two or more tables — every region with every month. |
+| [GENERATE / GENERATEALL](/docs/dax/crossjoin-generate#generate-a-table-for-each-row) | Runs a table expression for each row and stacks the results — top N per group. |
 | [WINDOW / OFFSET](/docs/dax/window-offset) | Reach the previous or next row, or a range of rows, in a measure — month-over-month and moving averages on any sorted column. |
 | [TOPN](/docs/dax/topn) | Returns the top (or bottom) N rows of a table by a given expression. |
 | [UNION](/docs/dax/union) | Stacks two or more tables into one — matches columns by position, not by name. |
