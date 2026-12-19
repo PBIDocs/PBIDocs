@@ -20,6 +20,10 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         <Link href="/docs/dax/isempty-contains">ISEMPTY &amp; CONTAINS</Link>. The DAX Function Reference now lists 138
         functions.
       </>,
+      <>
+        New DAX pattern: <Link href="/docs/dax-patterns/basket-analysis">Basket Analysis</Link>. Which products are
+        bought together, with orders-with-both, support, confidence, and lift from a disconnected product slicer.
+      </>,
     ],
   },
   {

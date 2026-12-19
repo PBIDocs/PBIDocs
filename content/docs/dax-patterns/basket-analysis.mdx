@@ -1,0 +1,187 @@
+---
+title: "Basket Analysis"
+description: "Find which products are bought together with DAX: a disconnected copy of the product table, orders with both products, and the support, confidence, and lift measures behind \"customers who bought this also bought\"."
+---
+
+# Basket Analysis
+
+Which products sell **together**? Basket analysis compares two products: the one on the row of the visual, and a second one picked in a slicer. For each pair it counts the orders that contain both, and turns that into three measures:
+
+- **Support**: the share of all orders that contain both.
+- **Confidence**: of the orders with the row's product, the share that also contain the slicer's product.
+- **Lift**: how much more likely the pair is than chance. Above 1, they go together; below 1, they don't.
+
+<DaxExample
+  name="Orders With Both"
+  formula="COUNTROWS(INTERSECT(VALUES(Sales[OrderNumber]), CALCULATETABLE(VALUES(Sales[OrderNumber]), REMOVEFILTERS(Product), TREATAS(VALUES('And Product'[And ProductKey]), Sales[ProductKey]))))"
+  highlights={[{ text: 'VALUES(Sales[OrderNumber])', badge: '1' }, { text: "CALCULATETABLE(VALUES(Sales[OrderNumber]), REMOVEFILTERS(Product), TREATAS(VALUES('And Product'[And ProductKey]), Sales[ProductKey]))", badge: '2' }, { text: 'INTERSECT', badge: '3' }]}
+  title="Matrix by product, with Butter selected in the And Product slicer"
+  columns={['Product', 'Orders', 'Orders With Both', 'Confidence', 'Lift']}
+  rows={[['Bread', 3, 2, '66.7%', 1.11], ['Jam', 3, 1, '33.3%', 0.56]]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 0, col: 2, badge: '✓' }, { row: 0, col: 4, badge: '4' }]}
+  notes={[
+    { badge: '1', label: 'row orders', text: 'The orders that contain the row\'s product. Bread: O1, O2, O3.' },
+    { badge: '2', label: 'slicer orders', text: 'The orders that contain the slicer\'s product, whatever the row says. Butter: O1, O3, O4.' },
+    { badge: '3', label: 'INTERSECT', text: 'The orders in both lists.' },
+    { badge: '4', label: 'lift', text: 'Confidence 66.7% divided by the share of all orders with Butter, 3 of 5 = 60%: 1.11. Bread buyers are a bit more likely than average to buy Butter.' },
+    { badge: '✓', label: 'result', text: 'O1 and O3 contain both Bread and Butter: 2.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+Five orders in a Sales table with one row per order line, an `OrderNumber`, and a `ProductKey` related to a Product table:
+
+```text
+Order   Products
+O1      Bread, Butter
+O2      Bread, Jam
+O3      Bread, Butter, Jam
+O4      Butter
+O5      Jam
+```
+
+---
+
+## Step 1: A Second Product Table
+
+The visual's rows filter Product. The second product needs its own table that **isn't related** to anything, so picking it in a slicer doesn't filter the rows:
+
+```dax lineNumbers
+And Product =
+SELECTCOLUMNS(
+    Product,
+    "And Product", Product[Product],
+    "And ProductKey", Product[ProductKey]
+)
+```
+
+Create it under **Modeling → New table**, don't relate it to Sales, and put `'And Product'[And Product]` in a slicer.
+
+---
+
+## Step 2: Orders With Both
+
+```dax lineNumbers
+Orders = DISTINCTCOUNT(Sales[OrderNumber])
+
+Orders With Both =
+VAR RowOrders = VALUES(Sales[OrderNumber])
+VAR SlicerOrders =
+    CALCULATETABLE(
+        VALUES(Sales[OrderNumber]),
+        REMOVEFILTERS(Product),
+        TREATAS(VALUES('And Product'[And ProductKey]), Sales[ProductKey])
+    )
+RETURN
+    COUNTROWS(INTERSECT(RowOrders, SlicerOrders))
+```
+
+- `RowOrders` is the orders in the current filter: on the Bread row, the three orders with bread.
+- `SlicerOrders` removes the row's product filter and applies the slicer's product instead, with [TREATAS](/docs/dax/treatas) because 'And Product' has no relationship. Other filters, such as a date slicer, still apply.
+- `INTERSECT` keeps the orders in both lists. See [UNION, EXCEPT & INTERSECT](/docs/dax/union#except-and-intersect-share-the-same-rule).
+
+If the slicer has several products selected, `SlicerOrders` is the orders with **any** of them.
+
+### Hiding the Product Itself
+
+On the Butter row, with Butter in the slicer, every Butter order "contains both": 3. Hide that row:
+
+```dax lineNumbers
+Orders With Both (other products) =
+IF(
+    NOT ( SELECTEDVALUE(Product[ProductKey]) IN VALUES('And Product'[And ProductKey]) ),
+    [Orders With Both]
+)
+```
+
+---
+
+## Step 3: Support, Confidence, and Lift
+
+```dax lineNumbers
+All Orders =
+CALCULATE([Orders], REMOVEFILTERS(Product))
+
+Orders With And Product =
+CALCULATE(
+    [Orders],
+    REMOVEFILTERS(Product),
+    TREATAS(VALUES('And Product'[And ProductKey]), Sales[ProductKey])
+)
+
+Support = DIVIDE([Orders With Both], [All Orders])
+
+Confidence = DIVIDE([Orders With Both], [Orders])
+
+Lift =
+DIVIDE(
+    [Confidence],
+    DIVIDE([Orders With And Product], [All Orders])
+)
+```
+
+```text
+Butter in the slicer   Orders   Both   Support   Confidence   Lift
+Bread                  3        2      40%       66.7%        1.11
+Jam                    3        1      20%       33.3%        0.56
+```
+
+- **Support** 40%: two of all five orders contain Bread and Butter.
+- **Confidence** 66.7%: two of the three Bread orders also contain Butter.
+- **Lift** 1.11: 60% of all orders contain Butter, and Bread orders do slightly better than that. Jam orders, at 0.56, contain Butter less often than average.
+
+Sort by lift to find real pairings, but check support too. A lift of 5 from two orders is noise.
+
+---
+
+## Customers Instead of Orders
+
+To ask "customers who bought Bread also bought Butter, at any time", use the customer key in place of the order number:
+
+```dax lineNumbers
+Customers With Both =
+VAR RowCustomers = VALUES(Sales[CustomerKey])
+VAR SlicerCustomers =
+    CALCULATETABLE(
+        VALUES(Sales[CustomerKey]),
+        REMOVEFILTERS(Product),
+        TREATAS(VALUES('And Product'[And ProductKey]), Sales[ProductKey])
+    )
+RETURN
+    COUNTROWS(INTERSECT(RowCustomers, SlicerCustomers))
+```
+
+---
+
+## Common Mistakes
+
+### Relating the Second Product Table
+
+If 'And Product' is related to Sales, the slicer filters the visual's rows too, and every row shows only the selected product. It must stay disconnected.
+
+### Forgetting REMOVEFILTERS(Product)
+
+Without it, `SlicerOrders` keeps the row's filter: on the Bread row it looks for order lines that are both Bread and Butter at once, and finds none.
+
+### Counting Lines Instead of Orders
+
+`COUNTROWS(Sales)` counts order lines. An order with two lines of Bread would count twice. Count distinct order numbers.
+
+### Large Order Tables
+
+`INTERSECT` compares lists of order numbers for every cell of the matrix. With millions of orders, keep the matrix small, filter by date, or precompute the pairs in Power Query.
+
+---
+
+## Next Steps
+
+- [TREATAS](/docs/dax/treatas): applying a filter without a relationship
+- [UNION, EXCEPT & INTERSECT](/docs/dax/union)
+- [DISTINCTCOUNT](/docs/dax/distinctcount)
+- [New vs. Returning Customers](/docs/dax-patterns/new-returning-customers)
+- [Dynamic Segmentation](/docs/dax-patterns/dynamic-segmentation): another pattern built on a disconnected table
