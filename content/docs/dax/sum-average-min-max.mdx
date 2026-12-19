@@ -16,7 +16,8 @@ COUNTBLANK(Column)
 ```
 
 - They accept a column, not an expression. For `Quantity * Price`, use [SUMX](/docs/dax/sumx).
-- Blanks are skipped. Zeros are values and are included.
+- `SUM` and `AVERAGE` skip blanks. Zeros are values and are included.
+- In the two-value form of `MIN` and `MAX`, a blank counts as 0.
 - `MIN` and `MAX` also have a two-value form: `MAX([Sales], 0)`.
 
 <DaxExample
@@ -73,7 +74,24 @@ Whether that's right depends on what a blank means in your data:
 
 ### The Average Row, Not the Average Customer
 
-`AVERAGE(Sales[Amount])` is the average **sales row**. For the average per customer or per month, use `AVERAGEX` over that column's values. See [Average per customer](/docs/dax/maxx-minx-averagex#average-per-customer-averagex).
+Three sales rows: customer A buys 100 and 300, customer B buys 500.
+
+```dax lineNumbers
+Average Transaction = AVERAGE(Sales[Amount])
+
+Average Customer Sales =
+AVERAGEX(
+    VALUES(Sales[Customer]),
+    [Total Sales]
+)
+```
+
+```text
+Average Transaction      (100 + 300 + 500) ÷ 3 = 300
+Average Customer Sales   A 400, B 500 → (400 + 500) ÷ 2 = 450
+```
+
+`AVERAGE` averages the **rows**. `AVERAGEX` over the customers evaluates `[Total Sales]` once per customer, then averages those totals. Use the same shape for the average per month, product, or region. See [Average per customer](/docs/dax/maxx-minx-averagex#average-per-customer-averagex).
 
 ---
 
@@ -84,15 +102,42 @@ Smallest Discount = MIN(Sales[Discount])
 Latest Order Date = MAX(Sales[OrderDate])
 ```
 
-North's smallest discount is 0 and its largest 20. The blank isn't the minimum: it's skipped. `MAX` of a date column is the latest date, which is common in "as of" labels and time intelligence: `MAX('Date'[Date])` is the last date of the current row.
+North's smallest discount is 0 and its largest 20. `MAX` of a date column is the latest date, which is common in "as of" labels and time intelligence: `MAX('Date'[Date])` is the last date of the current row.
 
-The two-value form compares two expressions:
+### Two Values: MIN(a, b) and MAX(a, b)
+
+With two arguments, `MIN` and `MAX` compare two single values instead of a column:
 
 ```dax lineNumbers
+Lower of Actual and Budget = MIN([Actual Sales], [Budget Sales])
+
 Margin Floor = MAX([Margin], 0)
 ```
 
-That returns the margin, or 0 when the margin is negative.
+| Form | Takes | Returns |
+|---|---|---|
+| `MIN(Column)` / `MAX(Column)` | A column | The smallest or largest value in the current filter |
+| `MIN(a, b)` / `MAX(a, b)` | Two expressions, such as measures | The smaller or larger of the two |
+
+**Blanks count as 0 in the two-value form.** That changes results whenever one side can be blank:
+
+```text
+MAX(1, BLANK())       1
+MAX(-1, BLANK())      0     not -1
+MIN(1, BLANK())       0     not 1
+MIN(-1, BLANK())      -1
+MIN(BLANK(), BLANK()) (blank)
+```
+
+So `MIN([Actual Sales], [Budget Sales])` is **0** for a product with no budget, and `Margin Floor` is 0 when the margin is blank. If a blank should stay blank, test for it first:
+
+```dax lineNumbers
+Lower of Actual and Budget =
+IF(
+    NOT ISBLANK([Budget Sales]),
+    MIN([Actual Sales], [Budget Sales])
+)
+```
 
 ---
 
@@ -111,6 +156,21 @@ Missing Discounts = COUNTBLANK(Sales[Discount]) + 0
 ```
 
 To count rows and values instead, see [COUNTROWS vs. COUNT vs. COUNTA](/docs/dax/countrows#countrows-vs-count-vs-counta).
+
+---
+
+## Which Function Should I Use?
+
+| You want | Use |
+|---|---|
+| The total of a column | `SUM` |
+| The average of a column's rows | `AVERAGE` |
+| The smallest or largest value in a column | `MIN` / `MAX` |
+| The smaller or larger of two measures | `MIN(a, b)` / `MAX(a, b)` |
+| The total of a calculation per row, such as quantity × price | [SUMX](/docs/dax/sumx) |
+| The average per customer, month, or product | [AVERAGEX](/docs/dax/maxx-minx-averagex) |
+| How many values are missing | `COUNTBLANK` |
+| How many rows or values there are | [COUNTROWS](/docs/dax/countrows) |
 
 ---
 
