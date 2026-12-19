@@ -46,6 +46,9 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'COUNTROWS', category: 'Aggregation', syntax: 'COUNTROWS(Table)', description: 'Counts the rows in a table, whatever the columns contain.', href: `${D}/countrows` },
   { name: 'COUNT', category: 'Aggregation', syntax: 'COUNT(Column)', description: 'Counts non-blank values in a column, and why COUNTROWS is usually the better choice.', href: `${D}/countrows#countrows-vs-count-vs-counta` },
   { name: 'COUNTA', category: 'Aggregation', syntax: 'COUNTA(Column)', description: 'Counts non-blank values of any type, compared with COUNT and COUNTROWS.', href: `${D}/countrows#countrows-vs-count-vs-counta` },
+  { name: 'SUM', category: 'Aggregation', syntax: 'SUM(Column)', description: 'Adds the values of a column in the current filter.', href: `${D}/sum-average-min-max#sum` },
+  { name: 'MIN', category: 'Aggregation', syntax: 'MIN(Column) or MIN(Value1, Value2)', description: 'The smallest value in a column, or the smaller of two values.', href: `${D}/sum-average-min-max#min-and-max` },
+  { name: 'COUNTBLANK', category: 'Aggregation', syntax: 'COUNTBLANK(Column)', description: 'Counts blank rows. Returns blank, never 0, when there are none.', href: `${D}/sum-average-min-max#countblank-counting-the-gaps` },
   { name: 'DISTINCTCOUNT', category: 'Aggregation', syntax: 'DISTINCTCOUNT(Column)', description: 'Counts the distinct values in a column, counting blank as one of them.', href: `${D}/distinctcount` },
   { name: 'DISTINCTCOUNTNOBLANK', category: 'Aggregation', syntax: 'DISTINCTCOUNTNOBLANK(Column)', description: 'Counts distinct values, leaving blank out.', href: `${D}/distinctcount#how-distinctcount-handles-blanks` },
   { name: 'SUMX', category: 'Aggregation', syntax: 'SUMX(Table, Expression)', description: 'Evaluates an expression for each row, then adds up the results.', href: `${D}/sumx` },
@@ -60,8 +63,8 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'STDEV.S', category: 'Aggregation', syntax: 'STDEV.S(Column)', description: 'The standard deviation of a column treated as a sample (divides by n − 1).', href: `${D}/stdev#sample-vs-population` },
   { name: 'STDEV.P', category: 'Aggregation', syntax: 'STDEV.P(Column)', description: 'The standard deviation of a column treated as the whole population (divides by n).', href: `${D}/stdev#sample-vs-population` },
   { name: 'STDEVX.S', category: 'Aggregation', syntax: 'STDEVX.S(Table, Expression)', description: 'The standard deviation of an expression per row, such as monthly sales.', href: `${D}/stdev#standard-deviation-of-a-measure-stdevxs` },
-  { name: 'MAX', category: 'Aggregation', syntax: 'MAX(Column)', description: 'The largest value in a column, and how it differs from MAXX.', href: `${D}/maxx-minx-averagex#max-vs-maxx` },
-  { name: 'AVERAGE', category: 'Aggregation', syntax: 'AVERAGE(Column)', description: 'The average of a column: the average row, not the average customer.', href: `${D}/maxx-minx-averagex#average-per-customer-averagex` },
+  { name: 'MAX', category: 'Aggregation', syntax: 'MAX(Column)', description: 'The largest value in a column, or the larger of two values.', href: `${D}/sum-average-min-max#min-and-max` },
+  { name: 'AVERAGE', category: 'Aggregation', syntax: 'AVERAGE(Column)', description: 'The average of a column: blanks skipped, zeros counted. The average row, not the average customer.', href: `${D}/sum-average-min-max#average-blanks-skipped-zeros-counted` },
 
   // Date and time
   { name: 'CALENDAR', category: 'Date and time', syntax: 'CALENDAR(StartDate, EndDate)', description: 'A table of every date between two dates, for building a date table.', href: `${D}/calendar-calendarauto` },
@@ -152,6 +155,8 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
 
   // Information
   { name: 'ISBLANK', category: 'Information', syntax: 'ISBLANK(Value)', description: 'TRUE for blank, and why testing = 0 is not the same.', href: `${D}/blank-vs-zero` },
+  { name: 'ISEMPTY', category: 'Information', syntax: 'ISEMPTY(Table)', description: 'TRUE when a table has no rows, such as a customer with no sales.', href: `${D}/isempty-contains#isempty-are-there-any-rows` },
+  { name: 'CONTAINS', category: 'Information', syntax: 'CONTAINS(Table, Column, Value, ...)', description: 'TRUE when one row has all the given column values.', href: `${D}/isempty-contains#contains-is-there-a-matching-row` },
   { name: 'USERPRINCIPALNAME', category: 'Information', syntax: 'USERPRINCIPALNAME()', description: 'The signed-in user, such as alice@contoso.com: dynamic row-level security.', href: `${D}/userprincipalname` },
   { name: 'USERNAME', category: 'Information', syntax: 'USERNAME()', description: 'The signed-in user; DOMAIN\\user in Desktop, the UPN in the Service.', href: `${D}/userprincipalname#desktop-vs-the-service` },
   { name: 'USEROBJECTID', category: 'Information', syntax: 'USEROBJECTID()', description: 'The Microsoft Entra object ID of the signed-in user.', href: `${D}/userprincipalname#desktop-vs-the-service` },
@@ -173,6 +178,8 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'RIGHT', category: 'Text', syntax: 'RIGHT(Text, [NumberOfCharacters])', description: 'The last characters of a text value.', href: `${D}/mid-left-right` },
   { name: 'MID', category: 'Text', syntax: 'MID(Text, StartPosition, NumberOfCharacters)', description: 'Characters from the middle of a text value, counting from 1.', href: `${D}/mid-left-right` },
   { name: 'TRIM', category: 'Text', syntax: 'TRIM(Text)', description: 'Removes leading and trailing spaces, and collapses double spaces inside.', href: `${D}/trim-upper-lower#trim-also-collapses-internal-spaces` },
+  { name: 'LEN', category: 'Text', syntax: 'LEN(Text)', description: 'The number of characters in text, spaces included.', href: `${D}/len-value#len-counting-characters` },
+  { name: 'VALUE', category: 'Text', syntax: 'VALUE(Text)', description: 'Turns text that looks like a number into a number.', href: `${D}/len-value#value-text-to-number` },
   { name: 'UPPER', category: 'Text', syntax: 'UPPER(Text)', description: 'Converts text to upper case.', href: `${D}/trim-upper-lower` },
   { name: 'LOWER', category: 'Text', syntax: 'LOWER(Text)', description: 'Converts text to lower case.', href: `${D}/trim-upper-lower` },
 

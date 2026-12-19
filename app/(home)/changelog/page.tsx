@@ -12,6 +12,17 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-19',
+    entries: [
+      <>
+        New DAX pages: <Link href="/docs/dax/sum-average-min-max">SUM, AVERAGE, MIN &amp; MAX</Link> (blanks skipped,
+        zeros counted, and COUNTBLANK never returning 0), <Link href="/docs/dax/len-value">LEN &amp; VALUE</Link>, and{' '}
+        <Link href="/docs/dax/isempty-contains">ISEMPTY &amp; CONTAINS</Link>. The DAX Function Reference now lists 138
+        functions.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-18',
     entries: [
       <>

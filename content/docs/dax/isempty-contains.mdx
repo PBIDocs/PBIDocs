@@ -1,0 +1,125 @@
+---
+title: ISEMPTY() & CONTAINS()
+description: Learn how DAX ISEMPTY tests whether a table has any rows, to find customers with no sales, how CONTAINS checks whether a row with given values exists, and when IN or COUNTROWS is the clearer choice.
+---
+
+# ISEMPTY() & CONTAINS()
+
+Both answer a yes-or-no question about a table:
+
+- `ISEMPTY` asks: **does this table have any rows?**
+- `CONTAINS` asks: **is there a row with these values?**
+
+```dax lineNumbers
+ISEMPTY(Table)
+CONTAINS(Table, Column1, Value1, [Column2, Value2], ...)
+```
+
+- `ISEMPTY` takes any table, including a filtered one: `ISEMPTY(FILTER(Sales, Sales[Amount] > 1000))`.
+- `CONTAINS` takes column-and-value pairs, and is TRUE only if one row matches **all** of them.
+
+<DaxExample
+  name="Has Ordered"
+  kind="Calculated column"
+  formula={"NOT ISEMPTY(RELATEDTABLE(Sales))"}
+  highlights={[{ text: 'NOT', badge: '2' }, { text: 'RELATEDTABLE(Sales)', badge: '1' }]}
+  title="The Customer table"
+  columns={['Customer', 'Orders', 'Has Ordered']}
+  rows={[['Ann', 2, 'TRUE'], ['Ben', 0, 'FALSE'], ['Cara', 1, 'TRUE']]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 1, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: "The customer's rows in Sales, through the relationship." },
+    { badge: '2', label: 'NOT', text: 'ISEMPTY is TRUE when there are no rows, so NOT turns it into "has at least one".' },
+    { badge: '✓', label: 'result', text: 'Ben has no sales rows: the table is empty, so Has Ordered is FALSE.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Customer table related one-to-many to Sales. Ann has two orders, Ben none, and Cara one.
+
+---
+
+## ISEMPTY: Are There Any Rows?
+
+```dax lineNumbers
+Has Ordered = NOT ISEMPTY(RELATEDTABLE(Sales))
+```
+
+As a calculated column on Customer, `RELATEDTABLE(Sales)` is that customer's sales rows. `ISEMPTY` is TRUE for Ben, so `NOT` makes his result FALSE.
+
+### Customers With No Sales in the Selected Period
+
+As a measure, it respects slicers:
+
+```dax lineNumbers
+Customers Without Sales =
+COUNTROWS(
+    FILTER(
+        VALUES(Customer[Customer]),
+        ISEMPTY(RELATEDTABLE(Sales))
+    )
+)
+```
+
+For each customer, `RELATEDTABLE(Sales)` is their sales in the current filter, such as the selected month. The measure counts the customers for whom that's empty.
+
+### ISEMPTY vs. COUNTROWS() = 0
+
+`ISEMPTY(T)` and `COUNTROWS(T) = 0` give the same answer. `ISEMPTY` says what you mean, and it only has to find out whether there's at least one row, not how many. Note that `COUNTROWS` of an empty table is blank, not 0, so `COUNTROWS(T) = 0` relies on blank equaling 0.
+
+---
+
+## CONTAINS: Is There a Matching Row?
+
+```dax lineNumbers
+Bought Product 214 =
+CONTAINS(Sales, Sales[ProductKey], 214)
+
+Bought 214 in North =
+CONTAINS(Sales, Sales[ProductKey], 214, Sales[Region], "North")
+```
+
+The second is TRUE only if **one row** has both product 214 and region North. Product 214 sold in South and something else sold in North doesn't count.
+
+Columns and values come in pairs. A column from a related table is allowed, written with its table name.
+
+### IN Is Usually Clearer for One Column
+
+For a single column, `IN` reads better:
+
+```dax lineNumbers
+Bought Product 214 = 214 IN VALUES(Sales[ProductKey])
+```
+
+`VALUES(Sales[ProductKey])` is the products sold in the current filter, and `IN` checks whether 214 is one of them. Keep `CONTAINS` for checking several columns on the same row. See [AND, OR, NOT & IN](/docs/dax/and-or-not-in).
+
+---
+
+## Common Mistakes
+
+### Testing the Whole Table by Accident
+
+`ISEMPTY(Sales)` in a calculated column on Customer is the **entire** Sales table, which is never empty. Use `RELATEDTABLE(Sales)` to get the customer's rows.
+
+### Expecting CONTAINS to Match Across Rows
+
+Every pair must match on the same row. To check "bought 214 and bought something in North", use two separate tests joined with `&&`.
+
+### Odd Numbers of Arguments in CONTAINS
+
+After the table, arguments come in column-value pairs. A missing value is an error.
+
+---
+
+## Next Steps
+
+- [COUNTROWS](/docs/dax/countrows)
+- [RELATED & RELATEDTABLE](/docs/dax/related)
+- [AND, OR, NOT & IN](/docs/dax/and-or-not-in)
+- [New vs. Returning Customers](/docs/dax-patterns/new-returning-customers)
+- [CONTAINSSTRING](/docs/dax/containsstring-search-find): searching inside text, not tables

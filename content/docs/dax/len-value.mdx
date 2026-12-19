@@ -1,0 +1,134 @@
+---
+title: LEN() & VALUE()
+description: Learn how DAX LEN counts the characters in text to validate codes and drive MID and RIGHT, how VALUE turns text into a number, the error it returns for text like "N/A", and why Power Query is usually the better place to convert.
+---
+
+# LEN() & VALUE()
+
+`LEN` counts the characters in a piece of text. `VALUE` turns text that looks like a number into an actual number.
+
+```dax lineNumbers
+LEN(Text)
+VALUE(Text)
+```
+
+- `LEN` counts every character, including spaces. Given a number or date, it converts it to text first, using the column's format.
+- `VALUE` accepts text in a number, date, or time format it recognizes, and returns a decimal number. Anything else is an error.
+
+<DaxExample
+  name="Code Length"
+  kind="Calculated column"
+  formula={"LEN(Product[Code])"}
+  highlights={[{ text: 'Product[Code]', badge: '1' }]}
+  title="The Product table"
+  columns={['Code', 'Code Length', 'Valid']}
+  rows={[['AB-100', 6, 'TRUE'], ['AB-1000', 7, 'FALSE'], ['AB-10␣', 6, 'FALSE'], ['CD-200', 6, 'TRUE']]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 1, col: 1, badge: '2' }, { row: 2, col: 1, badge: '3' }, { row: 3, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Text', text: 'The product code. Valid codes are two letters, a dash, and three digits: six characters.' },
+    { badge: '2', label: 'too long', text: 'Four digits: seven characters.' },
+    { badge: '3', label: 'trailing space', text: 'AB-10 is six characters only because of the space at the end (shown as ␣). Length alone doesn\'t prove a code is valid.' },
+    { badge: '✓', label: 'result', text: 'CD-200: six characters.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Product table with a text `Code` column. Valid codes look like *AB-100*: two letters, a dash, three digits.
+
+---
+
+## LEN: Counting Characters
+
+```dax lineNumbers
+Code Length = LEN(Product[Code])
+```
+
+The most common use is to pull a variable-length piece out of text with [MID, LEFT, and RIGHT](/docs/dax/mid-left-right). Everything after the dash:
+
+```dax lineNumbers
+Code Number =
+VAR Dash = SEARCH("-", Product[Code], 1, 0)
+RETURN
+    RIGHT(Product[Code], LEN(Product[Code]) - Dash)
+```
+
+For *AB-1000*, the dash is at position 3 and the length is 7, so `RIGHT` takes the last 4 characters: *1000*.
+
+### Spaces Count
+
+`"AB-10 "` has a space at the end, so its length is 6, the same as a valid code. Clean text with [TRIM](/docs/dax/trim-upper-lower) first, preferably in Power Query, and check the format as well as the length:
+
+```dax lineNumbers
+Valid =
+VAR Code = TRIM(Product[Code])
+RETURN
+    LEN(Code) = 6 && MID(Code, 3, 1) = "-"
+```
+
+---
+
+## VALUE: Text to Number
+
+```dax lineNumbers
+Code Number (as number) =
+VALUE(
+    RIGHT(Product[Code], LEN(Product[Code]) - SEARCH("-", Product[Code], 1, 0))
+)
+```
+
+`RIGHT` returns text, *1000*. `VALUE` converts it to the number 1000, so it can be summed, sorted numerically, and compared with `>`.
+
+### Text That Isn't a Number
+
+`VALUE("N/A")` is an error, and one bad row in a calculated column breaks the whole column. Catch it:
+
+```dax lineNumbers
+Quantity (number) =
+IFERROR(VALUE(Import[QuantityText]), BLANK())
+```
+
+Better still, fix the type in Power Query: change the column to a number type, and use **Replace Errors** or **Remove Errors** for the rows that don't convert. The model then stores a real number column, and no DAX is needed. See [Table.TransformColumnTypes](/docs/power-query/table-transformcolumntypes).
+
+---
+
+## Converting the Other Way
+
+To turn a number or date into text, use [FORMAT](/docs/dax/format), which also controls how it looks:
+
+```dax lineNumbers
+Code Label = "Order " & FORMAT(Sales[OrderNumber], "000000")
+```
+
+The `&` operator also converts numbers to text on its own, but without control over the format.
+
+---
+
+## Common Mistakes
+
+### Converting in DAX What Should Be Fixed at the Source
+
+A number stored as text is a data type problem. Converting it in every measure is slow and easy to forget. Change the type in Power Query once.
+
+### Forgetting Hidden Spaces
+
+`LEN` counts leading and trailing spaces, and non-breaking spaces from web or PDF sources. If lengths look one too long, look for spaces.
+
+### Assuming Number Formats Convert Everywhere
+
+Whether text such as *1,250.50* converts depends on the separators the format uses. Text with a currency symbol or a unit, such as *12 kg*, doesn't convert. Strip it first with [SUBSTITUTE](/docs/dax/substitute-replace), or clean it in Power Query.
+
+---
+
+## Next Steps
+
+- [MID, LEFT & RIGHT](/docs/dax/mid-left-right)
+- [SEARCH & FIND](/docs/dax/containsstring-search-find)
+- [TRIM, UPPER & LOWER](/docs/dax/trim-upper-lower)
+- [SUBSTITUTE & REPLACE](/docs/dax/substitute-replace)
+- [FORMAT](/docs/dax/format)
+- [IFERROR](/docs/dax/iferror)

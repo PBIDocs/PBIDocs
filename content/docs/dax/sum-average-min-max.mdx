@@ -1,0 +1,151 @@
+---
+title: SUM(), AVERAGE(), MIN() & MAX()
+description: Learn how the basic DAX aggregations SUM, AVERAGE, MIN, and MAX work on a column in the current filter, why AVERAGE skips blanks but counts zeros, how COUNTBLANK returns blank instead of 0, and when you need the X versions.
+---
+
+# SUM(), AVERAGE(), MIN() & MAX()
+
+The basic aggregations take **one column** and summarize the values left after the current filters: each region's rows on a region row, everything on the total row.
+
+```dax lineNumbers
+SUM(Column)
+AVERAGE(Column)
+MIN(Column)      MIN(Value1, Value2)
+MAX(Column)      MAX(Value1, Value2)
+COUNTBLANK(Column)
+```
+
+- They accept a column, not an expression. For `Quantity * Price`, use [SUMX](/docs/dax/sumx).
+- Blanks are skipped. Zeros are values and are included.
+- `MIN` and `MAX` also have a two-value form: `MAX([Sales], 0)`.
+
+<DaxExample
+  name="Average Discount"
+  formula={"AVERAGE(Sales[Discount])"}
+  highlights={[{ text: 'Sales[Discount]', badge: '1' }]}
+  title="Table visual by region"
+  columns={['Region', 'Discount values', 'Total Discount', 'Average Discount']}
+  rows={[['North', '10, (blank), 0, 20', 30, 10], ['South', '30, 30', 60, 30]]}
+  totalRow={['Total', 'all 6 rows', 90, 18]}
+  inputCols={[1]}
+  resultCol={3}
+  marks={[{ row: 0, col: 1, badge: '2' }, { row: 0, col: 3, badge: '✓' }, { row: 2, col: 3, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'Column', text: 'The discount on each sales row, in the current filter.' },
+    { badge: '2', label: 'blank vs zero', text: 'The blank row is skipped. The 0 is a value and is counted.' },
+    { badge: '3', label: 'total row', text: 'Not the average of 10 and 30. All five non-blank values: 90 ÷ 5 = 18.' },
+    { badge: '✓', label: 'result', text: "North: (10 + 0 + 20) ÷ 3 = 10. Without the zero, it would be 15; with the blank as zero, 7.5." },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Sales table with a Region column and a `Discount` column. North has four rows: 10, a blank, 0, and 20. South has two rows of 30.
+
+---
+
+## SUM
+
+```dax lineNumbers
+Total Discount = SUM(Sales[Discount])
+```
+
+North 30, South 60, total 90. The blank adds nothing. If every row in the filter is blank, or there are no rows, `SUM` returns blank rather than 0. See [Blank vs. Zero](/docs/dax/blank-vs-zero).
+
+Write `SUM` as a measure once and reuse it: `[Total Discount]` in other measures is easier to read and change than repeating the column.
+
+---
+
+## AVERAGE: Blanks Skipped, Zeros Counted
+
+```dax lineNumbers
+Average Discount = AVERAGE(Sales[Discount])
+```
+
+`AVERAGE` adds the values and divides by how many there are, **not counting blanks**. A 0 is counted. For North, that's three values: (10 + 0 + 20) ÷ 3 = 10.
+
+Whether that's right depends on what a blank means in your data:
+
+- A blank means "not recorded": skipping it is right.
+- A blank means "no discount": it should be 0. Fix it at the source or in Power Query, or average an expression with [AVERAGEX](/docs/dax/maxx-minx-averagex): `AVERAGEX(Sales, COALESCE(Sales[Discount], 0))` gives 7.5.
+
+### The Average Row, Not the Average Customer
+
+`AVERAGE(Sales[Amount])` is the average **sales row**. For the average per customer or per month, use `AVERAGEX` over that column's values. See [Average per customer](/docs/dax/maxx-minx-averagex#average-per-customer-averagex).
+
+---
+
+## MIN and MAX
+
+```dax lineNumbers
+Smallest Discount = MIN(Sales[Discount])
+Latest Order Date = MAX(Sales[OrderDate])
+```
+
+North's smallest discount is 0 and its largest 20. The blank isn't the minimum: it's skipped. `MAX` of a date column is the latest date, which is common in "as of" labels and time intelligence: `MAX('Date'[Date])` is the last date of the current row.
+
+The two-value form compares two expressions:
+
+```dax lineNumbers
+Margin Floor = MAX([Margin], 0)
+```
+
+That returns the margin, or 0 when the margin is negative.
+
+---
+
+## COUNTBLANK: Counting the Gaps
+
+```dax lineNumbers
+Missing Discounts = COUNTBLANK(Sales[Discount])
+```
+
+North has one blank row, so this is 1. Zeros aren't blanks and aren't counted.
+
+Unlike Excel, `COUNTBLANK` **never returns 0**. With no blank rows, South's result is blank. Add `+ 0` if the card should show 0:
+
+```dax lineNumbers
+Missing Discounts = COUNTBLANK(Sales[Discount]) + 0
+```
+
+To count rows and values instead, see [COUNTROWS vs. COUNT vs. COUNTA](/docs/dax/countrows#countrows-vs-count-vs-counta).
+
+---
+
+## SUM vs. SUMX
+
+| | SUM(Column) | SUMX(Table, Expression) |
+|---|---|---|
+| Adds | One column's values | An expression evaluated for each row |
+| `Quantity * Price` | Not possible | `SUMX(Sales, Sales[Quantity] * Sales[Price])` |
+| A measure per row | Not possible | `SUMX(VALUES(Customer[Customer]), [Total Sales])` |
+
+The same split exists for every aggregation: `AVERAGEX`, `MINX`, `MAXX`. Use the plain function for a column and the X function for anything calculated. See [Iterators](/docs/dax/iterator).
+
+---
+
+## Common Mistakes
+
+### Passing an Expression
+
+`SUM(Sales[Quantity] * Sales[Price])` is an error. These functions take a column. Use `SUMX`.
+
+### Expecting the Total Row to Add Up the Rows
+
+The total row aggregates all of its rows again. For `SUM` that equals the sum of the rows, but for `AVERAGE`, `MIN`, and `MAX` it usually doesn't: the total average above is 18, not the average of 10 and 30.
+
+### Text in a Number Column
+
+`AVERAGE` and `SUM` need numbers. If a column was loaded as text, change its type in Power Query rather than converting in every measure.
+
+---
+
+## Next Steps
+
+- [SUMX](/docs/dax/sumx) and [Iterators](/docs/dax/iterator)
+- [MAXX / MINX / AVERAGEX](/docs/dax/maxx-minx-averagex)
+- [COUNTROWS](/docs/dax/countrows) and [DISTINCTCOUNT](/docs/dax/distinctcount)
+- [MEDIAN & PERCENTILE](/docs/dax/median-percentile): averages that resist outliers
+- [Blank vs. Zero](/docs/dax/blank-vs-zero)

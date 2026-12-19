@@ -15,13 +15,12 @@ A quick-scan index of the DAX functions most commonly used in Power BI, grouped 
 
 | Function | Description |
 |---|---|
-| `SUM` | Adds up all values in a column. |
-| `AVERAGE` | Returns the arithmetic mean of a column. |
-| `COUNT` | Counts rows where the column contains a number. |
+| [SUM / AVERAGE / MIN / MAX](/docs/dax/sum-average-min-max) | Add up, average, or find the smallest or largest value in a column — blanks skipped, zeros counted. |
+| [COUNTBLANK](/docs/dax/sum-average-min-max#countblank-counting-the-gaps) | Counts blank rows in a column — and returns blank, never 0, when there are none. |
+| `COUNT` | Counts rows where the column isn't blank: numbers, dates, or text. |
 | `COUNTA` | Counts rows where the column contains any non-blank value. |
 | [COUNTROWS](/docs/dax/countrows) | Counts the rows in a table, regardless of column content. |
 | [DISTINCTCOUNT](/docs/dax/distinctcount) | Counts the distinct values in a column. |
-| `MIN` / `MAX` | Returns the smallest or largest value in a column. |
 | [MEDIAN / PERCENTILE.INC / PERCENTILE.EXC](/docs/dax/median-percentile) | The middle value or a percentile of a column — typical values that a few huge ones don't distort. |
 | [STDEV.S / STDEV.P](/docs/dax/stdev) | The standard deviation of a column, as a sample or a whole population. |
 
@@ -139,6 +138,7 @@ See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, o
 | [SUBSTITUTE / REPLACE](/docs/dax/substitute-replace) | Replace text by matching it (case-sensitive) or by position. |
 | [UPPER / LOWER](/docs/dax/trim-upper-lower) | Converts text to all uppercase or lowercase. |
 | [LEFT / RIGHT / MID](/docs/dax/mid-left-right) | Extracts a substring from the start, end, or middle of a text value — MID counts positions from 1, unlike Power Query's Text.Middle. |
+| [LEN / VALUE](/docs/dax/len-value) | Count the characters in text, or turn text that looks like a number into a number. |
 | [TRIM](/docs/dax/trim-upper-lower#trim-also-collapses-internal-spaces) | Removes leading and trailing spaces — and collapses internal double spaces too, unlike Power Query's Text.Trim. |
 | `LEN` | Returns the number of characters in a text value. |
 | `FORMAT` | Converts a number or date to text, using a specified format. |
@@ -170,6 +170,7 @@ See [Date Tables](/docs/modeling/date-tables) for how `CALENDAR`/`CALENDARAUTO` 
 | [ISINSCOPE / HASONEVALUE / ISFILTERED](/docs/dax/isinscope-hasonevalue) | Tell a detail row from a total row, a single selection from many, and a filtered column from an unfiltered one. |
 | [ISBLANK](/docs/dax/blank-vs-zero) | Returns true if a value is blank — not the same as testing `= 0`, since BLANK() = 0 is also true. |
 | [USERPRINCIPALNAME / USERNAME](/docs/dax/userprincipalname) | The signed-in user, for dynamic row-level security — and why USERNAME differs in Desktop. |
+| [ISEMPTY / CONTAINS](/docs/dax/isempty-contains) | Whether a table has any rows, or a row with given values — customers with no sales. |
 | `ISERROR` | Returns true if an expression would produce an error. |
 | `HASONEVALUE` | Returns true if exactly one value is visible in the current filter context for a column. |
 | [ROUND / ROUNDUP / ROUNDDOWN / MROUND / INT / TRUNC](/docs/dax/round) | Rounding — DAX rounds halves away from zero, unlike Power Query. |
