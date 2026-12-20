@@ -100,9 +100,9 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-14 border-t border-fd-border pt-6">
-          <p className="text-xs font-semibold tracking-wider text-fd-muted-foreground/70 uppercase">More docs</p>
-          <ul className="mt-3 grid gap-4 text-sm sm:grid-cols-3">
+        <div className="mt-14 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-fd-border pt-6 text-sm sm:grid-cols-4">
+          <p className="col-span-2 sm:col-span-1 text-xs font-semibold tracking-wider text-fd-muted-foreground/70 uppercase">More docs</p>
+          <ul className="contents">
             {moreDocs.map((site) => (
               <li key={site.href}>
                 <a href={site.href} className="text-fd-muted-foreground transition-colors hover:text-fd-foreground">
