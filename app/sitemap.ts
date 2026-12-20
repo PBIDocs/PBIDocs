@@ -37,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/tutorials`, lastModified: new Date() },
     { url: `${baseUrl}/health-check`, lastModified: new Date() },
     { url: `${baseUrl}/model-review`, lastModified: new Date() },
+    { url: `${baseUrl}/aws-costs`, lastModified: new Date() },
     { url: `${baseUrl}/tools`, lastModified: new Date() },
     { url: `${baseUrl}/tools/dax-formula-builder`, lastModified: new Date() },
     { url: `${baseUrl}/tools/dax-syntax-checker`, lastModified: new Date() },

@@ -1,0 +1,170 @@
+---
+title: "How to Get AWS Costs into Power BI (FOCUS Export, Athena, or Fabric)"
+description: "Power BI has no AWS billing connector. Here's how to export your AWS cost data in the FOCUS format, the three ways to get it into Power BI, which cost column to use, and the tag, date and data-size problems that catch most people out."
+date: "2026-12-20"
+tags: ["Power Query", "Modeling", "FinOps"]
+card:
+  label: "Symptom"
+  text: "Finance wants AWS spend in the same Power BI report as everything else, and there's no AWS connector to pick."
+faq:
+  - question: "Is there an AWS cost connector in Power BI?"
+    answer: "No. Power BI has no built-in connector for AWS billing data. The usual routes are an AWS Data Export to S3, then either the Amazon Athena connector, a Microsoft Fabric shortcut to the S3 bucket, or downloading the Parquet files and loading them with Power Query."
+  - question: "Should I use the CUR 2.0 export or the FOCUS export?"
+    answer: "For Power BI, start with the FOCUS export. FOCUS is an open standard with the same column names across AWS, Azure and Google Cloud, so your model and measures work for every cloud. CUR 2.0 has more AWS-specific detail, but over a hundred columns that change meaning between services."
+  - question: "Should I report BilledCost or EffectiveCost?"
+    answer: "BilledCost matches your invoice, so use it to reconcile with finance. EffectiveCost spreads upfront Savings Plan and Reserved Instance payments across the usage they cover, so use it to show what each team or service really cost. Don't add the two together."
+  - question: "Why is my AWS cost data so big in Power BI?"
+    answer: "The export has a row per resource, per usage type, per hour or day. A busy account can produce millions of rows a month. Group it by day, account, service, region and the tags you report on before it reaches Power BI, and drop the resource ID unless you need it."
+---
+
+Your company's AWS bill is one of its bigger costs, and finance wants it in Power BI next to everything else. Then you open **Get data** and there's no AWS billing connector.
+
+There isn't one. AWS puts its detailed billing data into files in an S3 bucket, and getting from there to a Power BI model is up to you. This guide covers:
+
+1. Turning on the right export in AWS
+2. Three ways to get it into Power BI, and which to pick
+3. The cost columns, and which one to put in your measures
+4. The problems that catch most people: tags, dates, and size
+
+## Step 1: Export your AWS costs in the FOCUS format
+
+In the AWS console, open **Billing and Cost Management**, then **Data Exports**, and create an export. You'll be offered a few types. The two that matter:
+
+- **Standard data export (CUR 2.0):** AWS's own Cost and Usage Report. Very detailed, with over a hundred columns.
+- **FOCUS with AWS columns:** the same costs in [FOCUS](https://focus.finops.org/), an open standard for cloud billing data. Azure and Google Cloud export the same columns.
+
+**Pick FOCUS.** The column names are clear (`BilledCost`, `ServiceName`, `ChargePeriodStart`), and if your company also uses Azure or Google Cloud, one model can hold all of them.
+
+Choose **Parquet** as the file format, and an S3 bucket to deliver to. AWS updates the files during the month and finalises them after the invoice. Your first files can take up to 24 hours to appear.
+
+<Callout type="info">
+The export needs to be set up in the **management (payer) account** to include every account in your AWS Organization. Set up in a member account, it only covers that account.
+</Callout>
+
+## Step 2: Get the data into Power BI
+
+There are three practical routes. Which one fits depends on how big your bill is and whether you have Fabric.
+
+| Route | Good for | Watch out for |
+|---|---|---|
+| **Amazon Athena connector** | Most companies on AWS | Needs the Athena ODBC driver, and a gateway for scheduled refresh |
+| **Fabric shortcut to S3** | Companies already on Microsoft Fabric | AWS charges for data read out of S3 |
+| **Download the Parquet files** | Small accounts, or a one-off analysis | Manual, and doesn't refresh itself |
+
+### Route A: Athena (recommended for most)
+
+Athena is AWS's SQL engine for files in S3. You point it at the export, write a view that groups the data down to a sensible size, and Power BI imports the view.
+
+1. In Athena, create a table over the export's S3 folder. An AWS Glue crawler can do this for you. Note the table name it creates.
+2. Create a view that summarises the data (there's one below).
+3. Install the Amazon Athena ODBC driver and set up a DSN on your machine.
+4. In Power BI Desktop, choose **Get data > Amazon Athena**, pick the DSN, and import the view.
+
+For scheduled refresh in the Power BI service, the same driver and DSN need to be on an on-premises data gateway machine.
+
+Here's a view that turns millions of rows into one row per day, account, service, region and team. Glue makes column names lower case, so they're lower case here:
+
+```sql
+CREATE OR REPLACE VIEW aws_costs_daily AS
+SELECT
+    date(chargeperiodstart)          AS charge_date,
+    date(billingperiodstart)         AS billing_month,
+    subaccountid                     AS account_id,
+    subaccountname                   AS account_name,
+    servicename                      AS service,
+    servicecategory                  AS service_category,
+    regionid                         AS region,
+    chargecategory                   AS charge_category,
+    element_at(tags, 'team')         AS team,
+    SUM(billedcost)                  AS billed_cost,
+    SUM(effectivecost)               AS effective_cost,
+    SUM(listcost)                    AS list_cost
+FROM focus_export
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9;
+```
+
+Change `focus_export` to your table's name, and `'team'` to whichever tag key your company uses to mark who owns what. There's more on tags below.
+
+### Route B: Microsoft Fabric shortcut
+
+If you're on Fabric, a OneLake shortcut makes the S3 folder appear inside a Lakehouse without copying it. From there, load the files into a Delta table with a notebook or Dataflow Gen2, and build the semantic model on that table.
+
+Two things to know:
+
+- **Copy the data into a table, and don't report on the shortcut directly.** Reports that read straight through a shortcut fetch from S3 each time, which is slow.
+- **AWS charges for data leaving S3.** Every read through the shortcut counts as data transfer out of AWS. With a daily load of a summarised table, it's small, but it isn't zero.
+
+### Route C: Download the files
+
+For a small account or a one-off look, download the Parquet files from S3 and open them in Power BI Desktop with **Get data > Parquet** (or a folder of them with **Folder**, then combine). It works, but someone has to download new files every month, so it's not a lasting solution.
+
+## Step 3: Pick the right cost column
+
+FOCUS has several cost columns, and using the wrong one is the most common reason an AWS report "doesn't match the bill".
+
+| Column | What it is | Use it for |
+|---|---|---|
+| `BilledCost` | What appears on the invoice | Reconciling with finance and the AWS invoice |
+| `EffectiveCost` | Cost with upfront Savings Plans and Reserved Instances spread over the usage they cover | What a team, service or project really cost |
+| `ListCost` | The price before any discounts | Showing how much your discounts save |
+
+The difference shows up when you buy commitments. A Savings Plan paid upfront appears in `BilledCost` as one big charge in the month you bought it, and as $0 against the servers it later covers. `EffectiveCost` does the opposite: $0 on the purchase row, and the cost spread across the usage. So each column adds up correctly on its own, but **never add `BilledCost` and `EffectiveCost` together**.
+
+Two measures to start with:
+
+```dax
+Billed Cost =
+SUM ( aws_costs_daily[billed_cost] )
+
+Effective Cost =
+SUM ( aws_costs_daily[effective_cost] )
+```
+
+Also look at `ChargeCategory`. Besides `Usage`, it includes `Purchase`, `Tax`, `Credit` and `Adjustment`. Credits are negative, so a month with AWS credits can look surprisingly cheap. If you're showing usage trends, filter to `Usage`. If you're matching the invoice, keep everything.
+
+## Step 4: The problems that catch people out
+
+### Tags
+
+Tags are how AWS costs get assigned to teams, products and projects, so they're usually what finance actually wants to report on. In the FOCUS export, all of a row's tags are packed into a single `Tags` column as a set of key and value pairs, not one column per tag.
+
+That causes trouble in a few places:
+
+- **Power Query can't always read that column type** from Parquet files directly, so Route C can fail or drop the column.
+- **The Microsoft FinOps toolkit** has open reports of AWS FOCUS exports with tags failing to load, because AWS stores them as a Parquet map type.
+- **Tag keys vary by company.** It might be `team`, `Team`, `cost-center` or `owner`, and they're case-sensitive.
+
+The fix is to pull out the tags you need, each as its own column, before the data reaches Power BI. That's what `element_at(tags, 'team')` does in the Athena view. Add one line per tag you report on. To find out which keys you have, run this in Athena:
+
+```sql
+SELECT DISTINCT k
+FROM focus_export
+CROSS JOIN UNNEST(map_keys(tags)) AS t (k)
+LIMIT 100;
+```
+
+Then add a measure for how much of the bill has no owner. It's usually the first thing people want to fix:
+
+```dax
+Untagged Share =
+DIVIDE (
+    CALCULATE ( [Effective Cost], ISBLANK ( aws_costs_daily[team] ) ),
+    [Effective Cost]
+)
+```
+
+### Dates
+
+`ChargePeriodStart` is a timestamp in UTC, not a date. If you load it as it is, you get a column of times that won't relate to your date table, and some evening charges land on the wrong day if you convert time zones. Turn it into a date before loading (the `date()` in the view does this), and relate it to your date table.
+
+Use `BillingPeriodStart` when matching invoices. A charge can happen in one month and be billed in the next, so totals by charge date and by billing month won't always agree, and both are right.
+
+### Size
+
+A month of detailed AWS billing data for a busy company can run to millions of rows and over a hundred columns. Imported as it is, the model is huge and refreshes slowly. Grouping in Athena, as the view above does, usually shrinks it to a small fraction of that. Only bring in `ResourceId` (one row per server, bucket or database) if you really need to report on single resources, and then only for the services that matter.
+
+## What about Microsoft's FinOps toolkit?
+
+Microsoft's free [FinOps toolkit](https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/finops-toolkit-overview) has good Power BI reports built on FOCUS, and in principle they can show AWS costs too. In practice, it's built around Azure: it doesn't fetch AWS data itself, you have to copy the files into its storage, and there are open issues with AWS tags and dates not coming through. If your company is mainly on Azure with a little AWS, it's worth a try. If AWS is your main cloud, the Athena route above is simpler.
+
+<AwsCostsCta />

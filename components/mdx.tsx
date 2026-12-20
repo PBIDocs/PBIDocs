@@ -135,11 +135,13 @@ import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
 import { FieldParametersAnatomyDiagram } from './field-parameters-anatomy-diagram';
+import { AwsCostsCta } from './aws-costs-cta';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     pre: WrappableCodeBlock,
+    AwsCostsCta,
     DividePlayground,
     IfPlayground,
     SwitchPlayground,
