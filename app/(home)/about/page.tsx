@@ -33,6 +33,18 @@ export default function AboutPage() {
         </section>
 
         <section>
+          <h2>Who Builds It</h2>
+          <p>
+            PBIDocs is built by Dave Kern. More about him and his other projects, including the
+            sister sites for Fabric, T-SQL, and Excel, is at{' '}
+            <a href="https://davekern.com" className="text-fd-primary hover:underline">
+              davekern.com
+            </a>
+            .
+          </p>
+        </section>
+
+        <section>
           <h2>Not Affiliated With Microsoft</h2>
           <p>
             PBIDocs is an independent, unofficial resource. It isn&apos;t affiliated with,

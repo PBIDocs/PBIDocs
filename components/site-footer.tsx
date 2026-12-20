@@ -39,6 +39,13 @@ const columns: { title: string; links: { label: string; href: string; external?:
   },
 ];
 
+// Sister docs sites, linked from every footer.
+const moreDocs = [
+  { label: 'fabdocs.dev', href: 'https://fabdocs.dev', blurb: 'Microsoft Fabric' },
+  { label: 'tsqldocs.com', href: 'https://tsqldocs.com', blurb: 'SQL reference' },
+  { label: 'xlsdocs.com', href: 'https://xlsdocs.com', blurb: 'Excel formulas' },
+];
+
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-fd-border">
@@ -93,6 +100,19 @@ export function SiteFooter() {
           ))}
         </div>
 
+        <div className="mt-14 border-t border-fd-border pt-6">
+          <p className="text-xs font-semibold tracking-wider text-fd-muted-foreground/70 uppercase">More docs</p>
+          <ul className="mt-3 grid gap-4 text-sm sm:grid-cols-3">
+            {moreDocs.map((site) => (
+              <li key={site.href}>
+                <a href={site.href} className="text-fd-muted-foreground transition-colors hover:text-fd-foreground">
+                  {site.label}
+                </a>
+                <span className="block text-xs text-fd-muted-foreground">{site.blurb}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="mt-14 border-t border-fd-border pt-6 text-center text-sm text-fd-muted-foreground">
           &copy; {new Date().getFullYear()} {appName}
         </div>
