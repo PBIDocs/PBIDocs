@@ -49,7 +49,7 @@ const moreDocs = [
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-fd-border">
-      <div className="mx-auto max-w-6xl px-6 py-16">
+      <div className="mx-auto max-w-6xl px-6 pt-16">
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           <div className="col-span-2 sm:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2 font-semibold text-fd-foreground">
@@ -100,7 +100,7 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-14 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-fd-border pt-6 text-sm sm:grid-cols-4">
+        <div className="mt-14 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-fd-border py-8 text-sm sm:grid-cols-4">
           <p className="col-span-2 sm:col-span-1 text-xs font-semibold tracking-wider text-fd-muted-foreground/70 uppercase">More docs</p>
           <ul className="contents">
             {moreDocs.map((site) => (
@@ -113,7 +113,7 @@ export function SiteFooter() {
             ))}
           </ul>
         </div>
-        <div className="mt-14 border-t border-fd-border pt-6 text-center text-sm text-fd-muted-foreground">
+        <div className="border-t border-fd-border py-8 text-center text-sm text-fd-muted-foreground">
           &copy; {new Date().getFullYear()} {appName}
         </div>
       </div>
