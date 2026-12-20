@@ -11,6 +11,7 @@
     "tooltips",
     "finding-patterns",
     "formatting",
-    "report-layout"
+    "report-layout",
+    "performance-analyzer"
   ]
 }

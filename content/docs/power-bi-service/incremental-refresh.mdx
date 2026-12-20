@@ -1,0 +1,154 @@
+---
+title: "Incremental Refresh"
+description: Set up incremental refresh in Power BI with the RangeStart and RangeEnd parameters, a refresh policy, and query folding, so a large table reloads only recent data. Covers Pro vs Premium, detect data changes, and the duplicate-row filter mistake.
+---
+
+# Incremental Refresh
+
+A normal refresh reloads every row of every table. For a sales table with five years of history, that means reading five years of unchanged data every night. **Incremental refresh** splits the table into date partitions and reloads only the recent ones.
+
+```text
+Sales, refreshed on 20 Dec 2026, policy: archive 5 years, refresh 10 days
+
+2021 ... 2025      Jan ... Nov 2026      10 Dec – 20 Dec 2026
+[  archived  ]     [   archived    ]     [   refreshed     ]
+ loaded once,       loaded once,          reloaded on every
+ then kept          then kept             refresh
+```
+
+Refreshes get faster, the source does less work, and a refresh is less likely to hit the [time limit](/blog/data-source-timed-out-refresh-error): two hours on Pro, five hours on Premium capacity.
+
+---
+
+## What You Need
+
+- A table with a **date or date/time column** to partition on, such as `OrderDate`.
+- A source whose queries can **fold**: a database such as SQL Server, not a folder of CSV files. See [Query Folding](/docs/power-query/query-folding).
+- Power BI Pro, Premium Per User, Premium, or Embedded. Incremental refresh works on all of them. Only the real-time DirectQuery option needs Premium, Premium Per User, or Embedded.
+
+---
+
+## Step 1: Create RangeStart and RangeEnd
+
+In Power Query, **Home → Manage Parameters → New Parameter**, create two parameters:
+
+| Name | Type | Current value (for Desktop) |
+|---|---|---|
+| `RangeStart` | Date/Time | 1/1/2026 12:00:00 AM |
+| `RangeEnd` | Date/Time | 2/1/2026 12:00:00 AM |
+
+The names are reserved and **case-sensitive**: `RangeStart` and `RangeEnd`, exactly. The type must be **Date/Time**, even if your column is a date.
+
+The values only matter in Desktop, where they limit how much data you load while you build. Keep the range small: a month is plenty. The Service replaces them with each partition's dates.
+
+---
+
+## Step 2: Filter the Table
+
+Filter the date column with the parameters, using `>=` on one side and `<` on the other:
+
+```powerquery lineNumbers
+let
+    Source = Sql.Database("sql01", "SalesDB"),
+    Sales = Source{[Schema = "dbo", Item = "Sales"]}[Data],
+    Filtered =
+        Table.SelectRows(
+            Sales,
+            each [OrderDate] >= RangeStart and [OrderDate] < RangeEnd
+        )
+in
+    Filtered
+```
+
+In the UI: the column's filter menu → **Date/Time Filters → Custom Filter**, *is after or equal to* `RangeStart` **and** *is before* `RangeEnd`.
+
+**Never use `=` on both ends.** With `>= RangeStart and <= RangeEnd`, a row at exactly midnight on a boundary belongs to two partitions and is loaded twice.
+
+### Integer Date Keys
+
+If the column is an integer key like `20260115`, the parameters are still Date/Time. Convert them in the filter:
+
+```powerquery lineNumbers
+DateKey = (d as datetime) as number =>
+    Date.Year(d) * 10000 + Date.Month(d) * 100 + Date.Day(d),
+
+Filtered =
+    Table.SelectRows(
+        Sales,
+        each [OrderDateKey] >= DateKey(RangeStart) and [OrderDateKey] < DateKey(RangeEnd)
+    )
+```
+
+---
+
+## Step 3: Check That It Folds
+
+Right-click the filter step. If **View Native Query** is available and shows a `WHERE` clause with the dates, the filter runs in the database.
+
+If it doesn't fold, Power Query reads **every row** from the source for each partition and filters them itself. Refresh becomes slow and can run out of memory, which defeats the purpose. Put the filter as early as possible, right after the source step, and avoid steps before it that break folding.
+
+---
+
+## Step 4: Define the Policy
+
+Close Power Query, right-click the table in the **Data** pane, and select **Incremental refresh**. Turn it on and set:
+
+| Setting | Example | Meaning |
+|---|---|---|
+| Archive data starting | 5 years before refresh date | How much history the model keeps. Older rows are dropped. |
+| Incrementally refresh data starting | 10 days before refresh date | Which recent period is reloaded on every refresh. |
+| Get the latest data in real time with DirectQuery | Off | Premium only: rows newer than the refresh period are queried live. |
+| Only refresh complete days | On | Don't load a partial today. Turned on automatically with real-time. |
+| Detect data changes | `LastModified` | Reload a period only if this column's maximum changed. |
+
+Choose the refresh period to cover how far back data can still change: if orders are edited for up to a week, 10 days is safe.
+
+### Detect Data Changes
+
+With **Detect data changes**, each partition in the refresh period is checked first, and only reloaded if the maximum of a "last updated" column changed. Use a different column from the partition date. Rows deleted from the source aren't detected. Only a **soft delete** is, where the row stays and is flagged as deleted, updating its last-updated date.
+
+---
+
+## Step 5: Publish and Run the First Refresh
+
+Publish to the Service, then run the **first refresh manually** so you can watch it. That first refresh loads the full archive period, five years in the example, so it takes the longest. After that, each refresh only reloads the recent partitions.
+
+"Today" is based on UTC by default. If your days should follow a local time zone, set it in the semantic model's refresh settings.
+
+---
+
+## Things That Change After Publishing
+
+- **You can't download the .pbix** from the Service once the model has an incremental refresh policy. Keep the Desktop file in source control or a safe location.
+- **Republishing from Desktop removes the partitions and data.** The next refresh reloads the whole archive again.
+- Refreshes through the XMLA endpoint on Premium have no time limit, and can refresh individual partitions. That's useful for very large initial loads.
+
+---
+
+## Common Mistakes
+
+### Inclusive Filters on Both Ends
+
+`>= RangeStart and <= RangeEnd` duplicates boundary rows. Use `<` for `RangeEnd`.
+
+### A Source That Doesn't Fold
+
+Files, many web sources, and queries with folding-breaking steps before the filter read everything on every refresh. Check **View Native Query** before you publish.
+
+### Parameter Names or Types
+
+`rangestart`, `Range Start`, or a parameter of type Date won't work. They must be `RangeStart` and `RangeEnd`, of type Date/Time.
+
+### A Refresh Period That's Too Short
+
+Rows changed outside the refresh period are never reloaded. If invoices can be corrected 30 days later, a 7-day refresh period keeps the old values.
+
+---
+
+## Next Steps
+
+- [Refresh](/docs/power-bi-service/refresh)
+- [Query Folding](/docs/power-query/query-folding)
+- [Refresh suddenly slow? Query folding broke](/blog/refresh-suddenly-slow-query-folding-broke)
+- [Data source timed out during refresh](/blog/data-source-timed-out-refresh-error)
+- [Fact Tables](/docs/modeling/fact-tables)

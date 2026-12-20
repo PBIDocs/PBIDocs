@@ -5,6 +5,7 @@
     "workspaces",
     "dashboards",
     "refresh",
+    "incremental-refresh",
     "dataflows",
     "deployment-pipelines",
     "security",

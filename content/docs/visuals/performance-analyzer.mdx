@@ -1,0 +1,97 @@
+---
+title: "Performance Analyzer"
+description: Find out why a Power BI report page is slow with Performance Analyzer. Record a page refresh, read DAX query, Visual display, and Other times for each visual, copy the slow query, and fix the right layer.
+---
+
+# Performance Analyzer
+
+"The report is slow" can mean a slow DAX measure, a visual drawing too many points, or a page with too many visuals waiting on each other. **Performance Analyzer** times every visual on the page and splits that time up, so you fix the right thing.
+
+```text
+Visual                 DAX query   Visual display   Other    Total
+Sales by Month         1,850 ms         40 ms        20 ms   1,910 ms   ← slow measure
+Customer Map              90 ms      1,400 ms        30 ms   1,520 ms   ← too many points
+Card: Total Sales         15 ms          5 ms     1,600 ms   1,620 ms   ← waiting its turn
+```
+
+---
+
+## Recording a Page
+
+1. In Power BI Desktop, on the **Optimize** ribbon, select **Performance Analyzer**.
+2. In the pane, select **Start recording**.
+3. Select **Refresh visuals**. Every visual on the page queries and draws again, and each gets a line in the pane.
+4. Select **Stop** when you're done.
+
+Interact with the page while recording, such as changing a slicer, and those updates are timed too. To time a single visual, use its **Analyze this visual** icon in the pane.
+
+Refresh more than once. The first run after opening the file can be slower while data is loaded into memory, so compare the later runs.
+
+---
+
+## Reading the Times
+
+Expand a visual to see where its time went:
+
+| Category | What it is | If it's large |
+|---|---|---|
+| **DAX query** | Time from sending the query to getting the result back | A slow measure or model: tune the DAX or the model |
+| **Direct query** | Time spent querying a DirectQuery source | The source database or the query it receives |
+| **Visual display** | Time to draw the visual, including images and geocoding | Too many data points, a heavy custom visual |
+| **Other** | Preparing queries, **waiting for other visuals**, background work | Too many visuals on the page |
+
+All times include time spent queued behind other work.
+
+### DAX Query Is High
+
+Select **Copy query** under the visual and paste it into **DAX query view** in Desktop, or into DAX Studio, to run and time it alone. Then work on the measure: see [DAX Performance](/docs/dax/performance). Common causes are iterators over large tables, `FILTER` over a whole table inside `CALCULATE`, and a model that isn't a star schema.
+
+### Visual Display Is High
+
+The visual is drawing too much. Reduce the points, for example a line chart by day over ten years is 3,650 points per series, use a built-in visual instead of a heavy custom one, or summarize before plotting.
+
+### Other Is High
+
+The visual spent its time **waiting**. Visuals don't all run at once, so on a page with 30 visuals, some queue behind others. Each visual can be fast and the page still slow. Fewer visuals, fewer cards (combine KPIs into one multi-row card or a table), and moving detail to [drillthrough](/docs/visuals/drillthrough) pages all help.
+
+---
+
+## A Workflow for a Slow Page
+
+1. **Record** the page with Refresh visuals, two or three times.
+2. **Sort** by total time and take the slowest visual.
+3. **Look at the biggest category** for it: DAX query, Visual display, or Other.
+4. **Fix that layer** only: the measure, the visual, or the page design.
+5. **Record again** and compare.
+
+**Export** saves the recording as a .json file, which is useful for comparing before and after, or for sharing with someone helping you.
+
+---
+
+## Common Mistakes
+
+### Tuning DAX When the Visual Is the Problem
+
+A visual with 50 ms of DAX and 2 seconds of display won't get faster by rewriting the measure.
+
+### Judging a Page by Its Fastest Visual
+
+Total page time is what users feel. Thirty fast visuals can still make a slow page because of queuing: look at **Other**.
+
+### Measuring Once
+
+A single recording includes one-off costs such as loading data into memory. Refresh several times and compare.
+
+### Testing With Different Data Than Production
+
+A measure that's fast on a month of sample data can be slow on five years. Test with realistic data volumes, or check the published report.
+
+---
+
+## Next Steps
+
+- [DAX Performance](/docs/dax/performance)
+- [Model Size](/docs/modeling/model-size)
+- [Star Schema](/docs/modeling/star-schema)
+- [Storage Modes](/docs/modeling/storage-modes)
+- [Report Layout](/docs/visuals/report-layout)

@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-20',
     entries: [
       <>
+        New guides: <Link href="/docs/power-bi-service/incremental-refresh">Incremental Refresh</Link> (RangeStart and
+        RangeEnd, the refresh policy, and the filter that loads rows twice) and{' '}
+        <Link href="/docs/visuals/performance-analyzer">Performance Analyzer</Link> (which visual is slow, and whether
+        it&apos;s the DAX, the drawing, or waiting its turn).
+      </>,
+      <>
         Two new DAX patterns: <Link href="/docs/dax-patterns/week-calculations">Week-Based Calculations</Link>{' '}
         (previous week, week to date, and the same week last year, since classic time intelligence has no week interval)
         and <Link href="/docs/dax-patterns/related-distinct-count">Related Distinct Count</Link> (how many categories
