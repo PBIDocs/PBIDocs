@@ -1,0 +1,140 @@
+﻿---
+title: "Transition Matrix"
+description: "Show how customers move between segments from one month to the next with DAX: a monthly segment snapshot, each customer's previous segment with LOOKUPVALUE, and a matrix of where last month's High, Medium, and Low customers ended up."
+---
+
+# Transition Matrix
+
+A customer count by segment tells you how many High customers you have. It doesn't tell you whether they're the **same** customers as last month. A transition matrix does: last month's segment on the rows, this month's on the columns, and the number of customers who made each move.
+
+```text
+                    February segment
+January segment     High   Medium   Low   Total
+High                  1       1             2     one stayed, one dropped
+Medium                1       1             2
+Low                           1       1     2
+(new)                                 1     1
+Total                 2       3       2     7
+```
+
+<DaxExample
+  name="Previous Segment"
+  kind="Calculated column"
+  formula={'LOOKUPVALUE(Snapshot[Segment], Snapshot[CustomerKey], Snapshot[CustomerKey], Snapshot[Month Start], EDATE(Snapshot[Month Start], -1), "(new)")'}
+  highlights={[{ text: 'Snapshot[CustomerKey], Snapshot[CustomerKey]', badge: '1' }, { text: 'Snapshot[Month Start], EDATE(Snapshot[Month Start], -1)', badge: '2' }, { text: '"(new)"', badge: '3' }]}
+  title="The Snapshot table, some February rows"
+  columns={['Customer', 'Month Start', 'Segment', 'Previous Segment']}
+  rows={[['C1', '2026-02-01', 'High', 'High'], ['C2', '2026-02-01', 'Medium', 'High'], ['C3', '2026-02-01', 'High', 'Medium'], ['C5', '2026-02-01', 'Medium', 'Low'], ['C7', '2026-02-01', 'Low', '(new)']]}
+  inputCols={[2]}
+  resultCol={3}
+  marks={[{ row: 1, col: 3, badge: '✓' }, { row: 4, col: 3, badge: '3' }]}
+  notes={[
+    { badge: '1', label: 'same customer', text: "Look in the Snapshot table for this row's customer." },
+    { badge: '2', label: 'previous month', text: 'In the month before: January 1 for a February row.' },
+    { badge: '3', label: 'no match', text: "C7 has no January row: they're new, so the alternate result is returned." },
+    { badge: '✓', label: 'result', text: 'C2 was High in January and is Medium in February: a downgrade.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+Seven customers. Each month, every customer with sales gets a segment from that month's sales: High (1,000 or more), Medium (200 or more), or Low. C1 to C6 bought in both January and February, and C7 first bought in February.
+
+---
+
+## Step 1: A Monthly Segment Snapshot
+
+The matrix needs one row per customer per month with that month's segment. Build it in Power Query or the source, or as a calculated table:
+
+```dax lineNumbers
+Snapshot =
+ADDCOLUMNS(
+    SUMMARIZE(Sales, Sales[CustomerKey], 'Date'[Month Start]),
+    "Segment",
+        VAR MonthSales = CALCULATE([Total Sales])
+        RETURN
+            SWITCH(
+                TRUE(),
+                MonthSales >= 1000, "High",
+                MonthSales >= 200, "Medium",
+                "Low"
+            )
+)
+```
+
+`SUMMARIZE` lists each customer and month that has sales. For each, `CALCULATE([Total Sales])` is that customer's sales in that month, and `SWITCH` turns it into a segment. See [Dynamic Segmentation](/docs/dax-patterns/dynamic-segmentation) for segments that change with the slicers instead.
+
+---
+
+## Step 2: The Previous Segment
+
+Add a calculated column to Snapshot:
+
+```dax lineNumbers
+Previous Segment =
+LOOKUPVALUE(
+    Snapshot[Segment],
+    Snapshot[CustomerKey], Snapshot[CustomerKey],
+    Snapshot[Month Start], EDATE(Snapshot[Month Start], -1),
+    "(new)"
+)
+```
+
+[LOOKUPVALUE](/docs/dax/lookupvalue) finds the same customer's row for the month before. If there isn't one, the customer didn't buy last month, and the last argument returns *(new)* instead of a blank.
+
+---
+
+## Step 3: The Matrix
+
+```dax lineNumbers
+Customers = COUNTROWS(Snapshot)
+
+% of Previous Segment =
+DIVIDE(
+    [Customers],
+    CALCULATE([Customers], REMOVEFILTERS(Snapshot[Segment]))
+)
+```
+
+Build a matrix with `Snapshot[Previous Segment]` on the rows, `Snapshot[Segment]` on the columns, and `[Customers]` as the value. Add a slicer on `Snapshot[Month Start]` and select February.
+
+`Customers` counts rows, and there's one row per customer per month, so with one month selected it's a count of customers.
+
+`% of Previous Segment` divides each cell by its row total: of January's High customers, 50% stayed High and 50% dropped to Medium. That's the number to watch for retention of your best customers.
+
+### Sorting the Segments
+
+Alphabetically, the segments sort *High, Low, Medium*. Add a sort column, such as 1 for High, 2 for Medium, 3 for Low, and set **Sort by column** on both the Segment and Previous Segment columns.
+
+---
+
+## Customers Who Left
+
+A customer who bought in January but not February has no February row, so they don't appear in February's matrix at all. To show them, the snapshot needs a row for every customer in every month, with a segment such as *(none)* when they didn't buy. Build it from a cross join of customers and months instead of `SUMMARIZE(Sales, ...)`. See [CROSSJOIN](/docs/dax/crossjoin-generate).
+
+---
+
+## Common Mistakes
+
+### Comparing Segment Counts Instead of Customers
+
+"High: 2 in January, 2 in February" looks stable, but one High customer dropped and another moved up. Only the matrix shows the churn underneath an unchanged total.
+
+### Selecting More Than One Month
+
+With January and February both selected, each customer is counted once per month. Use a single-select slicer on the month.
+
+### Month Columns That Aren't Dates
+
+`EDATE` needs a date. If the snapshot's month is text such as *2026-02*, use a real first-of-month date column instead.
+
+---
+
+## Next Steps
+
+- [Dynamic Segmentation](/docs/dax-patterns/dynamic-segmentation)
+- [New vs. Returning Customers](/docs/dax-patterns/new-returning-customers)
+- [LOOKUPVALUE](/docs/dax/lookupvalue)
+- [EOMONTH](/docs/dax/eomonth) and [Date Parts](/docs/dax/date-parts)

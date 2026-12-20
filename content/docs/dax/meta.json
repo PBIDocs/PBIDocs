@@ -74,6 +74,7 @@
     "treatas",
     "summarizecolumns",
     "crossjoin-generate",
+    "groupby",
     "datatable",
     "concatenatex",
     "format",

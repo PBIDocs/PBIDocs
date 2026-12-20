@@ -1,0 +1,134 @@
+---
+title: GROUPBY() & CURRENTGROUP()
+description: Learn how DAX GROUPBY groups a table you've already calculated, such as a table variable, and aggregates each group with SUMX or MAXX over CURRENTGROUP(), and when SUMMARIZE or SUMMARIZECOLUMNS is the better choice.
+---
+
+# GROUPBY() & CURRENTGROUP()
+
+`GROUPBY` groups a table by one or more columns and adds calculated columns for each group. Its job is grouping **intermediate results**: a table you've already built in a variable, such as sales by country and category, grouped again by country.
+
+```dax lineNumbers
+GROUPBY(Table, [GroupByColumn1], ..., [Name1, Expression1], ...)
+CURRENTGROUP()
+```
+
+- Each expression must be an X aggregation, such as `SUMX`, `MAXX`, `AVERAGEX`, or `COUNTX`, with `CURRENTGROUP()` as its first argument.
+- `CURRENTGROUP()` is the rows of the table that belong to the current group.
+- Unlike `SUMMARIZE`, `GROUPBY` doesn't put each group into the filter context, so a measure in the expression isn't evaluated per group.
+
+<DaxExample
+  kind="DAX query"
+  formula={'EVALUATE GROUPBY(SalesByCountryCategory, Geography[Country], "Best Category Sales", MAXX(CURRENTGROUP(), [@Sales]), "Country Sales", SUMX(CURRENTGROUP(), [@Sales]))'}
+  highlights={[{ text: 'SalesByCountryCategory', badge: '1' }, { text: 'Geography[Country]', badge: '2' }, { text: 'MAXX(CURRENTGROUP(), [@Sales])', badge: '3' }]}
+  title="The result"
+  columns={['Country', 'Best Category Sales', 'Country Sales']}
+  rows={[['US', 500, 700], ['UK', 350, 650]]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 1, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Table', text: 'A table variable: sales by country and category. US Bikes 500, US Helmets 200, UK Bikes 300, UK Helmets 350.' },
+    { badge: '2', label: 'group by', text: 'One row per country.' },
+    { badge: '3', label: 'per group', text: "MAXX over the current country's rows of the table: its best category." },
+    { badge: '✓', label: 'result', text: "The UK's best category is Helmets, with 350." },
+  ]}
+/>
+
+---
+
+## The Example
+
+A Sales table related to Geography and Product, and a `[Total Sales]` measure. By country and category: US Bikes 500, US Helmets 200, UK Bikes 300, UK Helmets 350.
+
+---
+
+## Grouping a Table Variable
+
+```dax lineNumbers
+DEFINE
+    VAR SalesByCountryCategory =
+        ADDCOLUMNS(
+            SUMMARIZE(Sales, Geography[Country], Product[Category]),
+            "@Sales", [Total Sales]
+        )
+EVALUATE
+GROUPBY(
+    SalesByCountryCategory,
+    Geography[Country],
+    "Best Category Sales", MAXX(CURRENTGROUP(), [@Sales]),
+    "Country Sales", SUMX(CURRENTGROUP(), [@Sales])
+)
+```
+
+The variable has one row per country and category. `GROUPBY` regroups it by country, and for each country, `CURRENTGROUP()` is that country's two rows. `MAXX` takes the larger and `SUMX` adds them up.
+
+Run it in DAX query view in Power BI Desktop to see the table, or use the same shape inside a measure.
+
+### In a Measure
+
+```dax lineNumbers
+Avg Best Category Sales =
+VAR SalesByCountryCategory =
+    ADDCOLUMNS(
+        SUMMARIZE(Sales, Geography[Country], Product[Category]),
+        "@Sales", [Total Sales]
+    )
+VAR BestPerCountry =
+    GROUPBY(
+        SalesByCountryCategory,
+        Geography[Country],
+        "@Best", MAXX(CURRENTGROUP(), [@Sales])
+    )
+RETURN
+    AVERAGEX(BestPerCountry, [@Best])
+```
+
+The average of each country's best category: (500 + 350) ÷ 2 = 425.
+
+---
+
+## Why Not Put the Measure in GROUPBY?
+
+```dax lineNumbers
+-- Not allowed: the expression must aggregate CURRENTGROUP()
+GROUPBY(Sales, Geography[Country], "Sales", [Total Sales])
+```
+
+`GROUPBY` evaluates its expressions without turning the group into a filter, and it only accepts an X aggregation over `CURRENTGROUP()`. To calculate a measure for each group of model columns, use [SUMMARIZECOLUMNS](/docs/dax/summarizecolumns), or `ADDCOLUMNS` over [SUMMARIZE](/docs/dax/summarize), as in the variable above.
+
+---
+
+## GROUPBY vs. SUMMARIZE vs. SUMMARIZECOLUMNS
+
+| | GROUPBY | SUMMARIZE + ADDCOLUMNS | SUMMARIZECOLUMNS |
+|---|---|---|---|
+| Best for | Regrouping a calculated table | Grouping model columns with measures | Queries and measures over model columns |
+| Measures per group | No, only X functions over `CURRENTGROUP()` | Yes | Yes |
+
+Microsoft's guidance: use `GROUPBY` for aggregations over intermediate results, and `SUMMARIZECOLUMNS` or `SUMMARIZE` for aggregations over tables in the model.
+
+---
+
+## Common Mistakes
+
+### Using CURRENTGROUP Outside an X Function
+
+`CURRENTGROUP()` works only as the first argument of an X aggregation (`SUMX`, `AVERAGEX`, `MINX`, `MAXX`, `COUNTX`, `COUNTAX`, `PRODUCTX`, `GEOMEANX`, `STDEVX.S`, `STDEVX.P`, `VARX.S`, `VARX.P`) inside `GROUPBY`.
+
+### Grouping Model Tables With GROUPBY
+
+`GROUPBY(Sales, Product[Category], "Sales", SUMX(CURRENTGROUP(), Sales[Amount]))` works, but `SUMMARIZECOLUMNS(Product[Category], "Sales", [Total Sales])` is simpler and usually faster for the same result.
+
+### Forgetting the Quotes on Names
+
+Each new column's name is text in double quotes, and every name needs an expression after it.
+
+---
+
+## Next Steps
+
+- [SUMMARIZECOLUMNS](/docs/dax/summarizecolumns)
+- [SUMMARIZE](/docs/dax/summarize)
+- [ADDCOLUMNS & SELECTCOLUMNS](/docs/dax/addcolumns-selectcolumns)
+- [MAXX / MINX / AVERAGEX](/docs/dax/maxx-minx-averagex)
+- [Variables](/docs/dax/variables)

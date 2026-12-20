@@ -20,6 +20,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         and <Link href="/docs/dax-patterns/related-distinct-count">Related Distinct Count</Link> (how many categories
         actually sold, not how many exist).
       </>,
+      <>
+        New DAX pattern: <Link href="/docs/dax-patterns/transition-matrix">Transition Matrix</Link>, showing where
+        last month&apos;s High, Medium, and Low customers ended up. New function page:{' '}
+        <Link href="/docs/dax/groupby">GROUPBY &amp; CURRENTGROUP</Link>.
+      </>,
     ],
   },
   {

@@ -15,6 +15,7 @@
     "basket-analysis",
     "related-distinct-count",
     "week-calculations",
+    "transition-matrix",
     "evm-metrics",
     "earned-schedule",
     "tpm-margin",
