@@ -37,6 +37,8 @@ export interface HealthReport {
   topTables: { name: string; size: number; rows: number; pct: number }[];
   topColumns: { name: string; size: number; cardinality: number; pct: number }[];
   measures: { table: string; name: string; expression: string; folder: string; description: string }[];
+  // Outline sent with "Ask about your model" questions (lib/model-context.ts)
+  context?: { text: string; truncated: boolean };
 }
 
 const MB = 1024 * 1024;

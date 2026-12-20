@@ -1,5 +1,5 @@
 import type { D1Database } from '../_lib/types';
-import { checkSubscriber } from '../_lib/subscriber';
+import { checkUsage, limitMessage, recordUsage, type UsageCheck } from '../_lib/usage';
 
 interface Env {
   DB: D1Database;
@@ -15,8 +15,6 @@ interface RequestContext {
 
 type Mode = 'dax' | 'm';
 
-const FREE_LIMIT_PER_DAY = 5;
-const SUBSCRIBER_LIMIT_PER_DAY = 200;
 const MAX_PROMPT_LENGTH = 300;
 const DEFAULT_MODEL = 'claude-sonnet-5';
 
@@ -74,14 +72,6 @@ function json(body: unknown, status: number, extraHeaders?: HeadersInit): Respon
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-async function hashClientId(ip: string): Promise<string> {
-  const data = new TextEncoder().encode(ip);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
 export async function onRequestPost({ request, env }: RequestContext): Promise<Response> {
   let prompt: unknown;
   let mode: unknown;
@@ -104,36 +94,16 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
 
   const resolvedMode: Mode = mode === 'm' ? 'm' : 'dax';
 
-  const subscriber = await checkSubscriber(request, env);
-  const setCookieHeader = subscriber.setCookieHeader
-    ? { 'Set-Cookie': subscriber.setCookieHeader }
-    : undefined;
-  const limit = subscriber.isSubscriber ? SUBSCRIBER_LIMIT_PER_DAY : FREE_LIMIT_PER_DAY;
-
-  const clientId = await hashClientId(request.headers.get('CF-Connecting-IP') ?? 'unknown');
-
-  let usedToday = 0;
+  let usage: UsageCheck;
   try {
-    const row = await env.DB.prepare(
-      `SELECT COUNT(*) AS count FROM dax_builder_usage WHERE client_id = ? AND created_at >= datetime('now', '-1 day')`,
-    )
-      .bind(clientId)
-      .first<{ count: number }>();
-    usedToday = row?.count ?? 0;
+    usage = await checkUsage(request, env, 'dax_builder_usage');
   } catch {
-    return json({ error: 'Something went wrong. Please try again.' }, 500, setCookieHeader);
+    return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
+  const { setCookieHeader } = usage;
 
-  if (usedToday >= limit) {
-    return json(
-      {
-        error: subscriber.isSubscriber
-          ? `You've used all ${limit} requests for today. Try again tomorrow.`
-          : `You've used all ${limit} free requests for today. Upgrade for more, or try again tomorrow.`,
-      },
-      429,
-      setCookieHeader,
-    );
+  if (usage.used >= usage.limit) {
+    return json({ error: limitMessage(usage) }, 429, setCookieHeader);
   }
 
   let result: BuilderResult;
@@ -184,11 +154,7 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
     );
   }
 
-  try {
-    await env.DB.prepare('INSERT INTO dax_builder_usage (client_id) VALUES (?)').bind(clientId).run();
-  } catch {
-    // Non-fatal — the generated formula is still returned even if usage logging fails.
-  }
+  await recordUsage(env, 'dax_builder_usage', usage.clientId);
 
   const functionsUsed: FunctionUsed[] = Array.isArray(result.functionsUsed)
     ? result.functionsUsed.filter(
@@ -206,8 +172,8 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
       formula: result.formula,
       explanation: result.explanation,
       functionsUsed,
-      remaining: Math.max(0, limit - usedToday - 1),
-      isSubscriber: subscriber.isSubscriber,
+      remaining: Math.max(0, usage.limit - usage.used - 1),
+      isSubscriber: usage.isSubscriber,
     },
     200,
     setCookieHeader,

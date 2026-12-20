@@ -9,7 +9,7 @@ import { reviewPriceLabel } from '@/lib/model-review';
 export const metadata: Metadata = {
   title: 'Pricing',
   description:
-    'DAX Formula Builder and Ask AI are free up to 5 requests a day each. PBIDocs Pro is $5/month for 200 requests a day on both, cancel anytime.',
+    'DAX Formula Builder, Ask AI and Ask about your model are free up to 5 requests a day each. PBIDocs Pro is $5/month (early-bird price, locked in) for 1,000 requests a month across every AI tool, cancel anytime.',
   alternates: {
     canonical: '/pricing',
   },
@@ -19,7 +19,12 @@ const faqItems = [
   {
     question: 'What does the $5/month subscription actually include?',
     answer:
-      'One subscription raises the daily limit on both AI tools — the DAX Formula Builder and the Ask AI panel on every docs page — from 5 requests a day each to 200 requests a day each.',
+      'One subscription covers every AI tool: the DAX Formula Builder, the Ask AI panel on every docs page, and Ask about your model on the health check. Instead of 5 requests a day on each, you get 1,000 requests a month to use on any of them. The allowance resets on the 1st of each month.',
+  },
+  {
+    question: 'What does "early-bird price, locked in" mean?',
+    answer:
+      "Pro will cost more once the model-aware features are fully built. If you subscribe now, you keep paying $5/month for as long as you stay subscribed, including the new features as they launch.",
   },
   {
     question: 'Can I cancel anytime?',
@@ -54,14 +59,15 @@ const jsonLd = {
 
 const freeFeatures = [
   '5 requests a day on the DAX Formula Builder',
-  '5 requests a day on Ask AI (every docs page)',
+  '5 requests a day on Ask AI and Ask about your model',
   'DAX measures and Power Query M, both modes',
   'No sign-up required',
 ];
 
 const proFeatures = [
-  '200 requests a day on the DAX Formula Builder',
-  '200 requests a day on Ask AI (every docs page)',
+  '1,000 AI requests a month, on any tool',
+  'Ask about your model: AI that knows your tables, relationships and measures',
+  'Early-bird price, locked in for as long as you stay subscribed',
   'Everything in Free',
   'Cancel anytime',
 ];
@@ -107,7 +113,7 @@ export default function PricingPage() {
         <div className="relative rounded-2xl border-2 border-fd-primary p-8">
           <span className="absolute -top-3 left-8 rounded-full bg-fd-primary px-3 py-1 text-xs font-semibold text-fd-primary-foreground">
             <Sparkles className="mr-1 inline size-3" />
-            Most flexibility
+            Early-bird price
           </span>
           <h2 className="text-xl font-semibold">Pro</h2>
           <p className="mt-1 text-3xl font-bold tracking-tight">

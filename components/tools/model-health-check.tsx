@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowRight, Check, Copy, Download, Loader2, RotateCcw, Upload } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { REVIEW_TURNAROUND, reviewPriceLabel } from '@/lib/model-review';
+import { buildModelContext } from '@/lib/model-context';
+import { ModelChat } from '@/components/tools/model-chat';
 import { analyzeVpax, fmtBytes, fmtInt, type Finding, type HealthReport, type Severity } from '@/lib/health-check-rules';
 
 // The AI review runs on the askstack Worker (it holds the API key, the 5-a-day
@@ -54,6 +56,7 @@ async function readVpax(file: File): Promise<HealthReport> {
     }
   }
   const report = analyzeVpax(view, bim);
+  report.context = buildModelContext(view);
   report.fileName = file.name.replace(/\.vpax$/i, '');
   if (!report.modelName) report.modelName = report.fileName;
   return report;
@@ -330,6 +333,8 @@ function Report({
           }))}
         />
       </div>
+
+      <ModelChat report={r} />
 
       <AiReview report={r} ai={ai} onAi={onAi} />
 

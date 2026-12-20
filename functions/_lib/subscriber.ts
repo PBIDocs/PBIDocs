@@ -10,6 +10,8 @@ const REVALIDATE_AFTER_SECONDS = 60 * 60 * 6; // 6 hours
 
 export interface SubscriberResult {
   isSubscriber: boolean;
+  // Stripe customer ID, so a subscriber's monthly usage follows them across networks
+  customerId?: string;
   setCookieHeader?: string;
 }
 
@@ -29,7 +31,7 @@ export async function checkSubscriber(
 
   const ageSeconds = Math.floor(Date.now() / 1000) - payload.iat;
   if (ageSeconds < REVALIDATE_AFTER_SECONDS) {
-    return { isSubscriber: true };
+    return { isSubscriber: true, customerId: payload.cid };
   }
 
   try {
@@ -42,9 +44,13 @@ export async function checkSubscriber(
     }
 
     const freshToken = await signSubscriberCookie(payload.cid, env.COOKIE_SIGNING_SECRET);
-    return { isSubscriber: true, setCookieHeader: buildSubscriberSetCookieHeader(freshToken) };
+    return {
+      isSubscriber: true,
+      customerId: payload.cid,
+      setCookieHeader: buildSubscriberSetCookieHeader(freshToken),
+    };
   } catch {
     // Fail open: a D1 outage shouldn't lock out an already-verified subscriber mid-session.
-    return { isSubscriber: true };
+    return { isSubscriber: true, customerId: payload.cid };
   }
 }

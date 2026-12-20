@@ -64,10 +64,11 @@ export default function TermsPage() {
             <section>
               <h2 id="free-tier-and-pro-subscription">Free Tier and Pro Subscription</h2>
               <ul>
-                <li>Both AI tools are usable without an account, up to 5 requests a day each.</li>
+                <li>The AI tools are usable without an account, up to 5 requests a day each.</li>
                 <li>
-                  Pro is a $5/month recurring subscription that raises both limits to 200
-                  requests a day each. It renews automatically each month until cancelled.
+                  Pro is a $5/month recurring subscription that replaces the daily limits with
+                  1,000 requests a month across all AI tools, resetting on the 1st of each month.
+                  It renews automatically each month until cancelled.
                 </li>
                 <li>
                   Billing is handled entirely by Stripe. {appName} never sees or stores your card

@@ -1,5 +1,5 @@
 import type { D1Database } from '../_lib/types';
-import { checkSubscriber } from '../_lib/subscriber';
+import { checkUsage, limitMessage, recordUsage, type UsageCheck } from '../_lib/usage';
 
 interface Env {
   DB: D1Database;
@@ -13,8 +13,6 @@ interface RequestContext {
   env: Env;
 }
 
-const FREE_LIMIT_PER_DAY = 5;
-const SUBSCRIBER_LIMIT_PER_DAY = 200;
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_MESSAGES = 20;
 const DEFAULT_MODEL = 'claude-sonnet-5';
@@ -30,14 +28,6 @@ function json(body: unknown, status: number, extraHeaders?: HeadersInit): Respon
     for (const [key, value] of new Headers(extraHeaders)) headers.append(key, value);
   }
   return new Response(JSON.stringify(body), { status, headers });
-}
-
-async function hashClientId(ip: string): Promise<string> {
-  const data = new TextEncoder().encode(ip);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
 }
 
 function isValidMessage(value: unknown): value is ChatMessage {
@@ -73,36 +63,16 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
     return json({ error: 'Invalid message in conversation.' }, 400);
   }
 
-  const subscriber = await checkSubscriber(request, env);
-  const setCookieHeader = subscriber.setCookieHeader
-    ? { 'Set-Cookie': subscriber.setCookieHeader }
-    : undefined;
-  const limit = subscriber.isSubscriber ? SUBSCRIBER_LIMIT_PER_DAY : FREE_LIMIT_PER_DAY;
-
-  const clientId = await hashClientId(request.headers.get('CF-Connecting-IP') ?? 'unknown');
-
-  let usedToday = 0;
+  let usage: UsageCheck;
   try {
-    const row = await env.DB.prepare(
-      `SELECT COUNT(*) AS count FROM ask_ai_usage WHERE client_id = ? AND created_at >= datetime('now', '-1 day')`,
-    )
-      .bind(clientId)
-      .first<{ count: number }>();
-    usedToday = row?.count ?? 0;
+    usage = await checkUsage(request, env, 'ask_ai_usage');
   } catch {
-    return json({ error: 'Something went wrong. Please try again.' }, 500, setCookieHeader);
+    return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
+  const { setCookieHeader } = usage;
 
-  if (usedToday >= limit) {
-    return json(
-      {
-        error: subscriber.isSubscriber
-          ? `You've used all ${limit} questions for today. Try again tomorrow.`
-          : `You've used all ${limit} free questions for today. Upgrade for more, or try again tomorrow.`,
-      },
-      429,
-      setCookieHeader,
-    );
+  if (usage.used >= usage.limit) {
+    return json({ error: limitMessage(usage, 'questions') }, 429, setCookieHeader);
   }
 
   const systemPrompt = `You are a concise Power BI expert helping a user who is reading the pbidocs.com documentation page titled "${pageTitle}". Keep answers short, practical, and specific to Power BI, DAX, and Power Query. Use backticks for formulas and function names.`;
@@ -146,17 +116,13 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
     return json({ error: 'Something went wrong. Please try again.' }, 500, setCookieHeader);
   }
 
-  try {
-    await env.DB.prepare('INSERT INTO ask_ai_usage (client_id) VALUES (?)').bind(clientId).run();
-  } catch {
-    // Non-fatal — the reply is still returned even if usage logging fails.
-  }
+  await recordUsage(env, 'ask_ai_usage', usage.clientId);
 
   return json(
     {
       reply,
-      remaining: Math.max(0, limit - usedToday - 1),
-      isSubscriber: subscriber.isSubscriber,
+      remaining: Math.max(0, usage.limit - usage.used - 1),
+      isSubscriber: usage.isSubscriber,
     },
     200,
     setCookieHeader,

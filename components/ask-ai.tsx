@@ -23,7 +23,7 @@ function quickQuestions(pageTitle: string): string[] {
   ];
 }
 
-function renderContent(content: string) {
+export function renderContent(content: string) {
   const parts = content.split(/(```[\s\S]*?```)/g);
   return parts.map((part, i) => {
     if (part.startsWith('```')) {
