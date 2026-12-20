@@ -51,7 +51,7 @@ function ToolLink({ tool }: { tool: Tool }) {
   );
 }
 
-const PANEL_WIDTH: Record<string, number> = { tools: 1008, more: 240 };
+const PANEL_WIDTH: Record<string, number> = { tools: 1072, more: 240 };
 const EDGE = 16;
 
 function ToolsPanel() {
@@ -62,7 +62,7 @@ function ToolsPanel() {
     { heading: 'Quality & reliability', items: tools.filter((t) => t.group === 'engineering' && t.area !== 'project') },
   ];
   return (
-    <div className="grid w-[min(63rem,calc(100vw-2rem))] grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_14rem]">
+    <div className="grid w-[min(67rem,calc(100vw-2rem))] grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_14rem]">
       {columns.map((col) => (
         <div key={col.heading} className="p-4">
           <p className={headingClass}>{col.heading}</p>
