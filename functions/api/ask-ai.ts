@@ -88,13 +88,16 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
       },
       body: JSON.stringify({
         model: env.ANTHROPIC_MODEL ?? DEFAULT_MODEL,
-        max_tokens: 600,
+        // Room for the model's thinking as well as the answer: only tokens used are billed.
+        // The system prompt keeps answers short.
+        max_tokens: 2000,
         system: systemPrompt,
         messages,
       }),
     });
 
     if (!res.ok) {
+      console.error('ask-ai: Anthropic API', res.status, (await res.text()).slice(0, 300));
       return json(
         { error: 'Ask AI is temporarily unavailable. Please try again shortly.' },
         500,

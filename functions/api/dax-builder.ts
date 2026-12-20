@@ -117,13 +117,15 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
       },
       body: JSON.stringify({
         model: env.ANTHROPIC_MODEL ?? DEFAULT_MODEL,
-        max_tokens: 800,
+        // Room for the model's thinking as well as the answer: only tokens used are billed.
+        max_tokens: 3000,
         system: resolvedMode === 'm' ? M_SYSTEM_PROMPT : DAX_SYSTEM_PROMPT,
         messages: [{ role: 'user', content: trimmedPrompt }],
       }),
     });
 
     if (!res.ok) {
+      console.error('dax-builder: Anthropic API', res.status, (await res.text()).slice(0, 300));
       return json(
         { error: 'The formula builder is temporarily unavailable. Please try again shortly.' },
         500,
@@ -131,9 +133,17 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
       );
     }
 
-    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
+    const data = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
     const text = data.content?.find((block) => block.type === 'text')?.text ?? '';
-    result = JSON.parse(text) as BuilderResult;
+    // Tolerate a code fence or a stray sentence around the JSON object.
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    try {
+      result = JSON.parse(start >= 0 && end > start ? text.slice(start, end + 1) : text) as BuilderResult;
+    } catch (err) {
+      console.error('dax-builder: unparseable reply', data.stop_reason, text.slice(0, 300));
+      throw err;
+    }
   } catch {
     return json(
       { error: 'The formula builder is temporarily unavailable. Please try again shortly.' },
