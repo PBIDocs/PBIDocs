@@ -36,11 +36,13 @@ export function renderContent(content: string) {
     }
     return (
       <span key={i} className="whitespace-pre-wrap">
-        {part.split(/(`[^`]+`)/g).map((segment, j) =>
+        {part.split(/(`[^`]+`|\*\*[^*\n]+\*\*)/g).map((segment, j) =>
           segment.startsWith('`') && segment.endsWith('`') ? (
             <code key={j} className="rounded bg-fd-secondary px-1 py-0.5 text-[0.85em]">
               {segment.slice(1, -1)}
             </code>
+          ) : segment.startsWith('**') && segment.endsWith('**') && segment.length > 4 ? (
+            <strong key={j}>{segment.slice(2, -2)}</strong>
           ) : (
             <span key={j}>{segment}</span>
           ),
