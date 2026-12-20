@@ -12,6 +12,17 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-20',
+    entries: [
+      <>
+        Two new DAX patterns: <Link href="/docs/dax-patterns/week-calculations">Week-Based Calculations</Link>{' '}
+        (previous week, week to date, and the same week last year, since classic time intelligence has no week interval)
+        and <Link href="/docs/dax-patterns/related-distinct-count">Related Distinct Count</Link> (how many categories
+        actually sold, not how many exist).
+      </>,
+    ],
+  },
+  {
     date: '2026-12-19',
     entries: [
       <>

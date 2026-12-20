@@ -1,0 +1,116 @@
+---
+title: "Related Distinct Count"
+description: "Count how many categories, cities, or brands actually had sales in the current selection with DAX. Why DISTINCTCOUNT on a dimension column shows every value, and how CALCULATE with the fact table or SUMMARIZE fixes it."
+---
+
+# Related Distinct Count
+
+"How many product categories did we sell in January?" sounds like `DISTINCTCOUNT(Product[Category])`. But that counts the categories in the **Product table**, and a month filter on the date table never reaches Product. Every month shows every category.
+
+To count only the values that have sales, filter the dimension **through the fact table**.
+
+<DaxExample
+  name="Categories Sold"
+  formula="CALCULATE(DISTINCTCOUNT(Product[Category]), Sales)"
+  highlights={[{ text: 'DISTINCTCOUNT(Product[Category])', badge: '1' }, { text: 'Sales', badge: '2' }]}
+  title="Table visual by month"
+  columns={['Month', 'DISTINCTCOUNT(Product[Category])', 'Categories Sold']}
+  rows={[['Jan 2026', 3, 2], ['Feb 2026', 3, 3], ['Mar 2026', 3, 1]]}
+  totalRow={['Total', 3, 3]}
+  inputCols={[1]}
+  resultCol={2}
+  marks={[{ row: 0, col: 1, badge: '3' }, { row: 0, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'what to count', text: 'The distinct categories in the Product table.' },
+    { badge: '2', label: 'table filter', text: 'Sales, as filtered by the month. Filtering by a table filters every column related to it, so only products with sales rows remain.' },
+    { badge: '3', label: 'without it', text: 'The month filters Date and Sales, but not Product. All three categories are counted every month.' },
+    { badge: '✓', label: 'result', text: 'January sold Bikes and Helmets: 2.' },
+  ]}
+/>
+
+---
+
+## The Example
+
+Three categories in the Product table: Bikes, Helmets, and Gloves. Date and Product are both related one-to-many to Sales. January sold Bikes and Helmets, February all three, March only Bikes.
+
+---
+
+## Why the Plain Count Is Wrong
+
+Filters flow from the "one" side of a relationship to the "many" side: Date filters Sales, and Product filters Sales. Nothing flows from Sales back to Product. So in January's row:
+
+- `DISTINCTCOUNT(Sales[ProductKey])` counts products with **sales rows** in January. That's right, because it counts a Sales column.
+- `DISTINCTCOUNT(Product[Category])` counts categories in the **Product table**, which January doesn't filter. That's 3.
+
+Counting a column of the fact table works directly. Counting a column of a dimension needs one of the fixes below.
+
+---
+
+## Fix 1: CALCULATE With the Fact Table
+
+```dax lineNumbers
+Categories Sold =
+CALCULATE(
+    DISTINCTCOUNT(Product[Category]),
+    Sales
+)
+```
+
+Using the `Sales` table as a filter applies the Sales rows that are visible, and with them every column they relate to, including Product's. Only products that have a sales row in the current filter remain, and their categories are counted.
+
+---
+
+## Fix 2: SUMMARIZE
+
+```dax lineNumbers
+Categories Sold =
+COUNTROWS(
+    SUMMARIZE(Sales, Product[Category])
+)
+```
+
+[SUMMARIZE](/docs/dax/summarize) groups the visible Sales rows by category: one row per category that was sold. `COUNTROWS` counts them. Both fixes give the same answer.
+
+### More Than One Column
+
+The same shape counts combinations, such as how many category-and-region pairs were sold:
+
+```dax lineNumbers
+Category Region Pairs Sold =
+COUNTROWS(
+    SUMMARIZE(Sales, Product[Category], Store[Region])
+)
+```
+
+---
+
+## Why Not a Bidirectional Relationship?
+
+Setting the Product–Sales relationship to filter in **both** directions also makes the plain `DISTINCTCOUNT(Product[Category])` work. But it changes every visual in the model: slicers on Product start showing only products with sales, and filters can reach other tables in ways that are hard to predict. Keep the relationship single-direction and put the logic in the measure. If you need it in one measure only, use [CROSSFILTER](/docs/dax/crossfilter) inside it.
+
+---
+
+## Common Mistakes
+
+### Counting a Dimension Column Directly
+
+`DISTINCTCOUNT(Customer[City])` counts every city in the Customer table, not the cities with sales. Filter through Sales.
+
+### Forgetting Blank Products
+
+Sales rows whose `ProductKey` doesn't match any product are grouped under a blank Product row. `SUMMARIZE(Sales, Product[Category])` then includes a blank category, and the count goes up by one. Fix the missing keys, or exclude the blank. See [VALUES vs. DISTINCT](/docs/dax/values-distinct).
+
+### Using COUNTROWS(Product)
+
+`COUNTROWS(Product)` is the number of products in the table, sold or not. For "products sold", use `DISTINCTCOUNT(Sales[ProductKey])`.
+
+---
+
+## Next Steps
+
+- [DISTINCTCOUNT](/docs/dax/distinctcount)
+- [SUMMARIZE](/docs/dax/summarize)
+- [CROSSFILTER](/docs/dax/crossfilter)
+- [Relationships](/docs/modeling/relationships)
+- [Basket Analysis](/docs/dax-patterns/basket-analysis)
