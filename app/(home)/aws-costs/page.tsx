@@ -204,6 +204,10 @@ export default function AwsCostsPage() {
           <Link href="/blog/aws-costs-in-power-bi" className="text-fd-primary hover:underline">
             How to get AWS costs into Power BI
           </Link>
+          . Want a quick look first? Drop an export into the free{' '}
+          <Link href="/tools/aws-bill-check?utm_source=pbidocs&utm_medium=aws-costs" className="text-fd-primary hover:underline">
+            AWS Bill Check
+          </Link>
           .
         </p>
         <AwsCostsSignup />

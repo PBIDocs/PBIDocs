@@ -12,6 +12,7 @@ import { __iconNode as gauge } from 'lucide-react/dist/esm/icons/gauge.mjs';
 import { __iconNode as grid3x3 } from 'lucide-react/dist/esm/icons/grid-3x3.mjs';
 import { __iconNode as hash } from 'lucide-react/dist/esm/icons/hash.mjs';
 import { __iconNode as listChecks } from 'lucide-react/dist/esm/icons/list-checks.mjs';
+import { __iconNode as receipt } from 'lucide-react/dist/esm/icons/receipt.mjs';
 import { __iconNode as slidersHorizontal } from 'lucide-react/dist/esm/icons/sliders-horizontal.mjs';
 import { __iconNode as shieldAlert } from 'lucide-react/dist/esm/icons/shield-alert.mjs';
 import { __iconNode as sparkles } from 'lucide-react/dist/esm/icons/sparkles.mjs';
@@ -43,6 +44,7 @@ const ICONS: Record<string, [string, Record<string, string>][]> = {
   hash,
   'heart-pulse': heartPulse,
   'list-checks': listChecks,
+  receipt,
   'shield-alert': shieldAlert,
   'sliders-horizontal': slidersHorizontal,
   sparkles,

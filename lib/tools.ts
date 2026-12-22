@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, ChartSpline, ClipboardList, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, ChartSpline, ClipboardList, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, Receipt, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
 
 // Shared by the /tools hub, the homepage tools section, and the nav's Tools menu.
 export interface Tool {
@@ -36,6 +36,16 @@ export const tools: Tool[] = [
     badge: 'Free · AI review optional',
     icon: HeartPulse,
     iconName: 'heart-pulse',
+  },
+  {
+    href: '/tools/aws-bill-check',
+    group: 'model',
+    title: 'AWS Bill Check',
+    description:
+      'Drop in an AWS FOCUS or Cost and Usage Report export to see spend by service, account, region and tag, what changed since last month, and how much has no owner. Runs in your browser.',
+    badge: 'Free · unlimited',
+    icon: Receipt,
+    iconName: 'receipt',
   },
   {
     href: '/tools/dax-syntax-checker',
