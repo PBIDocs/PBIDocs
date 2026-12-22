@@ -1,10 +1,11 @@
 // The AWS-costs-in-Power-BI test: a landing page (/aws-costs) that measures
 // interest before the template is built.
 //
-// Pre-orders: paste a Stripe Payment Link below (create it in the Stripe
-// dashboard at the early-bird price; set "After payment" to redirect to
-// https://pbidocs.com/aws-costs?preordered=1). While it's empty, the pre-order
-// button opens an email to CONTACT_EMAIL instead.
+// Pre-orders: a Stripe Payment Link at the early-bird price (product
+// "AWS Costs Power BI Template (early-bird pre-order)"). After payment, Stripe
+// shows its own confirmation page with a custom message, so there's no thanks
+// page here. If the link is emptied, the button opens an email to CONTACT_EMAIL.
+// Pre-orders show up in Stripe under Payments.
 //
 // Email sign-ups go to the askstack Worker's waitlist with source
 // WAITLIST_SOURCE. To count them:
@@ -13,7 +14,7 @@
 
 import { CONTACT_EMAIL } from './model-review';
 
-export const AWS_PREORDER_LINK = '';
+export const AWS_PREORDER_LINK = 'https://buy.stripe.com/bJecN7eh675T1TZ2vnejK01';
 
 export const AWS_TEMPLATE_PRICE = '$99';
 export const AWS_EARLY_BIRD_PRICE = '$49';
