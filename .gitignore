@@ -21,6 +21,11 @@ yarn-debug.log*
 yarn-error.log*
 
 # others
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
 .env*.local
 .vercel
 next-env.d.ts
