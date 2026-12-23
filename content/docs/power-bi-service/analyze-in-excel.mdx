@@ -1,0 +1,106 @@
+---
+title: "Analyze in Excel"
+description: Connect Excel to a Power BI semantic model with Analyze in Excel or Get Data from Power BI, and build PivotTables on live data. Covers Build permission, why only measures go in Values, RLS, refresh, the 500,000-row live export, and common errors.
+---
+
+# Analyze in Excel
+
+Many people still want their numbers in Excel. **Analyze in Excel** gives them a PivotTable **connected live** to the published semantic model, instead of a pasted copy that goes stale. Every measure, relationship, and row-level security rule in the model still applies.
+
+```text
+Power BI semantic model  ──live connection──►  Excel PivotTable
+measures, relationships, RLS                   drag fields, refresh anytime
+```
+
+---
+
+## Three Ways to Connect
+
+**From the Power BI service**
+- In a report: **Export → Analyze in Excel**.
+- In a workspace: the semantic model's **More options (...) → Analyze in Excel**.
+
+Power BI creates a workbook connected to the model, and saves it to your OneDrive for work or school, or downloads it if you don't have one. Open it and select **Yes** when Excel asks to enable queries.
+
+**From Excel**
+- **Insert → PivotTable → From Power BI**, or **Data → Get Data → From Power Platform → From Power BI**. Pick the semantic model, and Excel inserts a connected PivotTable.
+
+**From a visual**
+- A visual's **More options (...) → Export data → Summarized data**, and choose **Excel with live connection**. You get a connected table with the visual's fields and filters, up to 500,000 rows.
+
+Analyze in Excel works in Excel for the desktop and Excel for the web. On a Mac, use Excel for the web.
+
+---
+
+## What You Need
+
+- **Build permission** on the semantic model, or at least the **Contributor** role in its workspace.
+- A Power BI license: Pro or Premium Per User. With a free license, only for models in My workspace or on a Premium or Fabric F64-or-larger capacity.
+- The Power BI admin setting that lets users work with semantic models in Excel using a live connection must be enabled.
+
+People outside your organization's tenant can't use it, even if a report is shared with them.
+
+---
+
+## Only Measures Go in Values
+
+In a normal PivotTable, you drag a column into **Values** and Excel sums it. In a PivotTable connected to a semantic model, the **Values** area only accepts **measures**. A numeric column like `Sales[Amount]` shows up in the field list, but it can only go on rows, columns, or filters.
+
+So a model built for Excel users needs **explicit measures** for everything they'll want to total:
+
+```dax lineNumbers
+Total Sales = SUM(Sales[Amount])
+
+Order Count = DISTINCTCOUNT(Sales[OrderNumber])
+```
+
+Good measure names, display folders, and descriptions matter even more here, because Excel users see the field list, not your report. See [Measures](/docs/dax/measures).
+
+---
+
+## Security and Refresh
+
+- **Row-level and object-level security apply.** A user in the "North" role sees only North's numbers in Excel too. See [Row-Level Security](/docs/power-bi-service/security).
+- **Refresh in Excel** (**Data → Refresh All**) re-runs the PivotTable's queries against the model. It shows whatever the model holds now. To get newer source data, the semantic model itself must be [refreshed](/docs/power-bi-service/refresh) in the service.
+- The workbook keeps the sensitivity label and endorsement of the model it connects to.
+
+---
+
+## Limits
+
+- Results larger than about 2 GB return an error.
+- Live-connected exports from a visual are capped at 500,000 rows.
+- Hierarchies show up in the PivotTable only for Import-mode models.
+- Models that are themselves live connections to Azure Analysis Services or SQL Server Analysis Services can't be used.
+
+Recent Excel builds connect through the semantic model's **XMLA endpoint**, which handles long-running queries better than the older Analyze in Excel connection. Keep Excel updated, and if you're an admin, allow at least read access on the XMLA endpoint.
+
+---
+
+## Common Mistakes
+
+### Dragging a Column Into Values
+
+It won't drop there. Create a measure in the model, republish, and refresh the field list.
+
+### Expecting Refresh to Fetch New Source Data
+
+Refresh in Excel reads the model. If the model was last refreshed yesterday, so is the PivotTable.
+
+### Sharing the Workbook With Someone Without Access
+
+The workbook holds a connection, not the data. A colleague without Build permission on the model sees an error when they refresh. Share the model, or the report with Build permission, too.
+
+### Exporting to a Static File Instead
+
+**Export data** to a plain `.xlsx` or `.csv` copies the numbers once. For anything that's updated regularly, use a connected PivotTable so it can be refreshed.
+
+---
+
+## Next Steps
+
+- [Measures](/docs/dax/measures)
+- [Sharing and Permissions](/docs/power-bi-service/sharing-and-permissions)
+- [Row-Level Security](/docs/power-bi-service/security)
+- [Paginated Reports](/docs/power-bi-service/paginated-reports)
+- [Report Delivery](/docs/power-bi-service/report-delivery)

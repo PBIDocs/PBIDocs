@@ -23,6 +23,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         New guide: <Link href="/docs/modeling/external-tools">External Tools</Link>. DAX Studio&apos;s Server Timings and
         View Metrics, Tabular Editor for bulk edits, and Microsoft&apos;s Best Practice Analyzer rules.
       </>,
+      <>
+        New guides: <Link href="/docs/power-bi-service/paginated-reports">Paginated Reports</Link> (when a report needs
+        pages, Report Builder, licensing, and exports) and{' '}
+        <Link href="/docs/power-bi-service/analyze-in-excel">Analyze in Excel</Link> (live PivotTables, Build permission,
+        and why only measures go in Values).
+      </>,
     ],
   },
   {

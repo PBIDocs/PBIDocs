@@ -1,0 +1,108 @@
+---
+title: "Paginated Reports"
+description: When to use a Power BI paginated report instead of a regular report, how to build one in Power BI Report Builder on a semantic model, licensing, export formats, and the invoice-style layouts they're designed for.
+---
+
+# Paginated Reports
+
+A regular Power BI report is built for **exploring**: one screen, slicers, cross-filtering, drill down. A **paginated report** is built for **printing**: every row, laid out exactly, across as many pages as it takes.
+
+```text
+Power BI report                     Paginated report (.rdl)
+┌──────────────────────┐            ┌──────────┐┌──────────┐┌──────────┐
+│ KPIs   slicer        │            │ Invoice  ││ Invoice  ││ Invoice  │
+│ chart     chart      │            │ #1001    ││ #1002    ││ #1003    │
+│ table (scrolls)      │            │ lines... ││ lines... ││ lines... │
+└──────────────────────┘            └──────────┘└──────────┘└──────────┘
+one interactive page                page 1      page 2      ... page 563
+```
+
+A table in a paginated report never scrolls or gets cut off. It continues onto the next page, with headers repeated.
+
+---
+
+## When to Use Which
+
+Microsoft's guidance comes down to one question: **will it be printed, or saved as a PDF?**
+
+| Use a paginated report when | Use a Power BI report when |
+|---|---|
+| It must print or export cleanly, page by page | People explore it on screen |
+| A table can run to thousands of rows, all needed | A summary and drill down are enough |
+| The layout is fixed: invoices, statements, packing lists | The layout is a dashboard of visuals |
+| One page per customer, order, or employee | One page for everyone, filtered by slicers |
+| You're moving existing SSRS reports | You're building something new and analytical |
+
+Typical paginated reports: invoices, account statements, regulatory filings, inventory listings, and operational reports that are emailed as a PDF every morning.
+
+---
+
+## Building One: Power BI Report Builder
+
+Paginated reports are authored in **Power BI Report Builder**, a free desktop tool from the Microsoft Download Center. It's a separate application from Power BI Desktop, and it saves `.rdl` files.
+
+The basic steps:
+
+1. **Data source**: connect to a Power BI semantic model in a workspace, or a source such as Azure SQL Database, SQL Server through a gateway, Oracle, or Teradata.
+2. **Dataset**: the query that returns the rows. For a semantic model, the query designer builds a DAX query: drag in columns and measures.
+3. **Layout**: add a **table**, **matrix**, or **list**, plus headers, footers, page numbers, and images. Set the page size and margins.
+4. **Parameters**: let the reader pick a date range or customer before the report runs.
+5. **Publish** to a workspace in the Power BI service.
+
+A paginated report has **no model of its own**. It runs its query against the source each time it's viewed, so the model or the database does the heavy lifting.
+
+### One Page per Invoice
+
+A **list** grouped by invoice number, with a page break between groups, gives one page per invoice. Inside the list, a table shows that invoice's lines, and the header shows the customer and the date. With 563 invoices, the report has 563 pages.
+
+---
+
+## Licensing
+
+Paginated reports use the same licenses as regular reports:
+
+| License | Can publish to |
+|---|---|
+| Free | My workspace |
+| Pro or Premium Per User | Other workspaces, with at least the Contributor role |
+
+To use a semantic model as the data source, you also need **Build** permission on it. Paginated reports have memory limits that depend on the license type, and exports to PDF or Excel count against them.
+
+---
+
+## Exporting and Subscriptions
+
+Readers can export a paginated report to **PDF** (including accessible PDF), **Excel**, **Word**, **PowerPoint**, **CSV**, **XML**, and **MHTML**. Each export keeps the page layout, which is the point of a paginated report.
+
+**Email subscriptions** can send it on a schedule, for example a PDF attachment every Monday. To control what readers of regular reports can export, see [Export Settings](/docs/power-bi-service/report-delivery#export-settings).
+
+---
+
+## Moving From SSRS
+
+Existing SQL Server Reporting Services reports are also `.rdl` files, and many can be published as paginated reports. A few SSRS features aren't supported, such as shared data sources and shared datasets (`.rds` and `.rsd` files), data-driven subscriptions, and document maps. Microsoft recommends rebuilding the **analytical** SSRS reports as Power BI reports, and moving only the ones that really need pages.
+
+---
+
+## Common Mistakes
+
+### A Paginated Report for Exploration
+
+Paginated reports have parameters, not slicers and cross-filtering. If people want to click around, build a Power BI report and offer a paginated report for the printable version.
+
+### Exporting a Power BI Report to PDF Instead
+
+Exporting a regular report to PDF prints what's on screen, so long tables are cut off at the visual's edge. If the PDF must contain every row, it needs a paginated report.
+
+### Huge Exports
+
+A very large export, such as every sales line for several years, can hit the memory limit. Filter with a parameter, or give the user the data in Excel another way: see [Analyze in Excel](/docs/power-bi-service/analyze-in-excel).
+
+---
+
+## Next Steps
+
+- [Report Delivery](/docs/power-bi-service/report-delivery)
+- [Analyze in Excel](/docs/power-bi-service/analyze-in-excel)
+- [Sharing and Permissions](/docs/power-bi-service/sharing-and-permissions)
+- [Workspaces](/docs/power-bi-service/workspaces)

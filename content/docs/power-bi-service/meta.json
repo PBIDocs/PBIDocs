@@ -10,6 +10,8 @@
     "deployment-pipelines",
     "security",
     "sharing-and-permissions",
-    "report-delivery"
+    "report-delivery",
+    "paginated-reports",
+    "analyze-in-excel"
   ]
 }
