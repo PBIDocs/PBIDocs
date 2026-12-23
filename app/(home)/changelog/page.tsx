@@ -29,6 +29,10 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         <Link href="/docs/power-bi-service/analyze-in-excel">Analyze in Excel</Link> (live PivotTables, Build permission,
         and why only measures go in Values).
       </>,
+      <>
+        New: a <Link href="/docs/getting-started/glossary">Power BI Glossary</Link> with plain-English definitions of
+        about 60 terms, each linked to the page that covers it.
+      </>,
     ],
   },
   {

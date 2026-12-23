@@ -1,0 +1,178 @@
+---
+title: "Power BI Glossary"
+description: Plain-English definitions of the Power BI terms you'll meet in Desktop, the Service, DAX, Power Query, and Fabric, from aggregation to XMLA endpoint, each linked to the page that explains it in depth.
+---
+
+# Power BI Glossary
+
+Short definitions of the terms used across Power BI and these docs. Each one links to the page that covers it properly.
+
+---
+
+## A
+
+**Aggregation table.** A smaller, pre-summarized copy of a large table, such as sales by day and product instead of every order line. Power BI answers summary queries from it and only goes to the detail table when it has to. See [Aggregations](/docs/modeling/aggregations).
+
+**App.** A packaged, read-only version of a workspace's reports, shared with a wide audience. Readers see the app, not the workspace where the content is built. See [Workspaces](/docs/power-bi-service/workspaces).
+
+**Auto date/time.** A Desktop setting that creates a hidden date table for every date column. Convenient for a first report, but it bloats the model; most models turn it off and use one date table. See [Auto Date/Time](/docs/modeling/auto-date-time).
+
+---
+
+## B
+
+**BLANK.** DAX's "no value". It's not the same as zero, although `BLANK() = 0` is TRUE. See [Blank vs. Zero](/docs/dax/blank-vs-zero).
+
+**Bookmark.** A saved state of a report page, such as filters, visibility, and selected visuals, that a button can switch to. See [Bookmarks](/docs/visuals/bookmarks).
+
+**Build permission.** Permission to create new reports, Excel PivotTables, and queries on a semantic model, beyond viewing existing reports. See [Sharing and Permissions](/docs/power-bi-service/sharing-and-permissions#semantic-model-permissions).
+
+---
+
+## C
+
+**Calculated column.** A column added to a table with a DAX formula, calculated once per row at refresh and stored in the model. See [Calculated Columns](/docs/dax/calculated-columns).
+
+**Calculated table.** A table created with a DAX formula, such as a date table, calculated at refresh. See [Calculated Tables](/docs/dax/calculated-tables).
+
+**Calculation group.** A set of reusable calculations, such as YTD, prior year, and growth %, that apply to any measure, instead of writing each variant for every measure. See [Calculation Groups](/docs/modeling/calculation-groups).
+
+**Capacity.** The dedicated compute behind Premium and Fabric workspaces, sized by SKU such as F64. It decides model size limits, refresh limits, and which features are available. See [Fabric Capacity](/docs/fabric/capacity).
+
+**Cardinality.** Either the type of a relationship (one-to-many, many-to-many, one-to-one) or the number of distinct values in a column. High-cardinality columns take the most memory. See [Relationships](/docs/modeling/relationships) and [Model Size](/docs/modeling/model-size).
+
+**Composite model.** A model that mixes storage modes, such as Import tables with DirectQuery tables, or that connects to another published semantic model. See [Composite Models](/docs/modeling/composite-models).
+
+**Context transition.** What happens when a measure or `CALCULATE` is evaluated inside a row context: the current row becomes a filter. It's why a measure inside `SUMX` gives a different result per row. See [Row Context](/docs/dax/row-context).
+
+**Cross-filter direction.** Which way a relationship passes filters: single (from the "one" side to the "many" side) or both. Both directions is sometimes needed but can make filters hard to predict. See [Relationships](/docs/modeling/relationships) and [CROSSFILTER](/docs/dax/crossfilter).
+
+---
+
+## D
+
+**Dashboard.** A single page in the Power BI service made of tiles pinned from one or more reports. Not the same as a report page. See [Dashboards](/docs/power-bi-service/dashboards).
+
+**Dataflow.** Power Query transformations that run in the Power BI service and store their results, so several semantic models can reuse the same cleaned data. See [Dataflows](/docs/power-bi-service/dataflows).
+
+**Date table.** A table with one row per date, marked as the model's date table, that time intelligence functions rely on. See [Date Tables](/docs/modeling/date-tables).
+
+**DAX.** Data Analysis Expressions, the formula language for measures, calculated columns, and calculated tables. See [Introduction to DAX](/docs/dax/introduction).
+
+**Deployment pipeline.** A Service feature that copies content from a development workspace to test and production, with rules to switch data sources at each stage. See [Deployment Pipelines](/docs/power-bi-service/deployment-pipelines).
+
+**Dimension table.** A table that describes things: products, customers, dates. Its columns are used to slice and filter. See [Dimension Tables](/docs/modeling/dimension-tables).
+
+**Direct Lake.** A Fabric storage mode that reads Delta tables in OneLake directly, without importing a copy or querying a database. See [Direct Lake](/docs/fabric/direct-lake).
+
+**DirectQuery.** A storage mode where the model stores no data and sends every query to the source database. See [Storage Modes](/docs/modeling/storage-modes).
+
+**Drillthrough.** Right-clicking a data point to jump to a detail page filtered to it. See [Drillthrough](/docs/visuals/drillthrough).
+
+---
+
+## E – F
+
+**External tools.** Separate applications, such as DAX Studio and Tabular Editor, launched from Desktop's External Tools ribbon. See [External Tools](/docs/modeling/external-tools).
+
+**Fact table.** A table of events or transactions, such as sales lines, with numbers to add up and keys to dimensions. See [Fact Tables](/docs/modeling/fact-tables).
+
+**Field parameter.** A slicer that lets readers choose which measure or column a visual shows. See [Field Parameters](/docs/visuals/field-parameters).
+
+**Filter context.** The set of filters in effect when a measure is evaluated: from the visual's rows and columns, slicers, and filters. Every measure result depends on it. See [Filter Context](/docs/dax/filter-context).
+
+---
+
+## G – I
+
+**Gateway.** Software installed on a server in your network that lets the Power BI service refresh from on-premises sources. See [Gateways](/docs/governance/gateway-refresh).
+
+**Import mode.** The default storage mode: data is loaded into the model, compressed, and refreshed on a schedule. Fastest for queries. See [Storage Modes](/docs/modeling/storage-modes).
+
+**Incremental refresh.** A refresh policy that splits a large table into date partitions and reloads only the recent ones. See [Incremental Refresh](/docs/power-bi-service/incremental-refresh).
+
+**Iterator.** A DAX function that evaluates an expression once per row of a table, then aggregates the results: `SUMX`, `AVERAGEX`, `MAXX`. See [Iterators](/docs/dax/iterator).
+
+---
+
+## L – M
+
+**Lakehouse.** A Fabric item that stores files and Delta tables in OneLake, for data engineering with Spark and SQL. See [Lakehouse](/docs/fabric/lakehouse).
+
+**M.** The formula language behind Power Query. Every step in the Power Query editor is an M expression. See [The M Language](/docs/power-query/m-language).
+
+**Many-to-many relationship.** A relationship where neither side has unique values. Often better modeled with a bridge table. See [Many-to-Many](/docs/modeling/many-to-many) and [Bridge Tables](/docs/modeling/bridge-tables).
+
+**Measure.** A DAX calculation evaluated at query time in the current filter context, such as `Total Sales`. Unlike a calculated column, it's not stored. See [Measures](/docs/dax/measures).
+
+---
+
+## O – P
+
+**OneLake.** Fabric's single storage layer for the whole organization, where lakehouses and warehouses keep their data. See [OneLake](/docs/fabric/onelake).
+
+**Paginated report.** A fixed-layout report built in Power BI Report Builder for printing and PDFs, running to as many pages as the data needs. See [Paginated Reports](/docs/power-bi-service/paginated-reports).
+
+**PBIP.** A Power BI Project: a report saved as a folder of text files instead of one `.pbix`, so it can be tracked in Git. See [Power BI Projects & Git](/docs/governance/power-bi-projects-git).
+
+**PBIX.** The single-file format Power BI Desktop saves by default, containing the report, the model, and the data.
+
+**Performance Analyzer.** A Desktop pane that times each visual on a page and splits it into DAX query, visual display, and other time. See [Performance Analyzer](/docs/visuals/performance-analyzer).
+
+**Power Query.** The data preparation tool in Power BI and Excel: connect to sources, clean and shape data, and load it. See [Introduction to Power Query](/docs/power-query/introduction).
+
+---
+
+## Q – R
+
+**Query folding.** Power Query translating its steps into the source's own query language, such as SQL, so the database does the work. See [Query Folding](/docs/power-query/query-folding).
+
+**Referential integrity.** Every key in the fact table having a matching row in the dimension. When it doesn't, a blank row appears in slicers and visuals. See [Referential Integrity](/docs/modeling/referential-integrity).
+
+**Relationship.** A link between two tables on a key column, which lets filters flow from one table to another. See [Relationships](/docs/modeling/relationships).
+
+**Report.** One or more pages of visuals built on a semantic model, in Desktop or the Service.
+
+**Row context.** The "current row" when DAX evaluates a calculated column or an iterator. On its own it doesn't filter anything. See [Row Context](/docs/dax/row-context).
+
+**Row-level security (RLS).** Rules that limit which rows each user can see, such as a manager seeing only their region. See [Row-Level Security](/docs/power-bi-service/security).
+
+---
+
+## S
+
+**Semantic model.** The tables, relationships, measures, and security behind reports. Called a **dataset** until 2023. One model can serve many reports.
+
+**Semi-additive measure.** A measure that adds up across some dimensions but not time, such as an inventory balance: you sum it across warehouses but take the last value across months. See [Semi-Additive Measures](/docs/dax-patterns/semi-additive).
+
+**Slicer.** A visual for filtering the page, such as a list of years or a date range. See [Slicers](/docs/visuals/slicers).
+
+**Slowly changing dimension (SCD).** A dimension whose attributes change over time, such as a customer moving region, and how the model keeps the history. See [Slowly Changing Dimensions](/docs/modeling/slowly-changing-dimensions).
+
+**Star schema.** The recommended model shape: fact tables in the middle, related to dimension tables around them. See [Star Schema](/docs/modeling/star-schema).
+
+**Storage mode.** How a table holds its data: Import, DirectQuery, Dual, or Direct Lake. See [Storage Modes](/docs/modeling/storage-modes).
+
+---
+
+## T – X
+
+**Time intelligence.** DAX functions that shift or accumulate dates: year to date, same period last year, rolling 12 months. See [Time Intelligence](/docs/dax/time-intelligence).
+
+**TMDL.** Tabular Model Definition Language: a readable text format for a semantic model, used in Power BI Projects. See [Power BI Projects & Git](/docs/governance/power-bi-projects-git#the-semantic-model-tmdl).
+
+**Variable (VAR).** A named value inside a DAX formula, calculated once and reused. Makes formulas easier to read and often faster. See [Variables](/docs/dax/variables).
+
+**Visual calculation.** A DAX calculation defined on one visual and evaluated over that visual's own rows, such as a running total down a table. See [Visual Calculations](/docs/dax/visual-calculations).
+
+**Workspace.** A container in the Power BI service for reports, semantic models, and other items, with roles that control who can edit. See [Workspaces](/docs/power-bi-service/workspaces).
+
+**XMLA endpoint.** A connection point on Premium and Fabric workspaces that lets tools such as Excel, DAX Studio, and Tabular Editor read, and with write access change, published semantic models.
+
+---
+
+## Next Steps
+
+- [Introduction to Power BI](/docs/getting-started/introduction)
+- [DAX Function Reference](/dax-functions)
+- [Error Finder](/errors): paste an error message, get the fix
