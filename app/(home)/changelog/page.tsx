@@ -12,6 +12,16 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-23',
+    entries: [
+      <>
+        New guide: <Link href="/docs/governance/power-bi-projects-git">Power BI Projects (PBIP) &amp; Git</Link>. Save a
+        report as readable TMDL and PBIR files, review model changes with git diff, and connect a Fabric workspace to Azure
+        DevOps or GitHub.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-20',
     entries: [
       <>

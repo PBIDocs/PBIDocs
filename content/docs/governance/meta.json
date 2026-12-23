@@ -1,5 +1,5 @@
 {
   "title": "Governance",
   "icon": "Shield",
-  "pages": ["rls-matrix", "gateway-refresh", "report-themes"]
+  "pages": ["rls-matrix", "gateway-refresh", "report-themes", "power-bi-projects-git"]
 }

@@ -1,0 +1,162 @@
+---
+title: "Power BI Projects (PBIP) & Git"
+description: Save a Power BI report as a Power BI Project (PBIP) so the model and report become readable text files you can track in Git. Covers the folder structure, TMDL and PBIR, the .gitignore, Fabric Git integration with Azure DevOps or GitHub, and the limits to know.
+---
+
+# Power BI Projects (PBIP) & Git
+
+A `.pbix` file is a single binary file. Git can store it, but it can't show you **what changed**: a new measure and a moved visual look the same, "the file is different". Two people editing it can't merge their work.
+
+A **Power BI Project** saves the same report as a folder of text files instead. The model's tables, measures, and relationships, and the report's pages and visuals, each become readable files. Git can then show the exact lines that changed, keep history, and merge.
+
+```text
+Sales Report.pbix         →    Sales Report/
+(one binary file)              ├── Sales Report.pbip
+                               ├── Sales Report.SemanticModel/
+                               ├── Sales Report.Report/
+                               └── .gitignore
+```
+
+---
+
+## Saving as a Project
+
+In Power BI Desktop, **File → Save as**, and choose **Power BI Project (\*.pbip)** as the file type. Save it into its own folder, ideally a folder that's a Git repository.
+
+Converting back is the same: open the project and **Save as** a `.pbix`. That's the only supported way to convert between the two.
+
+Open the project again by opening the `.pbip` file. It's just a pointer to the report folder.
+
+---
+
+## What's in the Folder
+
+```text
+Sales Report/
+├── Sales Report.pbip                  pointer: open this
+├── .gitignore                         keeps local-only files out of Git
+├── Sales Report.SemanticModel/
+│   ├── definition.pbism
+│   ├── definition/                    the model as TMDL files
+│   │   ├── model.tmdl
+│   │   ├── relationships.tmdl
+│   │   └── tables/
+│   │       ├── Sales.tmdl             columns, measures, partitions
+│   │       └── Date.tmdl
+│   ├── DAXQueries/                    DAX query view tabs
+│   └── .pbi/
+│       ├── cache.abf                  the data (ignored by Git)
+│       └── localSettings.json         your settings only (ignored)
+└── Sales Report.Report/
+    ├── definition.pbir
+    ├── definition/                    the report as PBIR files
+    │   └── pages/ ... visuals/ ...
+    └── StaticResources/               themes, images
+```
+
+### The Semantic Model: TMDL
+
+The model can be saved as **TMDL** (Tabular Model Definition Language): a `definition` folder with one file per table, plus files for relationships and the model. An older format keeps the whole model in one large `model.bim` JSON file. TMDL is far easier to review, because a changed measure shows up as a few changed lines in that table's file:
+
+```text
+table Sales
+
+    measure 'Total Sales' = SUM(Sales[Amount])
+        formatString: #,0
+
+    measure 'Sales LY' =
+            CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+        formatString: #,0
+```
+
+### The Report: PBIR
+
+**PBIR** is the report format, and it's now the default. Each page and each visual is its own JSON file, so moving one visual changes one small file. Older reports saved in the single-file `report.json` format (PBIR-Legacy) are converted to PBIR automatically when you edit and save them. Desktop keeps a backup of the old format for 30 days.
+
+### What Git Ignores
+
+Desktop creates a `.gitignore` when you first save, unless one already exists:
+
+```text
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+```
+
+- `cache.abf` is a local copy of the **data**. It isn't committed, so the repository holds the model's definition, not its rows. A project opened without it has no data until you refresh.
+- `localSettings.json` holds settings for your computer only.
+
+---
+
+## Working With Git on Your Own Computer
+
+With the project in a Git repository, the workflow is ordinary Git, using the command line, VS Code, or GitHub Desktop:
+
+```text
+1. Make changes in Power BI Desktop and save.
+2. Review the changed files:   git status   /   git diff
+3. Stage and commit them:      git add .
+                               git commit -m "Add Sales LY measure"
+4. Push to share:              git push
+```
+
+`git diff` on a TMDL file shows exactly which measure, column, or relationship changed. That's the main reason to use PBIP: a code review of a model change becomes possible.
+
+For two people working at once, use branches and merge as for code. Changes to different tables or different pages usually merge cleanly; two edits to the same measure need resolving by hand.
+
+---
+
+## Fabric Git Integration
+
+A Fabric workspace can be **connected to a Git repository** directly, so the workspace and a branch stay in sync.
+
+| Requirement | Details |
+|---|---|
+| Git providers | Azure DevOps, GitHub, and GitHub Enterprise (cloud only) |
+| Needs | A Fabric capacity, or an existing Power BI Premium capacity |
+| Who connects | A workspace admin |
+| Power BI items | Reports, and semantic models (preview), with some exceptions such as push datasets and live connections to Analysis Services |
+
+To connect: **Workspace settings → Git integration**, choose the provider, sign in, and pick the repository, branch, and folder. Then **Connect and sync**. If either side is empty, content is copied from the other; if both have content, you choose the direction.
+
+After that, the workspace's **Source control** pane has two lists:
+
+- **Changes**: items edited in the workspace. Select them, add a comment, and **Commit** to the branch.
+- **Updates**: commits in the branch that aren't in the workspace yet. **Update all** to bring them in.
+
+A common setup: developers work in PBIP on their own computers and push to a branch; a development workspace connected to that branch updates from it; [deployment pipelines](/docs/power-bi-service/deployment-pipelines) then promote to test and production.
+
+---
+
+## Limits to Know
+
+- **Sensitivity labels aren't supported** with Power BI projects.
+- **Don't edit files by hand** unless they're documented as editable, such as TMDL. Changing files like `report.json` or the diagram layout outside Desktop can stop the project from opening.
+- **Not on OneDrive or SharePoint**: you can't save a PBIP directly there. Use a local folder in a Git repository.
+- **Long paths**: Windows limits paths to 260 characters by default, and deep project folders with long table and page names can hit it. Keep the repository close to the drive root.
+- **Report Server**: PBIP isn't supported in the Power BI Desktop version for Power BI Report Server.
+- **Data isn't versioned**: Git holds the model definition, not the rows. Refresh rebuilds the data.
+
+---
+
+## Common Mistakes
+
+### Committing cache.abf
+
+Without the generated `.gitignore`, the data cache ends up in the repository: large, binary, and possibly sensitive. Check the `.gitignore` before the first commit.
+
+### Saving the PBIX and the PBIP Side by Side
+
+Keep one source of truth. If you also save a `.pbix` copy, changes made in one don't appear in the other.
+
+### Editing TMDL While Desktop Has the Project Open
+
+Desktop doesn't watch the files. Close the project, edit, then reopen, or make the change in Desktop.
+
+---
+
+## Next Steps
+
+- [Deployment Pipelines](/docs/power-bi-service/deployment-pipelines)
+- [Workspaces](/docs/power-bi-service/workspaces)
+- [Calculation Groups](/docs/modeling/calculation-groups): often authored in TMDL
+- [User-Defined Functions](/docs/dax/user-defined-functions)
