@@ -1,0 +1,137 @@
+---
+title: "External Tools: DAX Studio, Tabular Editor & Best Practice Analyzer"
+description: The free tools Power BI developers add to Desktop's External Tools ribbon. Use DAX Studio to time a slow query and size up a model, Tabular Editor to edit many measures at once, and Best Practice Analyzer to check a model against Microsoft's rules.
+---
+
+# External Tools
+
+Power BI Desktop does a lot, but three jobs are much easier with a separate tool:
+
+| Job | Tool | Cost |
+|---|---|---|
+| Find out why a DAX query is slow, and what's making the model big | **DAX Studio** | Free, open source |
+| Edit many measures at once, script repetitive changes | **Tabular Editor** | Version 2 free (MIT license); version 3 paid |
+| Check the model against best-practice rules | **Best Practice Analyzer**, inside Tabular Editor | Free rules from Microsoft |
+
+Installed tools appear on Desktop's **External Tools** ribbon. Selecting one opens it already connected to the model you have open.
+
+---
+
+## How the External Tools Ribbon Works
+
+When you install a tool such as DAX Studio, its installer registers it with Power BI Desktop by adding a small `.pbitool.json` file to:
+
+```text
+C:\Program Files (x86)\Common Files\Microsoft Shared\Power BI Desktop\External Tools
+```
+
+Desktop reads that folder and shows a button for each tool. When you click it, Desktop passes the tool the address of its local model engine and the model's name, so there's nothing to connect by hand. Restart Desktop after installing a tool to see the button.
+
+### What Tools Can Change
+
+Tools can **read** everything in the model, and they can **write** to it: create measures, change format strings, add calculation groups, roles, and translations. Microsoft supports the underlying APIs but not the tools themselves, and changing the model outside Desktop can cause unexpected behavior. So:
+
+- **Save a copy before** making changes with a tool, or work in a [PBIP project in Git](/docs/governance/power-bi-projects-git) so every change can be undone.
+- Tools **can't edit a template** (`.pbit`) file, and can't trigger a refresh of the model inside Desktop.
+
+---
+
+## DAX Studio: Why Is This Query Slow?
+
+[Performance Analyzer](/docs/visuals/performance-analyzer) tells you **which** visual is slow. DAX Studio tells you **why**.
+
+1. In Performance Analyzer, select **Copy query** for the slow visual.
+2. Open **DAX Studio** from the External Tools ribbon.
+3. Paste the query, turn on **Server Timings**, and run it.
+
+Server Timings splits the time between the two engines that run DAX:
+
+```text
+Total 1,850 ms
+  Storage engine (SE)   210 ms    6 queries    fast, parallel scans of compressed data
+  Formula engine (FE) 1,640 ms                 single-threaded work on the results
+```
+
+A query that spends most of its time in the **formula engine** usually has DAX that forces row-by-row work: an iterator over a large table, `FILTER` over a whole table inside `CALCULATE`, or a complex condition evaluated per row. Rewrite the measure, run the query again, and compare. See [DAX Performance](/docs/dax/performance#storage-engine-vs-formula-engine).
+
+**Benchmark** runs the same query several times, with a cold and a warm cache, for a fairer before-and-after comparison than a single run.
+
+### View Metrics: What Makes the Model Big?
+
+**View Metrics**, on DAX Studio's **Advanced** tab, analyzes the whole model, using SQLBI's VertiPaq Analyzer: the size of every table and column, how many distinct values each column has, and relationship details. Sort columns by size, and the problem usually jumps out: a high-precision timestamp, a long text column nobody uses, or a unique ID on a fact table. See [Model Size](/docs/modeling/model-size).
+
+You can export the metrics to a `.vpax` file to share or compare later.
+
+---
+
+## Tabular Editor: Editing the Model in Bulk
+
+Tabular Editor shows the model as a tree of tables, columns, measures, and relationships, with every property editable. It's fastest for changes that are tedious in Desktop:
+
+- Setting the **format string** or **display folder** of 40 measures at once: select them all and change the property once.
+- Creating **calculation groups**, which Desktop also supports, with a fuller editor for the items. See [Calculation Groups](/docs/modeling/calculation-groups).
+- Renaming, moving, and documenting many objects.
+- **C# scripts** to automate repetitive changes, such as creating a "YTD" and "PY" measure for every base measure.
+
+**Tabular Editor 2** is free and open source. **Tabular Editor 3** is a paid, per-user subscription, with a more advanced DAX editor, a DAX debugger, and a customizable interface. Both edit the same model objects and properties.
+
+Changes made in Tabular Editor go into the model when you **save** in Tabular Editor. Then save the file in Power BI Desktop as usual.
+
+---
+
+## Best Practice Analyzer: Check the Model
+
+**Best Practice Analyzer** (BPA) runs inside Tabular Editor and checks the model against a set of rules. Microsoft publishes a rule set in its Analysis Services repository on GitHub, covering performance, DAX, naming, formatting, and maintenance. For example:
+
+- Columns with a floating-point data type that should be fixed decimal.
+- Relationships that filter in both directions.
+- Measures without a format string, or objects without descriptions.
+- Using `/` instead of [DIVIDE](/docs/dax/divide), or `IFERROR` where it hurts performance.
+
+To load the rules into Tabular Editor:
+
+1. Download `BPARules.json` from the BestPracticeRules folder of Microsoft's Analysis-Services repository.
+2. Copy it into `%LOCALAPPDATA%\TabularEditor` (Tabular Editor 2) or `%LOCALAPPDATA%\TabularEditor3` (Tabular Editor 3).
+3. Open Tabular Editor from Power BI Desktop, then **Tools → Best Practice Analyzer**, and **Refresh**.
+
+Each finding links to the objects that break the rule, and many rules have a fix you can apply. Treat it as a review checklist rather than a score: not every rule fits every model.
+
+A few rules use VertiPaq Analyzer data, such as table sizes, and need extra steps described in the repository.
+
+---
+
+## Other Tools Worth Knowing
+
+- **ALM Toolkit** compares two models and shows the differences, such as a development and a production version, and can deploy selected changes.
+- **DAX query view**, built into Desktop, runs DAX queries without leaving Desktop. It covers simpler cases that DAX Studio would otherwise handle.
+
+---
+
+## Common Mistakes
+
+### Editing Without a Backup
+
+A tool can change anything in the model. Save a copy, or commit to Git, first.
+
+### Expecting Microsoft Support
+
+If a tool causes a problem, it's the tool's project, not Microsoft, that supports it. Keep tools up to date.
+
+### Not Seeing the Button
+
+The External Tools ribbon only lists tools that registered themselves. If a tool is missing, reinstall it, or check that its `.pbitool.json` is in the External Tools folder, then restart Desktop.
+
+### Tuning From a Single Run
+
+The first run of a query is often slower, because data has to be loaded into memory. Use DAX Studio's benchmark, or run it several times, before comparing.
+
+---
+
+## Next Steps
+
+- [Performance Analyzer](/docs/visuals/performance-analyzer)
+- [DAX Performance](/docs/dax/performance)
+- [Model Size](/docs/modeling/model-size)
+- [Calculation Groups](/docs/modeling/calculation-groups)
+- [Power BI Projects (PBIP) & Git](/docs/governance/power-bi-projects-git)
+- [Model Health Check](/health-check): a free in-browser check of your model

@@ -19,6 +19,10 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
         report as readable TMDL and PBIR files, review model changes with git diff, and connect a Fabric workspace to Azure
         DevOps or GitHub.
       </>,
+      <>
+        New guide: <Link href="/docs/modeling/external-tools">External Tools</Link>. DAX Studio&apos;s Server Timings and
+        View Metrics, Tabular Editor for bulk edits, and Microsoft&apos;s Best Practice Analyzer rules.
+      </>,
     ],
   },
   {
