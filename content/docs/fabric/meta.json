@@ -8,6 +8,7 @@
     "data-warehouse",
     "data-factory",
     "direct-lake",
+    "eventhouse-kql",
     "capacity"
   ]
 }

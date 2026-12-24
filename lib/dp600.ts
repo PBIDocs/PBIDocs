@@ -52,10 +52,10 @@ export const DP600_DOMAINS: Domain[] = [
         name: 'Get data',
         skills: [
           { text: 'Create a data connection', links: [l('/docs/power-query/introduction', 'Power Query introduction'), l('/docs/power-query/sql-database', 'Sql.Database')] },
-          { text: 'Discover data by using OneLake catalog and Real-Time hub', links: [] },
+          { text: 'Discover data by using OneLake catalog and Real-Time hub', links: [l('/docs/fabric/eventhouse-kql#the-real-time-hub', 'The Real-Time hub')] },
           { text: 'Ingest or access data as needed', links: [l('/docs/fabric/data-factory', 'Data Factory pipelines and Dataflows Gen2'), l('/docs/fabric/onelake#shortcuts-referencing-data-without-copying-it', 'OneLake shortcuts')] },
-          { text: 'Choose between different data stores', links: [l('/docs/fabric/data-warehouse#lakehouse-vs-warehouse', 'Lakehouse vs. warehouse'), l('/docs/fabric/lakehouse', 'Lakehouse')] },
-          { text: 'Implement OneLake integration for Eventhouse and semantic models', links: [] },
+          { text: 'Choose between different data stores', links: [l('/docs/fabric/data-warehouse#lakehouse-vs-warehouse', 'Lakehouse vs. warehouse'), l('/docs/fabric/lakehouse', 'Lakehouse'), l('/docs/fabric/eventhouse-kql#eventhouse-and-kql-database', 'Eventhouse')] },
+          { text: 'Implement OneLake integration for Eventhouse and semantic models', links: [l('/docs/fabric/eventhouse-kql#onelake-availability-the-fabric-wide-route', 'Eventhouse OneLake availability')] },
         ],
       },
       {
@@ -77,7 +77,7 @@ export const DP600_DOMAINS: Domain[] = [
         skills: [
           { text: 'Select, filter, and aggregate data by using the Visual query editor', links: [] },
           { text: 'Select, filter, and aggregate data by using SQL', links: [l('/docs/fabric/data-warehouse#a-familiar-sql-surface', 'T-SQL in the warehouse'), l('/docs/fabric/lakehouse#the-sql-analytics-endpoint', 'SQL analytics endpoint')] },
-          { text: 'Select, filter, and aggregate data by using KQL', links: [] },
+          { text: 'Select, filter, and aggregate data by using KQL', links: [l('/docs/fabric/eventhouse-kql#reading-a-kql-query', 'Reading a KQL query')] },
           { text: 'Select, filter, and aggregate data by using DAX', links: [l('/docs/dax/summarizecolumns', 'SUMMARIZECOLUMNS'), l('/docs/dax/groupby', 'GROUPBY'), l('/docs/dax/filter', 'FILTER')] },
         ],
       },

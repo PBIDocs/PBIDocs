@@ -1,0 +1,156 @@
+---
+title: "Eventhouse and KQL for Power BI Users"
+description: What a Fabric Eventhouse and KQL database are for, how to read a Kusto Query Language (KQL) query with where, summarize, bin, and render, how to connect Power BI with Import or DirectQuery, and how OneLake availability opens the data to Direct Lake, lakehouses, and warehouses.
+---
+
+# Eventhouse and KQL for Power BI Users
+
+Some data arrives as a constant stream of small events: sensor readings, app telemetry, logs, clicks, transactions. In Microsoft Fabric, that data usually lands in an **Eventhouse**, and you query it with **KQL** (Kusto Query Language). You don't need to become a KQL expert to report on it, but you do need to read a query and know how the data reaches Power BI.
+
+```text
+Streams (Event Hubs, IoT Hub, Kafka, CDC)
+        │
+        ▼
+Eventhouse ── KQL database ── tables
+        │                         │
+        │ OneLake availability    │ Import or DirectQuery
+        ▼                         ▼
+Delta tables in OneLake      Power BI semantic model
+(lakehouse, warehouse,
+ notebooks, Direct Lake)
+```
+
+---
+
+## Eventhouse and KQL Database
+
+- An **Eventhouse** is a container for databases built to store and analyze streaming data. Its databases share capacity, and it gives one place to monitor and manage them.
+- A **KQL database** lives inside an Eventhouse. That's where the tables are, and where you run queries.
+
+It's built for **time-based events**, with structured, semistructured (JSON, XML), and free-text data: telemetry and logs, time series and IoT, security logs, and financial records. Data is organized by when it arrived, which makes "what happened in the last hour" queries fast.
+
+| Store | Best for |
+|---|---|
+| **Eventhouse** | Streaming events, logs, telemetry, time series |
+| [Lakehouse](/docs/fabric/lakehouse) | Files and Delta tables, Spark and notebooks |
+| [Warehouse](/docs/fabric/data-warehouse) | Relational tables written and queried with T-SQL |
+
+### The Real-Time Hub
+
+The **Real-Time hub** is the tenant-wide catalog of streaming data in Fabric. Every tenant has it, with no setup. It lists the streams and KQL tables you can use, and has connectors to bring in more: Azure Event Hubs, IoT Hub, and Service Bus; Kafka; change data capture from Azure SQL Database, PostgreSQL, MySQL, and Cosmos DB; streams from other clouds; and Fabric and Azure events. Start there to find out what streaming data already exists before you connect a new source.
+
+---
+
+## Reading a KQL Query
+
+A KQL query starts with a table, then passes the result through one step after another with the pipe character `|`. Each line takes the rows from the line above, does one thing, and hands them on.
+
+<KqlPipelineDiagram />
+
+If you know Power Query, this will feel familiar: each `|` step is like an applied step, and the query reads top to bottom in the order things happen.
+
+### The Operators You'll See Most
+
+| KQL | What it does | Power Query / DAX equivalent |
+|---|---|---|
+| `take 5` | Returns 5 rows, in no particular order | Keep top rows (for a quick look) |
+| `project State, EventType` | Keeps or renames columns | Choose columns / `SELECTCOLUMNS` |
+| `where State == 'TEXAS'` | Keeps rows that match | Filter rows / `FILTER` |
+| `extend Duration = EndTime - StartTime` | Adds a calculated column | Add column / `ADDCOLUMNS` |
+| `summarize count() by State` | Groups and aggregates | Group By / `SUMMARIZECOLUMNS` |
+| `sort by DamageProperty` | Sorts, **descending by default** | Sort rows / `ORDER BY` |
+| `top 5 by DamageProperty` | Sorts and keeps the first 5 | Keep top rows / `TOPN` |
+| `distinct EventType` | Unique values | Remove duplicates / `DISTINCT` |
+
+<Callout type="warn">
+`sort` in KQL is **descending** unless you add `asc`, the opposite of SQL and Power Query. And `==` compares, while `=` assigns a name to a new column.
+</Callout>
+
+### Time Is Everywhere
+
+Most event queries filter or group by time:
+
+```kusto
+// Rows from the last hour (ago() subtracts from the current UTC time)
+T
+| where Timestamp > ago(1h)
+```
+
+```kusto
+// Weekly totals for 2007, as a line chart
+StormEvents
+| where StartTime between (datetime(2007-01-01) .. datetime(2007-12-31))
+    and DamageCrops > 0
+| summarize CropDamage = sum(DamageCrops) by bin(StartTime, 7d)
+| render timechart
+```
+
+- `ago(1h)`, `ago(7d)`: a moment relative to now, in UTC.
+- `bin(StartTime, 7d)` rounds each time down to a 7-day bucket, so `summarize` produces one row per week. Think of it as grouping by a date table's week column.
+- `render timechart` (or `barchart`, `piechart`) draws the result as a chart in the query editor, which is handy for exploring before you build a report.
+
+---
+
+## Getting the Data Into Power BI
+
+### Connect From Power BI Desktop
+
+1. On the **Home** tab, select **OneLake catalog → KQL Databases**.
+2. Pick the KQL database and select **Connect**, then sign in.
+3. In the **Navigator**, select the tables and select **Load** (or **Transform data** to shape them first).
+4. Choose **Import** or **DirectQuery**.
+
+| Mode | Use it when |
+|---|---|
+| **Import** | The data is small and you don't need near-real-time numbers |
+| **DirectQuery** | The data is large, or the report must show near-real-time data |
+
+DirectQuery is the usual choice for event data: each visual sends a query to the KQL database, so the report shows near-real-time data instead of what was there at the last refresh. The trade-offs are the same as any DirectQuery model; see [storage modes](/docs/modeling/storage-modes).
+
+### Build a Report From a Query
+
+In the KQL database or a KQL queryset, write a query, then select **Power BI** on the ribbon. The query's output becomes a new semantic model, saved in the workspace with the report. Deleting that semantic model deletes its reports too.
+
+### OneLake Availability: The Fabric-Wide Route
+
+Turn on **OneLake availability** and the KQL tables are also written to OneLake in **Delta** format. Then the rest of Fabric can use them: [shortcuts](/docs/fabric/onelake#shortcuts-referencing-data-without-copying-it) from a lakehouse or warehouse, notebooks, and Power BI in [Direct Lake](/docs/fabric/direct-lake) mode.
+
+- Turn it on for the **whole database** (every new table) or **one table**: in the details pane's **OneLake** section, set **Availability** to **Enabled**.
+- Existing data is copied only if you choose **Apply to existing tables**.
+- New data appears in OneLake in near real time. There's no extra storage cost, and the database's retention policy applies to the OneLake copy too.
+- While it's on, you **can't** rename tables, change a column's type (adding or deleting a column is fine), apply row-level security to the table, or delete, truncate, or purge data. Turn it off, make the change, and turn it back on.
+
+| Route | Freshness | Good for |
+|---|---|---|
+| DirectQuery to the KQL database | Live | Real-time monitoring reports |
+| Import from the KQL database | As of last refresh | Small, slow-changing tables |
+| OneLake availability → Direct Lake or lakehouse | Near real time | Joining events with the rest of your Fabric data |
+
+---
+
+## Common Mistakes
+
+### Reading `sort` Like SQL
+
+`sort by Total` puts the **largest** first. Add `asc` for smallest first.
+
+### Summarizing Before Filtering
+
+Every step works on what the step above returns. Put `where` first, so `summarize` aggregates fewer rows.
+
+### Importing a Stream
+
+An Import model shows the data as of its last refresh, which defeats the point of streaming data. Use DirectQuery or Direct Lake for anything that needs to be current.
+
+### Expecting Old Data in OneLake
+
+Turning on OneLake availability doesn't copy what's already in the table unless you select **Apply to existing tables**.
+
+---
+
+## Next Steps
+
+- [OneLake](/docs/fabric/onelake) — shortcuts and the single copy of data behind Fabric.
+- [Direct Lake](/docs/fabric/direct-lake) — reports on Delta tables without import refresh.
+- [Storage Modes](/docs/modeling/storage-modes) — Import vs. DirectQuery trade-offs.
+- [Lakehouse](/docs/fabric/lakehouse) and [Data Warehouse](/docs/fabric/data-warehouse) — the other Fabric data stores.

@@ -15,6 +15,10 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-24',
     entries: [
       <>
+        New guide: <Link href="/docs/fabric/eventhouse-kql">Eventhouse and KQL for Power BI Users</Link>, with a diagram
+        that follows one table through each step of a KQL query, plus Import vs. DirectQuery and OneLake availability.
+      </>,
+      <>
         New guide: <Link href="/docs/power-bi-service/xmla-endpoint">XMLA Endpoint</Link>. Connect SSMS, DAX Studio,
         Tabular Editor, and PowerShell to a published model, with the permissions, read-write setting, partition refresh, and
         the .pbix you can&apos;t download after a write.

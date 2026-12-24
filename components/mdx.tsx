@@ -80,6 +80,7 @@ import { LookupValueAnatomyDiagram } from './lookupvalue-anatomy-diagram';
 import { SwitchAnatomyDiagram } from './switch-anatomy-diagram';
 import { RelatedAnatomyDiagram } from './related-anatomy-diagram';
 import { SelectRowsAnatomyDiagram } from './selectrows-anatomy-diagram';
+import { KqlPipelineDiagram } from './kql-pipeline-diagram';
 import { MCaseSensitivityPlayground } from './m-case-sensitivity-playground';
 import { RelationshipAnatomyDiagram } from './relationship-anatomy-diagram';
 import { BridgeTableAnatomyDiagram } from './bridge-table-anatomy-diagram';
@@ -221,6 +222,7 @@ export function getMDXComponents(components?: MDXComponents) {
     SwitchAnatomyDiagram,
     RelatedAnatomyDiagram,
     SelectRowsAnatomyDiagram,
+    KqlPipelineDiagram,
     MCaseSensitivityPlayground,
     RelationshipAnatomyDiagram,
     BridgeTableAnatomyDiagram,
