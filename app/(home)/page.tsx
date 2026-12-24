@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import {
@@ -43,6 +45,7 @@ import { DaxBuilderTeaser } from '@/components/dax-builder-teaser';
 import { tools } from '@/lib/tools';
 import { EXERCISES, LEVELS } from '@/lib/dax-exercises';
 import { DOMAINS, PL300_QUESTIONS } from '@/lib/pl300';
+import { DP600_QUESTIONS } from '@/lib/dp600';
 import { DividePlayground } from '@/components/divide-playground';
 import { LookupValueAnatomyDiagram } from '@/components/lookupvalue-anatomy-diagram';
 import { RiskMatrixGrid } from '@/components/risk-matrix-anatomy-diagram';
@@ -139,6 +142,12 @@ const stats = [
   },
   { value: `${docsMeta.pages.length}`, label: 'Topics' },
 ];
+
+// Docs pages with a live, editable playground, counted at build time.
+const playgroundPages = (fs.readdirSync(path.join(process.cwd(), 'content/docs'), { recursive: true }) as string[])
+  .filter((f) => f.endsWith('.mdx'))
+  .filter((f) => /<[A-Za-z]+Playground\b/.test(fs.readFileSync(path.join(process.cwd(), 'content/docs', f), 'utf8')))
+  .length;
 
 // Counted from the content at build time, so the dot-matrix display stays true.
 const freeTools = tools.filter((t) => !t.ai);
@@ -397,7 +406,7 @@ export default function HomePage() {
             </h2>
             <p className="mb-2 max-w-2xl text-fd-muted-foreground">
               Edit the numbers in a real, live example — right on the page, no Excel required —
-              and watch the result recalculate instantly. 75 function pages have one so far,
+              and watch the result recalculate instantly. {playgroundPages} function pages have one so far,
               across DAX and Power Query M.
             </p>
             <p className="mb-6 max-w-2xl text-sm text-fd-muted-foreground/70">
@@ -490,6 +499,13 @@ export default function HomePage() {
                 Open the study guide
                 <ArrowRight className="size-4" />
               </Link>
+              <p className="mt-4 text-sm text-fd-muted-foreground">
+                Working in Fabric?{' '}
+                <Link href="/dp-600" className="font-medium text-fd-primary hover:underline">
+                  The DP-600 study guide
+                </Link>{' '}
+                has {DP600_QUESTIONS.length} more questions.
+              </p>
             </div>
           </SpotlightCard>
         </div>
