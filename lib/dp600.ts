@@ -36,7 +36,7 @@ export const DP600_DOMAINS: Domain[] = [
           { text: 'Create and manage a Power BI Desktop project (.pbip)', links: [l('/docs/governance/power-bi-projects-git', 'Power BI Projects (PBIP)')] },
           { text: 'Create and configure deployment pipelines', links: [l('/docs/power-bi-service/deployment-pipelines', 'Deployment pipelines')] },
           { text: 'Perform impact analysis of downstream dependencies from lakehouses, warehouses, dataflows, and semantic models', links: [] },
-          { text: 'Deploy and manage semantic models by using the XMLA endpoint', links: [] },
+          { text: 'Deploy and manage semantic models by using the XMLA endpoint', links: [l('/docs/power-bi-service/xmla-endpoint', 'XMLA endpoint')] },
           { text: 'Create and update reusable assets, including Power BI template (.pbit) files, Power BI data source (.pbids) files, and shared semantic models', links: [l('/docs/governance/templates-and-pbids', 'Templates, .pbids, and shared models')] },
         ],
       },

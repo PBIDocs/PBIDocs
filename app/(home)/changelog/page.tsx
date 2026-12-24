@@ -15,6 +15,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-24',
     entries: [
       <>
+        New guide: <Link href="/docs/power-bi-service/xmla-endpoint">XMLA Endpoint</Link>. Connect SSMS, DAX Studio,
+        Tabular Editor, and PowerShell to a published model, with the permissions, read-write setting, partition refresh, and
+        the .pbix you can&apos;t download after a write.
+      </>,
+      <>
         New guides: <Link href="/docs/governance/templates-and-pbids">Templates (.pbit) and Data Source Files (.pbids)</Link>{' '}
         and <Link href="/docs/power-bi-service/large-semantic-models">Large Semantic Model Storage Format</Link>. Both are
         linked from the DP-600 study guide.
