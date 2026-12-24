@@ -1,0 +1,170 @@
+---
+title: "How to Connect Power BI to PostgreSQL (and Fix the Usual Errors)"
+description: "Step-by-step: connect Power BI Desktop to PostgreSQL, choose Import or DirectQuery, set up refresh in the Power BI service, and fix the certificate, gateway, Supabase and Neon errors that stop most people."
+date: "2026-12-24"
+tags: ["Power Query", "Troubleshooting"]
+card:
+  label: "Symptom"
+  text: "The data is in PostgreSQL, the report is in Power BI, and the connection fails with a certificate error."
+faq:
+  - question: "Do I need to install Npgsql to connect Power BI to PostgreSQL?"
+    answer: "Not with a current version of Power BI Desktop or the on-premises data gateway. Both include the Npgsql driver the PostgreSQL connector uses. Older guides that tell you to install Npgsql separately date from before it was bundled."
+  - question: "How do I fix \"The remote certificate is invalid according to the validation procedure\"?"
+    answer: "Power BI doesn't trust the certificate your PostgreSQL server presents. Connect using the exact host name on the certificate rather than an IP address, and install the server's CA certificate in the Trusted Root Certification Authorities store on the machine running Power BI Desktop, and on the gateway machine if you use one. Turning off encryption makes the error go away, but sends your data unencrypted."
+  - question: "Should I use Import or DirectQuery with PostgreSQL?"
+    answer: "Import, in most cases. Reports are faster and the database only gets queried at refresh time. Use DirectQuery only when the data must be up to the minute or is too big to import, and then point it at a read replica or summary views so report users don't slow down the production database."
+  - question: "Do I need a gateway to refresh a PostgreSQL dataset in the Power BI service?"
+    answer: "You need one when the database is on a private network: on premises, or in a cloud VPC that isn't reachable from the internet. For a database the internet can reach, such as Supabase or Neon, the service can often refresh it with a cloud connection and no gateway."
+  - question: "How do I connect Power BI to Supabase?"
+    answer: "Use the session pooler connection details from Supabase's Connect panel: the pooler host name, port 5432, the database postgres, and a username in the form postgres.your-project-ref. The direct connection is IPv6-only, which many networks can't reach."
+---
+
+PostgreSQL is one of the most common databases behind company apps, and Power BI has a built-in connector for it. When it works, it takes a minute. When it doesn't, the error is usually about certificates, gateways or network addresses, and none of the messages say which.
+
+This guide covers:
+
+1. Connecting from Power BI Desktop
+2. Import or DirectQuery
+3. Refreshing in the Power BI service
+4. The errors that stop most people, and their fixes
+5. Supabase and Neon, which need slightly different settings
+
+## Step 1: Connect from Power BI Desktop
+
+1. Select **Get data**, search for **PostgreSQL database**, and select **Connect**.
+2. Enter the **Server** and **Database**. To use a port other than 5432, add it to the server with a colon: `db.example.com:6432`.
+3. Choose **Import** or **DirectQuery** (see Step 2), and select **OK**.
+4. When asked for credentials, choose **Database** and enter the PostgreSQL user name and password.
+5. Pick your tables or views in the Navigator, then **Transform Data** to shape them in Power Query.
+
+You don't need to install a driver. Power BI Desktop and the on-premises data gateway both ship with **Npgsql**, the driver the connector uses. If a guide tells you to install Npgsql yourself, it was written before that changed.
+
+The same connection in Power Query M looks like this:
+
+```powerquery
+let
+    Source = PostgreSQL.Database("db.example.com", "analytics"),
+    Orders = Source{[Schema = "public", Item = "orders"]}[Data]
+in
+    Orders
+```
+
+<Callout type="info">
+Use a read-only database user for Power BI. It only needs `SELECT` on the schemas you report on. A report never needs to write, and a read-only user can't damage anything if its password leaks.
+</Callout>
+
+## Step 2: Import or DirectQuery?
+
+| | Import | DirectQuery |
+|---|---|---|
+| Report speed | Fast: data is in the model | Every visual queries PostgreSQL |
+| Freshness | As of the last refresh | Live |
+| Load on the database | Only at refresh time | Every time someone opens or filters a report |
+| Model size limit | Yes (1 GB on Pro) | No |
+| All DAX and Power Query features | Yes | Some are limited |
+
+**Start with Import.** It's the right choice for most reports, including large ones once you load only the columns and rows you need.
+
+Choose DirectQuery only when the data genuinely must be live, or is too big to import. Then:
+
+- Point it at a **read replica**, not the main database your app uses.
+- Report from **views or summary tables** that PostgreSQL can answer quickly, with indexes on the columns people filter by.
+- Consider **composite models**: import the big history, and use DirectQuery only for today's data. See [Storage Modes](/docs/modeling/storage-modes).
+
+## Step 3: Refresh in the Power BI service
+
+After you publish, the service needs its own way to reach the database. Open the semantic model's **Settings** in the service and look at **Gateway and cloud connections**.
+
+- **The database is on a private network** (on premises, or in AWS, Azure or Google Cloud without public access): install the **on-premises data gateway** on a machine that can reach it, add a PostgreSQL connection to the gateway, and map the model to it.
+- **The database is reachable from the internet** (Supabase, Neon, or a cloud database with public access): try a **cloud connection** first. If the service insists on a gateway, use one.
+
+Either way, enter the credentials again in the service. They don't travel with the .pbix file.
+
+If the refresh fails with a gateway error, see [The Gateway Is Offline](/blog/gateway-offline-refresh-error) and [Refresh Credentials Are Invalid](/blog/refresh-credentials-invalid-error).
+
+## Step 4: Fix the usual errors
+
+### "The remote certificate is invalid according to the validation procedure"
+
+This is the most common PostgreSQL error in Power BI. The connection is encrypted, and Power BI doesn't trust the certificate the server presents. The usual causes:
+
+1. **You connected by IP address.** The certificate names a host, like `db.example.com`. Connect with that exact name, not `10.0.4.12`.
+2. **The certificate is self-signed or from a private CA.** Windows doesn't trust it. Get the CA certificate from whoever runs the database (cloud providers publish theirs) and install it:
+   - Double-click the `.crt` file, then **Install Certificate > Local Machine > Place all certificates in the following store > Trusted Root Certification Authorities**.
+   - Do this on your own PC for Desktop, and **again on the gateway machine** for scheduled refresh. Restart Power BI Desktop, or the gateway service, afterwards.
+3. **The certificate has expired.** Ask the database owner to renew it.
+
+<Callout type="warn">
+You'll see advice to clear **Encrypt connection** in the data source settings. It does make the error go away, because the data then travels unencrypted. Only consider it for a test database on a private network, never for anything that crosses the internet.
+</Callout>
+
+### "No connection could be made" or a timeout
+
+Power BI can't reach the server at all. Check, in order:
+
+- The host name and port are right (PostgreSQL's default is 5432; poolers such as PgBouncer often use 6432).
+- The database allows connections from your IP address. Cloud databases usually have a firewall or allow-list. For scheduled refresh, it's the **gateway machine's** address that needs allowing, or the Power BI service's addresses for a cloud connection.
+- On a self-managed server, `pg_hba.conf` allows your user and address, and `listen_addresses` isn't limited to `localhost`.
+
+### "Password authentication failed for user"
+
+The user name or password is wrong, or the user exists but isn't allowed to connect to that database. In the service, edit the credentials in the semantic model's settings: they're stored separately from Desktop. On Supabase, the user name includes the project, which is the most common slip (see below).
+
+### Refresh got slow
+
+The PostgreSQL connector supports **query folding**: Power Query turns filters, column choices and grouping into SQL that PostgreSQL runs. When a step breaks folding, Power BI pulls whole tables and does the work itself. Right-click the last step and check that **View Native Query** is available. If it's greyed out, see [Why Did My Refresh Suddenly Get Slower?](/blog/refresh-suddenly-slow-query-folding-broke) and [Query Folding](/docs/power-query/query-folding).
+
+If you write your own SQL, wrap it so later steps can still fold:
+
+```powerquery
+let
+    Source = PostgreSQL.Database("db.example.com", "analytics"),
+    Orders = Value.NativeQuery(
+        Source,
+        "select order_id, customer_id, order_date, amount from public.orders",
+        null,
+        [EnableFolding = true]
+    )
+in
+    Orders
+```
+
+## Supabase
+
+Supabase is PostgreSQL, so the same connector works, but use the right connection details:
+
+1. In your Supabase project, select **Connect** and choose the **Session pooler** connection.
+2. Use its host name (it looks like `aws-0-eu-west-2.pooler.supabase.com`) and **port 5432** as the server: `aws-0-eu-west-2.pooler.supabase.com:5432`.
+3. Database: `postgres`. User name: `postgres.your-project-ref`, exactly as Supabase shows it, including the part after the dot.
+
+Why not the direct connection? Supabase's direct host is reachable only over IPv6, and many office networks and gateway machines only have IPv4. The session pooler works over IPv4. Avoid the **transaction pooler** (port 6543) for Power BI.
+
+If you get the certificate error, download the CA certificate from your project's database settings and install it as described above.
+
+## Neon
+
+Neon is also PostgreSQL. Copy the host, database, user and password from **Connect** in the Neon console, and connect as usual. Two Neon-specific points:
+
+- If you see an error saying the **endpoint ID is not specified**, the client didn't send the host name in a way Neon can route. Neon's documented workaround is to pass the endpoint ID (the first part of the host name, starting `ep-`) in the password field, as `endpoint=ep-xxxx;yourpassword`.
+- Neon recommends pointing BI tools at a **read replica**, so report queries don't compete with your app.
+
+## Common Mistakes
+
+**Connecting to the app's main database with DirectQuery.** Every report click becomes a query on production. Use Import, or a read replica.
+
+**Using the app's own database user.** It can usually write and delete. Create a read-only user for reporting.
+
+**Fixing the certificate on Desktop only.** Scheduled refresh runs on the gateway machine, which needs the certificate too.
+
+**Loading whole tables.** Choose the columns you need and filter rows in Power Query, while folding still works, so PostgreSQL does the work.
+
+---
+
+## Next Steps
+
+- [Model Health Check](/health-check): once the data is in, drop in a .vpax to check your model's relationships, size and DAX
+- [Query Folding](/docs/power-query/query-folding)
+- [Storage Modes](/docs/modeling/storage-modes): Import, DirectQuery and composite models
+- [Why Did My Refresh Suddenly Get Slower?](/blog/refresh-suddenly-slow-query-folding-broke)
+- [The Gateway Is Offline](/blog/gateway-offline-refresh-error)
+- [OLE DB or ODBC Error](/blog/ole-db-odbc-connection-error)
