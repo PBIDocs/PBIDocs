@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-24',
     entries: [
       <>
+        New interactive diagrams: flip the capacity&apos;s XMLA setting on the{' '}
+        <Link href="/docs/power-bi-service/xmla-endpoint">XMLA Endpoint</Link> page to see which actions open up, and follow
+        one model from publish to refresh on the{' '}
+        <Link href="/docs/power-bi-service/large-semantic-models">Large Semantic Model Storage Format</Link> page.
+      </>,
+      <>
         New guide: <Link href="/docs/fabric/eventhouse-kql">Eventhouse and KQL for Power BI Users</Link>, with a diagram
         that follows one table through each step of a KQL query, plus Import vs. DirectQuery and OneLake availability.
       </>,
