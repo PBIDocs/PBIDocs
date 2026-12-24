@@ -1,0 +1,102 @@
+---
+title: "Large Semantic Model Storage Format"
+description: When a Power BI semantic model needs the large storage format, which capacities support it, how to turn it on per model or for a whole workspace, and what changes, including the 10 GB Desktop upload limit, on-demand load, XMLA writes, and region rules.
+---
+
+# Large Semantic Model Storage Format
+
+On a capacity, a semantic model has a **default size limit of 1 GB**. The **large semantic model storage format** setting lifts that limit, so the model can grow up to the size of the capacity, or a lower maximum set by the capacity administrator.
+
+```text
+Default format   ──► stops at the default limit
+Large format     ──► grows on refresh, up to the capacity size (or the admin's maximum)
+```
+
+---
+
+## Where It's Available
+
+The setting can be turned on for workspaces on:
+
+- **Fabric F SKUs**
+- **Premium P SKUs**
+- **Embedded A SKUs**
+- **Premium Per User (PPU)**
+- **Pro workspaces** assigned to *Reserved Capacity for Pro Workspaces*. There, the size limit stays at 1 GB.
+
+It also has to be available in the capacity's Azure region, and it isn't available for U.S. Government DoD customers. Check [Microsoft's list of supported regions](https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-large-models) if your capacity is outside the common ones.
+
+---
+
+## When You Need It
+
+- A model is approaching the default limit, or a refresh fails because the model got too big.
+- A model uses [incremental refresh](/docs/power-bi-service/incremental-refresh) and keeps growing as history accumulates.
+- You plan to **write** to the model through the XMLA endpoint (for example, deploying with Tabular Editor). Microsoft recommends the large format here, because it can make XMLA writes faster.
+
+<Callout type="info">
+The large format doesn't change the **upload** limit. A .pbix published from Power BI Desktop is still limited to **10 GB**. The model grows beyond that in the service, on refresh. That's why big models usually pair the large format with incremental refresh: you publish a small file, and the service loads the history.
+</Callout>
+
+---
+
+## Turning It On
+
+### For One Model
+
+1. In the service, open the semantic model's **Settings**.
+2. Expand **Large semantic model storage format**, set the slider to **On**, and select **Apply**.
+3. Refresh the model. With incremental refresh, the first refresh loads the history and can take a while.
+
+### For Every New Model in a Workspace
+
+In the workspace **Settings → Premium → Default storage format**, select **Large semantic model storage format** and **Save**. New models published to the workspace then use it. This workspace default can't be set through the REST APIs.
+
+### With PowerShell
+
+Capacity admin and workspace admin rights are required.
+
+```powershell
+Install-Module -Name MicrosoftPowerBIMgmt
+Login-PowerBIServiceAccount
+
+# Convert one model to the large format
+Set-PowerBIDataset -Id <semantic model ID> -TargetStorageMode PremiumFiles
+
+# Check which format it uses: Abf (default) or PremiumFiles (large)
+(Get-PowerBIDataset -Scope Organization -Id <semantic model ID> -Include actualStorage).ActualStorage
+```
+
+---
+
+## What Changes
+
+- **On-demand load** is on by default. Only the data a query needs is loaded into memory, so a model that was evicted comes back faster.
+- **Memory limits still apply.** One model can't use more memory than the capacity SKU allows. A model that's about **half** the capacity's size can run out of memory during a full refresh, because the old copy stays in memory while the new one loads. Refresh smaller parts instead, with the enhanced refresh REST API or through the XMLA endpoint.
+- **The region is fixed.** Once a workspace contains a large model, it can't be reassigned to a capacity in a different region.
+- **Push semantic models** don't support the large format.
+
+---
+
+## Common Mistakes
+
+### Turning It On and Expecting a Bigger Upload
+
+The 10 GB limit is on the file you publish. To get a model bigger than that, publish less data and let the service load the rest on refresh, usually with incremental refresh.
+
+### Sizing the Capacity to the Model
+
+A 12 GB model on a capacity with 25 GB of memory can still fail to refresh: during a full refresh, two copies can be in memory at once. Leave room, or refresh by partition.
+
+### Moving the Workspace Later
+
+Planning to move the workspace to a capacity in another region? Do it before it contains a large model.
+
+---
+
+## Next Steps
+
+- [Incremental Refresh](/docs/power-bi-service/incremental-refresh) — the usual partner for large models.
+- [Model Size](/docs/modeling/model-size) — make the model smaller before making the limit bigger.
+- [External Tools](/docs/modeling/external-tools) — Tabular Editor and DAX Studio over the XMLA endpoint.
+- [Direct Lake](/docs/fabric/direct-lake) — big Fabric data without importing it at all.

@@ -15,6 +15,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-24',
     entries: [
       <>
+        New guides: <Link href="/docs/governance/templates-and-pbids">Templates (.pbit) and Data Source Files (.pbids)</Link>{' '}
+        and <Link href="/docs/power-bi-service/large-semantic-models">Large Semantic Model Storage Format</Link>. Both are
+        linked from the DP-600 study guide.
+      </>,
+      <>
         New: the <Link href="/dp-600">DP-600 study guide</Link> for the Fabric Analytics Engineer exam. Every skill in
         Microsoft&apos;s outline is mapped to the page that teaches it, with 12 scenario practice questions on security, Git,
         lakehouses and warehouses, incremental refresh, and Direct Lake.

@@ -1,0 +1,172 @@
+---
+title: "Templates (.pbit) and Data Source Files (.pbids)"
+description: Reuse Power BI work without copying data. Create a Power BI template (.pbit) with File > Export, open it with parameter prompts, write or export a .pbids data source file, and know when a shared semantic model is the better choice.
+---
+
+# Templates (.pbit) and Data Source Files (.pbids)
+
+Three ways to stop rebuilding the same thing, each sharing a different amount:
+
+| File or item | What it shares | What it doesn't share |
+|---|---|---|
+| **Template (.pbit)** | Report pages, the model (tables, relationships, measures), all queries and parameters | The data |
+| **Data source file (.pbids)** | One data source connection | Credentials, tables, the model, the report |
+| **Shared semantic model** | The published model and its data, live | Nothing to copy: every report connects to the same one |
+
+A template copies the **definition** so each person ends up with their own model. A shared semantic model keeps **one** model that many reports use. That difference decides which to pick.
+
+---
+
+## Power BI Templates (.pbit)
+
+### What's Inside
+
+A template contains:
+
+- Report **pages**, visuals, and other visual elements.
+- The **data model definition**: schema, relationships, measures, and the rest of the model.
+- All **query definitions**: queries, query parameters, and other query elements.
+
+It contains **no data**, which is why it's much smaller than the .pbix it came from.
+
+<Callout type="warn">
+Some values from the data can still be saved in the report's metadata. A filter set to Company = "Contoso" keeps "Contoso" in the template, and slicer selections, custom column widths in a matrix, and series formatting can carry values too. Check filters and slicers before you hand a template to someone who shouldn't see those values.
+</Callout>
+
+### Creating One
+
+1. Open the finished report in Power BI Desktop.
+2. Select **File → Export → Power BI template**.
+3. Enter a description (for example, *Monthly sales report template*) and select **OK**.
+4. Choose where to save it. The file gets the **.pbit** extension.
+
+### Opening One
+
+Double-click the .pbit file, or in Desktop select **File → Import → Power BI template**.
+
+1. If the report has **parameters**, an **Enter Parameters** dialog asks for their values first.
+2. You're asked for the location of the data, and you connect with **your own credentials**.
+3. Desktop builds a new, untitled report with all the pages, visuals, model items, and queries.
+
+Parameters are what make a template reusable. Put the server name, the database, the folder path, or a region filter in a parameter, and each person who opens the template points it at their own source.
+
+```powerquery
+// A query in the template that uses two parameters
+let
+    Source = Sql.Database(ServerName, DatabaseName),
+    Sales = Source{[Schema = "dbo", Item = "FactSales"]}[Data]
+in
+    Sales
+```
+
+See [Sql.Database](/docs/power-query/sql-database) for the connector itself.
+
+### Good Uses
+
+- **A standard starter report**: the company date table, theme, and standard measures, ready for each analyst to point at their own data.
+- **The same report for many sources**: one per region or per client database, each with its own copy of the data.
+- **Sharing a report outside the organization** without sending the data with it.
+
+---
+
+## Power BI Data Source Files (.pbids)
+
+A .pbids file holds **one data source connection** and nothing else. Opening it in Desktop skips the first part of Get Data: Desktop asks for credentials, then opens the **Navigator**, where you pick the tables to load. It's useful for giving new report authors the right server and database without explaining where to find them.
+
+### Exporting One From Desktop
+
+1. Select **File → Options and settings → Data source settings**.
+2. Select the data source, then **Export PBIDS**.
+3. Name the file and select **Save**.
+
+### Writing One by Hand
+
+It's a small JSON file saved with the **.pbids** extension. For SQL Server:
+
+```json
+{
+  "version": "0.1",
+  "connections": [
+    {
+      "details": {
+        "protocol": "tds",
+        "address": {
+          "server": "server-name-here",
+          "database": "db-name-here (optional) "
+        }
+      },
+      "options": {},
+      "mode": "DirectQuery"
+    }
+  ]
+}
+```
+
+For a folder:
+
+```json
+{
+  "version": "0.1",
+  "connections": [
+    {
+      "details": {
+        "protocol": "folder",
+        "address": {
+          "path": "folder-path-here"
+        }
+      }
+    }
+  ]
+}
+```
+
+- **mode** can be `Import` or `DirectQuery`. If it's missing or `null`, the person opening the file is asked to choose.
+- Other protocols include `analysis-services`, `odata`, `sharepoint-list`, `file`, `http`, and `powerbi-dataflows`, each with its own address fields. For a SharePoint list, the URL points to the **site**, not the list.
+
+### Limits
+
+- **One data source per file.** More than one causes an error.
+- **No credentials, tables, or schema** are stored. Each person signs in with their own account and picks the tables.
+- Any data source Desktop supports can be used, except **Wiki URLs, Live Connect, and Blank Query**.
+
+---
+
+## Shared Semantic Models
+
+When several reports need the same numbers, a template gives each one its **own** copy of the model, and the copies drift apart as people edit their measures. A **shared semantic model** avoids that: publish the model once, and build reports that connect to it live.
+
+- In Power BI Desktop, use **Get data → Power BI semantic models** and pick the published model. The new report has no model of its own; it uses the shared one.
+- Report authors need **Build** permission on the model. See [semantic model permissions](/docs/power-bi-service/sharing-and-permissions#semantic-model-permissions).
+- Certify the model so people find the official one first. See [promoted and certified](/docs/power-bi-service/sharing-and-permissions#endorsement-promoted-and-certified).
+- To add a local table or a few measures of your own, you can turn the live connection into a [composite model](/docs/modeling/composite-models).
+
+| Need | Use |
+|---|---|
+| Same layout, different data per person or client | Template (.pbit) |
+| Get new authors connected to the right source | Data source file (.pbids) |
+| One version of the truth across many reports | Shared semantic model |
+
+---
+
+## Common Mistakes
+
+### Sending a .pbix When a Template Would Do
+
+A .pbix includes the data. If the other person only needs the report structure, or shouldn't see your data, export a template instead.
+
+### Hard-Coding the Server in the Template
+
+If the source is written directly into the query, everyone who opens the template connects to the same server. Use parameters for anything that changes between users.
+
+### Copying a Template for Every Report on the Same Data
+
+Ten reports built from ten copies of the same template means ten models to keep in sync. If the data is the same, publish one shared semantic model and connect the reports to it.
+
+---
+
+## Next Steps
+
+- [Power BI Projects (PBIP) & Git](/docs/governance/power-bi-projects-git) — version the report and model as text files.
+- [Report Themes](/docs/governance/report-themes) — the other half of a standard starter report.
+- [Composite Models](/docs/modeling/composite-models) — extend a shared semantic model.
+- [Sharing and Permissions](/docs/power-bi-service/sharing-and-permissions) — Build permission and endorsement.

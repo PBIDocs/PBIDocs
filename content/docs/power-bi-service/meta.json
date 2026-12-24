@@ -6,6 +6,7 @@
     "dashboards",
     "refresh",
     "incremental-refresh",
+    "large-semantic-models",
     "dataflows",
     "deployment-pipelines",
     "security",
