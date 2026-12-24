@@ -89,7 +89,11 @@ export default function Pl300Page() {
           <Link href="/dax-practice" className={linkClass}>
             DAX practice exercises
           </Link>{' '}
-          go deeper into filter context and time intelligence.
+          go deeper into filter context and time intelligence. Working with Fabric? See the{' '}
+          <Link href="/dp-600" className={linkClass}>
+            DP-600 study guide
+          </Link>
+          .
         </p>
         <Quiz exercises={PL300_QUESTIONS} levels={PL300_LEVELS} storageKey="pbidocs-pl300-practice-v1" />
       </section>

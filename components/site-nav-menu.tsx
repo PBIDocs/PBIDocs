@@ -23,6 +23,7 @@ const moreLinks: { href: string; title: string; icon: LucideIcon }[] = [
   { href: '/playground', title: 'Interactive Examples', icon: FlaskConical },
   { href: '/dax-practice', title: 'DAX Practice', icon: Dumbbell },
   { href: '/pl-300', title: 'PL-300 Study Guide', icon: GraduationCap },
+  { href: '/dp-600', title: 'DP-600 Study Guide', icon: GraduationCap },
   { href: '/faq', title: 'FAQ', icon: CircleHelp },
   { href: '/about', title: 'About', icon: Info },
 ];
