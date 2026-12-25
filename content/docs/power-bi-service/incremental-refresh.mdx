@@ -103,6 +103,10 @@ Close Power Query, right-click the table in the **Data** pane, and select **Incr
 
 Choose the refresh period to cover how far back data can still change: if orders are edited for up to a week, 10 days is safe.
 
+Step through three refreshes to see what the policy does:
+
+<IncrementalRefreshDiagram />
+
 ### Detect Data Changes
 
 With **Detect data changes**, each partition in the refresh period is checked first, and only reloaded if the maximum of a "last updated" column changed. Use a different column from the partition date. Rows deleted from the source aren't detected. Only a **soft delete** is, where the row stays and is flagged as deleted, updating its last-updated date.

@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-24',
     entries: [
       <>
+        Two more interactive diagrams: step through three refreshes on{' '}
+        <Link href="/docs/power-bi-service/incremental-refresh">Incremental Refresh</Link> to see which partitions load, and
+        compare what a .pbix, .pbit, .pbids, and shared model carry on{' '}
+        <Link href="/docs/governance/templates-and-pbids">Templates and Data Source Files</Link>.
+      </>,
+      <>
         New interactive diagrams: flip the capacity&apos;s XMLA setting on the{' '}
         <Link href="/docs/power-bi-service/xmla-endpoint">XMLA Endpoint</Link> page to see which actions open up, and follow
         one model from publish to refresh on the{' '}
