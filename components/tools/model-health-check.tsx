@@ -343,6 +343,7 @@ function Report({
           <Download className="size-4" aria-hidden />
           Download report (.md)
         </button>
+        <CopySummaryButton text={buildSummary(r)} />
         <button type="button" onClick={onAgain} className={secondaryButton}>
           <RotateCcw className="size-4" aria-hidden />
           Check another model
@@ -587,6 +588,43 @@ function AiOutput({ report: r, ai }: { report: HealthReport; ai: AiResult }) {
   );
 }
 
+// Clipboard API first; if the browser blocks it, fall back to a hidden textarea + execCommand.
+function copyFallback(text: string) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  return ok;
+}
+
+function CopySummaryButton({ text }: { text: string }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setState('copied');
+        } catch {
+          setState(copyFallback(text) ? 'copied' : 'failed');
+        }
+        setTimeout(() => setState('idle'), 2000);
+      }}
+      className={secondaryButton}
+      title="Copies a short Markdown summary for a pull request, Slack, or email"
+    >
+      {state === 'copied' ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+      {state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy summary (Markdown)'}
+    </button>
+  );
+}
+
 function CopyButton({ text }: { text: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   return (
@@ -609,7 +647,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-function downloadMarkdown(r: HealthReport, ai: AiResult | null) {
+function buildMarkdown(r: HealthReport, ai: AiResult | null) {
   const s = r.stats;
   const L: string[] = [];
   L.push(
@@ -649,7 +687,26 @@ function downloadMarkdown(r: HealthReport, ai: AiResult | null) {
     L.push('', '## Measure descriptions (AI-written, please review)', '', '| Measure | Description |', '|---|---|');
     ai.measures.forEach((m) => L.push(`| ${m.name.replace(/\|/g, '\\|')} | ${m.description.replace(/\|/g, '\\|')} |`));
   }
-  const blob = new Blob([L.join('\n')], { type: 'text/markdown' });
+  return L.join('\n');
+}
+
+// A short version for pull requests, Slack, or a client email: score, stats, one line per finding.
+function buildSummary(r: HealthReport) {
+  const s = r.stats;
+  const L = [
+    `**Model health check: ${r.modelName}** · ${r.score}/100 (grade ${r.grade})`,
+    '',
+    `${fmtBytes(s.totalSize)} · ${s.tables} tables · ${s.columns} columns · ${s.measures} measures · ${s.relationships} relationships${s.possibleSaving ? ' · possible saving up to ' + fmtBytes(s.possibleSaving) : ''}`,
+    '',
+  ];
+  if (!r.findings.length) L.push('No problems found by the automated checks.');
+  for (const f of r.findings) L.push(`- **[${f.severity.toUpperCase()}] ${f.title}**: ${f.fix}`);
+  L.push('', '_Checked in the browser with the free health check at https://pbidocs.com/health-check_');
+  return L.join('\n');
+}
+
+function downloadMarkdown(r: HealthReport, ai: AiResult | null) {
+  const blob = new Blob([buildMarkdown(r, ai)], { type: 'text/markdown' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `health-check-${(r.modelName || 'model').replace(/[^\w-]+/g, '-').slice(0, 60)}.md`;

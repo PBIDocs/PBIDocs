@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: '%s | PBIDocs',
   },
   description:
-    'Learn DAX, Power Query, Data Modeling, Microsoft Fabric, and AI-assisted Power BI development with clear documentation and practical examples.',
+    'Interactive Power BI docs and free browser tools: DAX, Power Query, modeling, and Fabric, with live examples you can edit and generators that need no sign-in.',
   openGraph: {
     type: 'website',
     siteName: 'PBIDocs',

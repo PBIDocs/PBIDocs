@@ -56,10 +56,10 @@ import docsMeta from '@/content/docs/meta.json';
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'PBIDocs — Master Power BI. Build smarter with AI.',
+    absolute: 'PBIDocs: Interactive Power BI Docs and Free Tools',
   },
   description:
-    'Learn DAX, Power Query, Data Modeling, Microsoft Fabric, and AI-assisted Power BI development with clear documentation and practical examples.',
+    'Interactive Power BI docs and free browser tools: DAX, Power Query, modeling, and Fabric, with live examples you can edit and generators that need no sign-in.',
   alternates: {
     canonical: '/',
   },
