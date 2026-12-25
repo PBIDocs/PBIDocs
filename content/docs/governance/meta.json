@@ -1,5 +1,5 @@
 {
   "title": "Governance",
   "icon": "Shield",
-  "pages": ["rls-matrix", "gateway-refresh", "report-themes", "power-bi-projects-git", "templates-and-pbids"]
+  "pages": ["rls-matrix", "gateway-refresh", "report-themes", "power-bi-projects-git", "templates-and-pbids", "lineage-impact-analysis"]
 }

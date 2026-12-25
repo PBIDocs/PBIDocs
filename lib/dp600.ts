@@ -35,7 +35,7 @@ export const DP600_DOMAINS: Domain[] = [
           { text: 'Configure version control for a workspace', links: [l('/docs/governance/power-bi-projects-git#fabric-git-integration', 'Fabric Git integration')] },
           { text: 'Create and manage a Power BI Desktop project (.pbip)', links: [l('/docs/governance/power-bi-projects-git', 'Power BI Projects (PBIP)')] },
           { text: 'Create and configure deployment pipelines', links: [l('/docs/power-bi-service/deployment-pipelines', 'Deployment pipelines')] },
-          { text: 'Perform impact analysis of downstream dependencies from lakehouses, warehouses, dataflows, and semantic models', links: [] },
+          { text: 'Perform impact analysis of downstream dependencies from lakehouses, warehouses, dataflows, and semantic models', links: [l('/docs/governance/lineage-impact-analysis', 'Lineage view and impact analysis')] },
           { text: 'Deploy and manage semantic models by using the XMLA endpoint', links: [l('/docs/power-bi-service/xmla-endpoint', 'XMLA endpoint')] },
           { text: 'Create and update reusable assets, including Power BI template (.pbit) files, Power BI data source (.pbids) files, and shared semantic models', links: [l('/docs/governance/templates-and-pbids', 'Templates, .pbids, and shared models')] },
         ],
@@ -75,7 +75,7 @@ export const DP600_DOMAINS: Domain[] = [
       {
         name: 'Query and analyze data',
         skills: [
-          { text: 'Select, filter, and aggregate data by using the Visual query editor', links: [] },
+          { text: 'Select, filter, and aggregate data by using the Visual query editor', links: [l('/docs/fabric/data-warehouse#the-visual-query-editor', 'The visual query editor')] },
           { text: 'Select, filter, and aggregate data by using SQL', links: [l('/docs/fabric/data-warehouse#a-familiar-sql-surface', 'T-SQL in the warehouse'), l('/docs/fabric/lakehouse#the-sql-analytics-endpoint', 'SQL analytics endpoint')] },
           { text: 'Select, filter, and aggregate data by using KQL', links: [l('/docs/fabric/eventhouse-kql#reading-a-kql-query', 'Reading a KQL query')] },
           { text: 'Select, filter, and aggregate data by using DAX', links: [l('/docs/dax/summarizecolumns', 'SUMMARIZECOLUMNS'), l('/docs/dax/groupby', 'GROUPBY'), l('/docs/dax/filter', 'FILTER')] },

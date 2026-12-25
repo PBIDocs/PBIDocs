@@ -43,6 +43,33 @@ This is the main practical difference from a Lakehouse's SQL analytics endpoint,
 
 ---
 
+## The Visual Query Editor
+
+Not everyone who needs data from a warehouse writes SQL. The **visual query editor** builds a query with the same diagram view as Power Query, and Fabric writes the T-SQL for you. It works in a **Warehouse**, a lakehouse's **SQL analytics endpoint**, and a **mirrored database**.
+
+1. In the ribbon, select **New visual query**.
+2. Drag tables from the **Object explorer** onto the canvas. Hold the table until it's picked up before you drag it.
+3. Shape the query with Power Query-style steps. To join tables, use **Merge queries** or **Merge queries as new** from a table's menu, and pick the **Join kind**.
+4. Select **View query** to see the T-SQL it produces, or **Edit SQL script** to continue in the SQL editor.
+
+Then use the result:
+
+| Option | What it does |
+|---|---|
+| **Save as view** | Creates a view from the query (the table with load enabled), in a schema you choose |
+| **Save as table** | Writes the result to a new table with `CREATE TABLE AS SELECT` |
+| **Download Excel file** | Opens the result in Excel |
+| **Visualize results** | Starts a Power BI report on the result |
+
+Queries save automatically every few seconds. Everyone in the workspace can keep queries in **My queries**; Viewers and people the warehouse was shared with can't move them to **Shared queries**.
+
+**Limits to know:**
+- It only **reads**: the query is a `SELECT`. Creating or changing tables happens through Save as table, or in the SQL editor.
+- Only Power Query steps that [fold](/docs/power-query/query-folding) to SQL are supported. A step that can't be translated shows *The query is not supported as a warehouse view, since it cannot be fully translated to SQL.*
+- **Visualize results** doesn't support a query with `ORDER BY`.
+
+---
+
 ## Cross-Database Queries
 
 A Warehouse can query across other Warehouses and Lakehouse SQL analytics endpoints in the same workspace, without needing to physically move data between them first.

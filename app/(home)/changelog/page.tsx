@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-24',
     entries: [
       <>
+        New guide: <Link href="/docs/governance/lineage-impact-analysis">Lineage View and Impact Analysis</Link>, with a
+        diagram that shows what lineage view misses in other workspaces. Plus a new section on the{' '}
+        <Link href="/docs/fabric/data-warehouse#the-visual-query-editor">visual query editor</Link>. The{' '}
+        <Link href="/dp-600">DP-600 study guide</Link> now links every one of its 41 skills.
+      </>,
+      <>
         Two more interactive diagrams: step through three refreshes on{' '}
         <Link href="/docs/power-bi-service/incremental-refresh">Incremental Refresh</Link> to see which partitions load, and
         compare what a .pbix, .pbit, .pbids, and shared model carry on{' '}

@@ -1,0 +1,102 @@
+---
+title: "Lineage View and Impact Analysis"
+description: Find out what depends on a lakehouse, dataflow, or semantic model before you change it. How to open lineage view in a Fabric or Power BI workspace, highlight an item's path, run impact analysis across workspaces, and notify the owners of affected content.
+---
+
+# Lineage View and Impact Analysis
+
+Rename a column in a lakehouse table and the semantic model's refresh fails. Change a measure and a report in someone else's workspace shows different numbers. The change looked safe because you couldn't see what depended on it. Fabric has two tools for seeing it first:
+
+| Tool | Answers | Reach |
+|---|---|---|
+| **Lineage view** | How is everything in this workspace connected? | One workspace, plus one level of upstream items from other workspaces |
+| **Impact analysis** | What would be affected if I changed this item? | Every downstream item, in **any** workspace |
+
+---
+
+## Lineage View
+
+Every workspace has a lineage view automatically. It draws **all the items in the workspace and how they connect**: data sources on the left, then lakehouses, dataflows, and semantic models, then the reports and dashboards built on them.
+
+### Opening It
+
+- From the **workspace toolbar**: switch the workspace to lineage view.
+- From an item's **options menu**, for example in the OneLake catalog.
+- From the menu at the top of an item's **details page**.
+
+### Reading It
+
+- Each item is a card. An item from **another workspace** that feeds this one appears too, one level up, with its workspace name on the card.
+- **Data sources** appear for semantic models and dataflows, with details such as the database name.
+- To follow one item, select the **arrow at the bottom right of its card**. Fabric highlights everything connected to it and dims the rest.
+- Zoom and full-screen controls are in the bottom-right corner of the canvas.
+
+<Callout type="warn">
+Lineage view **doesn't show downstream items in other workspaces**. A report in another team's workspace built on your semantic model is invisible here. That's what impact analysis is for.
+</Callout>
+
+### Who Can See It
+
+Anyone with a role in the workspace can open its lineage view, but **Viewers don't see the data sources**. See [workspace roles](/docs/power-bi-service/workspaces#workspace-roles).
+
+---
+
+## Impact Analysis
+
+Impact analysis starts from **one item** and lists everything downstream that might be affected by a change to it, across all workspaces.
+
+<LineageImpactDiagram />
+
+### Opening It
+
+- In lineage view, select the **impact analysis** button on the item's card.
+- Or, on the item's **details page**, select **Lineage**, then impact analysis.
+
+You need **write** permission on the item to run impact analysis on it.
+
+### Reading the Results
+
+- Switch between **Child items** (only what connects directly) and **All downstream items**.
+- Group the results **by item type** or **by workspace**, with a count of affected items and workspaces for each.
+- Items you don't have access to appear as **Limited access**, without their names. You still learn that something depends on yours.
+- For a data source, impact analysis lists **direct child items only**.
+
+### Notify Contacts
+
+Select **Notify contacts**, write a message, and select **Send**. An email goes to the **contact list of every affected workspace**, including workspaces you can't open, with your name on it so people can reply to you.
+
+Use it before the change, not after: "On Friday the Sales Lakehouse `OrderDate` column becomes `OrderDateUTC`. If your report uses it, check it Monday."
+
+---
+
+## A Safe Change, Step by Step
+
+1. **Run impact analysis** on the item you're changing, with **All downstream items**, grouped **by workspace**.
+2. **Notify contacts** of every affected workspace, with what changes and when.
+3. **Make the change in a development workspace** first, and promote it with a [deployment pipeline](/docs/power-bi-service/deployment-pipelines) or [Git](/docs/governance/power-bi-projects-git).
+4. **Check the items impact analysis listed** after the change: refresh the semantic models, open the reports.
+
+---
+
+## Common Mistakes
+
+### Trusting Lineage View for Downstream Impact
+
+Lineage view stops at the workspace boundary going downstream. If shared semantic models are used across the organization, the reports most likely to break are the ones it can't show.
+
+### Ignoring "Limited Access" Items
+
+You can't see the name, but the item exists and depends on yours. Notify contacts reaches its workspace anyway.
+
+### Notifying After the Change
+
+By then, the first people to know are the report readers. Send the notice while there's still time to adjust.
+
+---
+
+## Next Steps
+
+- [Deployment Pipelines](/docs/power-bi-service/deployment-pipelines) — test changes before production.
+- [Power BI Projects (PBIP) & Git](/docs/governance/power-bi-projects-git) — review exactly what changed.
+- [Templates (.pbit) and Data Source Files (.pbids)](/docs/governance/templates-and-pbids) — shared semantic models, the usual reason for cross-workspace dependencies.
+- [Sharing and Permissions](/docs/power-bi-service/sharing-and-permissions) — who can build on your models.
