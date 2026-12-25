@@ -1,0 +1,174 @@
+---
+title: "Power BI Learning Roadmap"
+description: A step-by-step order for learning Power BI, from your first report to Fabric. Six stages, each with the pages to read, something to build, and a checklist for knowing when you're ready to move on, plus where the PL-300 and DP-600 exams fit.
+---
+
+# Power BI Learning Roadmap
+
+Power BI has a lot of surface area, and the order you learn it in matters. Most people who get stuck learned DAX before they understood the model, or built visuals on data that wasn't shaped yet. This roadmap follows the order the work actually happens in:
+
+```text
+1  First report          Desktop, visuals, slicers
+2  Shape the data        Power Query
+3  Model it              star schema, relationships, date table
+4  DAX                   measures, filter context, CALCULATE
+5  Publish and share     the Service, refresh, RLS      ◄── PL-300 covers 1–5
+6  Scale up and Fabric   performance, Git, Fabric       ◄── DP-600 adds 6
+```
+
+Each stage has pages to read, something to **build**, and a checklist. Don't move on until you can tick most of the checklist: every later stage assumes the earlier ones.
+
+---
+
+## Stage 1: Your First Report
+
+Get comfortable with Power BI Desktop: load a file, drag fields onto visuals, and see how clicking one visual filters the others.
+
+**Read**
+- [Introduction](/docs/getting-started/introduction) and [Power BI overview](/docs/getting-started/power-bi-overview): Desktop vs. the Service, and what each license allows
+- [Installation](/docs/getting-started/installation)
+- [Charts](/docs/visuals/charts), [Tables](/docs/visuals/tables), and [Slicers](/docs/visuals/slicers)
+
+**Build**: [Build a Sales Analysis Report](/tutorials/build-a-sales-analysis-report), start to finish.
+
+**You're ready when you can**
+- Load an Excel or CSV file and build a page with a chart, a table, and a slicer
+- Explain why clicking a bar filters the other visuals
+- Tell Desktop and the Service apart
+
+Keep the [Glossary](/docs/getting-started/glossary) open: every term you'll meet is defined there.
+
+---
+
+## Stage 2: Shape the Data with Power Query
+
+Real data arrives messy. Power Query cleans it **before** it reaches the model, and the steps rerun on every refresh.
+
+**Read**
+- [Power Query introduction](/docs/power-query/introduction) and [the editor](/docs/power-query/editor)
+- [Filtering rows](/docs/power-query/table-selectrows), [changing types](/docs/power-query/table-transformcolumntypes), [removing duplicates](/docs/power-query/table-distinct)
+- [Merge vs. append](/docs/power-query/merge-vs-append), [Pivot and unpivot](/docs/power-query/table-pivot-unpivot)
+- [Query folding](/docs/power-query/query-folding): why some steps are fast and others aren't
+
+**Build**: take a messy export of your own (or any public dataset) and clean it with nothing typed by hand: types set, junk rows filtered, wide months unpivoted into rows.
+
+**You're ready when you can**
+- Fix a "couldn't convert" error without deleting the column
+- Choose between merge and append without guessing
+- Unpivot a table with one column per month
+
+---
+
+## Stage 3: Model It
+
+The model decides whether every number afterwards is easy or a fight. This is the stage people skip, and the reason their DAX gets complicated later.
+
+**Read**
+- [Modeling introduction](/docs/modeling/introduction) and [Star schema](/docs/modeling/star-schema)
+- [Fact tables](/docs/modeling/fact-tables) and [Dimension tables](/docs/modeling/dimension-tables)
+- [Relationships](/docs/modeling/relationships): cardinality and filter direction
+- [Date tables](/docs/modeling/date-tables), then turn off [Auto date/time](/docs/modeling/auto-date-time)
+- [Storage modes](/docs/modeling/storage-modes): Import, DirectQuery, and when each fits
+
+**Build**: split one flat table into a fact table and two or three dimensions, with a proper date table. The free [Date Table Generator](/tools/date-table-generator) writes the date table for you.
+
+**You're ready when you can**
+- Sketch your model as a star, with every relationship one-to-many from dimension to fact
+- Explain why a slicer on a dimension filters the fact table, and not the other way around
+- Mark a date table and say why it's needed
+
+---
+
+## Stage 4: DAX
+
+With a clean star schema, most measures are short. The hard part of DAX isn't syntax, it's **filter context**: which rows a measure sees in each cell.
+
+**Read, in this order**
+1. [DAX introduction](/docs/dax/introduction) and [Measures](/docs/dax/measures) (and why they beat [calculated columns](/docs/dax/calculated-columns) for most totals)
+2. [Filter context](/docs/dax/filter-context) and [Row context](/docs/dax/row-context)
+3. [CALCULATE](/docs/dax/calculate): the function that changes filter context
+4. [Iterators](/docs/dax/iterator) like SUMX, and [Variables](/docs/dax/variables)
+5. [Time intelligence](/docs/dax/time-intelligence): YTD, prior year, rolling periods
+
+**Practise**: the [DAX practice questions](/dax-practice), then the [DAX patterns](/docs/dax-patterns) for common business problems. Look up anything unfamiliar in the [DAX function reference](/dax-functions).
+
+**You're ready when you can**
+- Predict what a measure returns in a matrix cell before you run it
+- Write a measure that ignores one slicer but respects the others
+- Write YTD and prior-year measures against your date table
+
+---
+
+## Stage 5: Publish and Share
+
+A report on your laptop helps nobody. The Service is where reports refresh, get shared, and get secured.
+
+**Read**
+- [Workspaces](/docs/power-bi-service/workspaces) and [Sharing and permissions](/docs/power-bi-service/sharing-and-permissions): roles, apps, and Build permission
+- [Refresh](/docs/power-bi-service/refresh), and a [gateway](/docs/governance/gateway-refresh) if your data is on-premises
+- [Row-level security](/docs/power-bi-service/security)
+- [Report delivery](/docs/power-bi-service/report-delivery): subscriptions, exports, [paginated reports](/docs/power-bi-service/paginated-reports), and [Analyze in Excel](/docs/power-bi-service/analyze-in-excel)
+
+**Build**: publish your Stage 3 model, schedule a refresh, add a role that limits each region to its own rows, and share it as an app with someone who has the Viewer role.
+
+**You're ready when you can**
+- Explain why RLS works for a Viewer but not for a workspace Member
+- Fix a failed refresh from its error message (the [error finder](/errors) helps)
+- Choose between sharing a report, sharing an app, and granting Build permission
+
+<Callout type="info">
+**PL-300 fits here.** Stages 1–5 cover the Power BI Data Analyst exam. The [PL-300 study guide](/pl-300) maps every skill in Microsoft's outline to a page, with practice questions.
+</Callout>
+
+---
+
+## Stage 6: Scale Up, and Fabric
+
+Now the model is used by real people, gets bigger, and changes over time. This stage is about keeping it fast, safe to change, and connected to the rest of the data platform.
+
+**Performance**
+- [Performance Analyzer](/docs/visuals/performance-analyzer), then [DAX performance](/docs/dax/performance)
+- [Model size](/docs/modeling/model-size) and [Incremental refresh](/docs/power-bi-service/incremental-refresh)
+- [External tools](/docs/modeling/external-tools): DAX Studio, Tabular Editor, Best Practice Analyzer
+
+**Advanced modeling**
+- [Calculation groups](/docs/modeling/calculation-groups), [Field parameters](/docs/visuals/field-parameters), and [Composite models](/docs/modeling/composite-models)
+
+**Working as a team**
+- [Power BI Projects (PBIP) & Git](/docs/governance/power-bi-projects-git) and [Deployment pipelines](/docs/power-bi-service/deployment-pipelines)
+- [Lineage view and impact analysis](/docs/governance/lineage-impact-analysis) before every breaking change
+- [Templates and shared semantic models](/docs/governance/templates-and-pbids)
+
+**Fabric**
+- [Fabric introduction](/docs/fabric/introduction), [OneLake](/docs/fabric/onelake), and [Lakehouse](/docs/fabric/lakehouse) vs. [Warehouse](/docs/fabric/data-warehouse)
+- [Direct Lake](/docs/fabric/direct-lake), and [Eventhouse and KQL](/docs/fabric/eventhouse-kql) for streaming data
+
+**Build**: [Build a Product Usage Dashboard on a Fabric Lakehouse](/tutorials/build-a-fabric-lakehouse-dashboard), end to end in Direct Lake mode.
+
+<Callout type="info">
+**DP-600 fits here.** The Fabric Analytics Engineer exam assumes Stages 1–5 and adds lakehouses, warehouses, SQL, KQL, and enterprise-scale models. The [DP-600 study guide](/dp-600) maps all 41 skills.
+</Callout>
+
+---
+
+## Common Mistakes
+
+### Starting With DAX
+
+DAX on a badly shaped model is where most frustration comes from. A measure that needs five nested functions often needs one, once the model is a star.
+
+### Copying Formulas You Can't Explain
+
+A measure pasted from a forum works until the report changes. If you can't say what filter context it runs in, go back to Stage 4's reading.
+
+### Learning Only From Sales Examples
+
+The techniques are the same in any field. If you work in engineering, the [engineering tutorials](/tutorials), such as earned value, reliability, and risk registers, apply every stage to data that looks like yours.
+
+---
+
+## Next Steps
+
+- [Glossary](/docs/getting-started/glossary) — every term in one place.
+- [DAX practice](/dax-practice) — check Stage 4 before moving on.
+- [Free tools](/tools) — generate date tables, time-intelligence measures, and format strings.

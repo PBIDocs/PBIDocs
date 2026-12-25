@@ -15,6 +15,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-24',
     entries: [
       <>
+        New: the <Link href="/docs/getting-started/learning-roadmap">Power BI Learning Roadmap</Link>. Six stages from a
+        first report to Fabric, each with pages to read, something to build, and a checklist, and where PL-300 and DP-600
+        fit.
+      </>,
+      <>
         New guide: <Link href="/docs/governance/lineage-impact-analysis">Lineage View and Impact Analysis</Link>, with a
         diagram that shows what lineage view misses in other workspaces. Plus a new section on the{' '}
         <Link href="/docs/fabric/data-warehouse#the-visual-query-editor">visual query editor</Link>. The{' '}
