@@ -12,6 +12,17 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-25',
+    entries: [
+      <>
+        New: <Link href="/blog/power-bi-report-slow">Why Is My Power BI Report So Slow?</Link>, with a two-question
+        triage that points to the slow layer (a measure, the source, drawing, too many visuals, refresh, or model size) and
+        its fix. The <Link href="/health-check">Model Health Check</Link> also gained a Copy summary button for pull requests
+        and Slack.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-24',
     entries: [
       <>

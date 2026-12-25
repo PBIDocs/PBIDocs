@@ -86,6 +86,7 @@ import { LargeModelDiagram } from './large-model-diagram';
 import { IncrementalRefreshDiagram } from './incremental-refresh-diagram';
 import { ReusableAssetsDiagram } from './reusable-assets-diagram';
 import { LineageImpactDiagram } from './lineage-impact-diagram';
+import { SlowReportTriage } from './slow-report-triage';
 import { MCaseSensitivityPlayground } from './m-case-sensitivity-playground';
 import { RelationshipAnatomyDiagram } from './relationship-anatomy-diagram';
 import { BridgeTableAnatomyDiagram } from './bridge-table-anatomy-diagram';
@@ -233,6 +234,7 @@ export function getMDXComponents(components?: MDXComponents) {
     IncrementalRefreshDiagram,
     ReusableAssetsDiagram,
     LineageImpactDiagram,
+    SlowReportTriage,
     MCaseSensitivityPlayground,
     RelationshipAnatomyDiagram,
     BridgeTableAnatomyDiagram,

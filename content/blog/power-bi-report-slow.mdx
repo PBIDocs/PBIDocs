@@ -1,0 +1,134 @@
+---
+title: "Why Is My Power BI Report So Slow? Find the Cause in Five Minutes"
+description: "A slow Power BI report is slow in one of a few places: a measure, the source database, drawing the visual, too many visuals on a page, the refresh, or a model that's too big. Here's how to tell which one with Performance Analyzer and a model check, and the fix for each."
+date: "2026-12-25"
+tags: ["Performance", "Troubleshooting"]
+card:
+  label: "Symptom"
+  text: "Every click on the slicer, the visuals spin for ten seconds. Nobody knows if it's the DAX, the data, or Power BI."
+faq:
+  - question: "Why is my Power BI report so slow?"
+    answer: "It's slow in one specific layer: a measure that takes long to calculate, a DirectQuery source that answers slowly, a visual drawing too many points, too many visuals queuing on one page, a refresh where query folding broke, or a model bigger than it needs to be. Performance Analyzer tells you which one for a slow page; a model check tells you whether size is the problem."
+  - question: "How do I find which visual is slow in Power BI?"
+    answer: "In Power BI Desktop, select Optimize, then Performance Analyzer, Start recording, and Refresh visuals. Each visual gets a line with its total time, split into DAX query, Direct query, Visual display, and Other. Sort by total and expand the slowest one."
+  - question: "Why is each visual fast but the page still slow?"
+    answer: "Visuals don't all run at the same time, so on a crowded page some wait for others. That waiting shows up as Other in Performance Analyzer. Fewer visuals, combined KPI cards, and drillthrough pages for detail fix it."
+  - question: "Does a bigger model make Power BI slower?"
+    answer: "Yes: more data to scan for every query and more to load on every refresh. A few columns usually take most of the space, such as date/time columns with seconds, unique IDs on the fact table, and unused text columns. Removing or splitting them can shrink the model a lot."
+---
+
+The report works. The numbers are right. But every click on a slicer means ten seconds of spinning visuals, and nobody can say whether the problem is the DAX, the data, or Power BI itself.
+
+"Slow" isn't one problem. It's slow in **one place**, and the fix for one place does nothing for the others: rewriting a measure won't help a page that's slow because it has 40 visuals. So the first job is finding the place, and that takes about five minutes.
+
+```text
+Slow when you open a page or click?   → a measure, the source, drawing, or too many visuals
+Slow when it refreshes?               → Power Query, folding, or reloading history
+Slow at everything, and the file is huge?   → the model is too big
+```
+
+## Find the Slow Layer
+
+Answer two questions and get the fix:
+
+<SlowReportTriage />
+
+## Step 1: Record the Page With Performance Analyzer
+
+For a slow page, don't guess. Measure.
+
+1. Open the report in Power BI Desktop and go to the slow page.
+2. Select **Optimize → Performance Analyzer**, then **Start recording**.
+3. Select **Refresh visuals**. Every visual queries and draws again, and each gets a line in the pane.
+4. Sort by total time and expand the slowest visual.
+
+Each visual's time is split into categories, and the biggest one tells you which layer to fix:
+
+| Biggest time | What it means | Where to look |
+|---|---|---|
+| **DAX query** | Calculating the measure | The measure, or the model under it |
+| **Direct query** | Waiting for a DirectQuery source | The source database |
+| **Visual display** | Drawing the result | Too many points, or a heavy custom visual |
+| **Other** | Waiting behind other visuals | Too many visuals on the page |
+
+Record two or three times: the first recording includes one-off costs such as loading data into memory. See [Performance Analyzer](/docs/visuals/performance-analyzer) for the full workflow.
+
+## Step 2: Fix That Layer, and Only That One
+
+### DAX Query Is Biggest
+
+Select **Copy query**, paste it into **DAX query view** or DAX Studio, and time it alone. The usual causes:
+
+- An iterator such as `SUMX` running a complex expression over every row of a big fact table.
+- `FILTER` over a whole table inside `CALCULATE`, where a column filter would do.
+- The same expression calculated several times, instead of once in a variable.
+- A model that isn't a [star schema](/docs/modeling/star-schema), so every measure has to work around it.
+
+```dax
+// Slower: FILTER iterates the whole Sales table
+Big Orders =
+CALCULATE ( [Total Sales], FILTER ( Sales, Sales[Quantity] > 10 ) )
+
+// Usually faster: a filter on one column
+Big Orders =
+CALCULATE ( [Total Sales], Sales[Quantity] > 10 )
+```
+
+The two aren't always identical: the column filter replaces any existing filter on `Sales[Quantity]`, while `FILTER ( Sales, … )` keeps it. If a slicer filters that column, check the numbers after the change.
+
+[DAX Performance](/docs/dax/performance) covers each cause with the rewrite.
+
+### Direct Query Is Biggest
+
+In DirectQuery, every visual sends a query to the source, so the source's speed is the report's speed. Tune the source (indexes, a summarized view), import the tables that don't need to be live, or add an [aggregation table](/docs/modeling/aggregations) that answers most visuals without reaching the source. See [storage modes](/docs/modeling/storage-modes).
+
+### Visual Display Is Biggest
+
+The query was fast; drawing wasn't. A line chart by day over ten years is 3,650 points per series. Plot by month, use a built-in visual instead of a heavy custom one, or summarize before plotting.
+
+### Other Is Biggest
+
+Each visual is fast, but the page has so many that they queue. Combine KPI cards into one multi-row card or a table, move detail to a [drillthrough](/docs/visuals/drillthrough) page, or split the page in two.
+
+## If the Refresh Is What's Slow
+
+Performance Analyzer doesn't measure refresh. A refresh that's slow, or got slow suddenly, usually means [query folding](/docs/power-query/query-folding) broke: one step stopped the query from running at the source, and everything after it runs against the full table on your machine or the gateway. [Refresh suddenly got slower](/blog/refresh-suddenly-slow-query-folding-broke) shows how to find the step.
+
+If the refresh is slow because it reloads years of history every night, [incremental refresh](/docs/power-bi-service/incremental-refresh) reloads only the recent days.
+
+## If the Model Is Simply Too Big
+
+A big model is slower at everything: more to scan for every query, more to load on every refresh. It's almost never big evenly. A few columns usually take most of the space:
+
+- A **date/time column with seconds**: close to one distinct value per row. Split it into a date and a time.
+- A **unique ID** on the fact table that no visual uses.
+- **Long text** columns nobody reads in a report.
+- **Auto date/time**, quietly adding a hidden date table for every date column. [Turn it off](/docs/modeling/auto-date-time).
+
+To see which columns they are in your model, export a `.vpax` file from DAX Studio (**Advanced → Export Metrics**) and drop it into the free [Model Health Check](/health-check). It ranks the biggest tables and columns, flags unused columns and the DAX patterns above, and estimates how much you could save. The file is read in your browser and isn't uploaded. [Reduce Model Size](/docs/modeling/model-size) walks through each fix.
+
+## Common Mistakes
+
+### Optimizing Before Measuring
+
+Rewriting measures on a page that's slow because of queuing changes nothing. Record first, then fix the biggest category.
+
+### Testing in Desktop With a Sample
+
+A report that's fast on 10,000 rows in Desktop can be slow on 50 million in the service. Measure with production-sized data, or at least know the difference.
+
+### Hiding Columns Instead of Removing Them
+
+A hidden column still takes the same space and still loads on every refresh. If nothing uses it, remove it in Power Query.
+
+### Blaming Power BI
+
+Power BI is fast on a star schema with sensible measures. When a report is slow, the cause is almost always one of the layers above, and fixing it can turn seconds into fractions of a second.
+
+## Related
+
+- [Performance Analyzer](/docs/visuals/performance-analyzer)
+- [DAX Performance](/docs/dax/performance)
+- [Reduce Model Size](/docs/modeling/model-size)
+- [External Tools](/docs/modeling/external-tools): DAX Studio and Tabular Editor
+- [Free Model Health Check](/health-check)
