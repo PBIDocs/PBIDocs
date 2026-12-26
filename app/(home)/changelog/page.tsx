@@ -15,6 +15,11 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-26',
     entries: [
       <>
+        New guide: <Link href="/docs/power-bi-service/power-automate">Power BI and Power Automate</Link>. The Power
+        Automate visual, data alerts that trigger flows, refreshing a model when its dataflow finishes, and exporting
+        reports from a flow.
+      </>,
+      <>
         New: <Link href="/interview-questions">Power BI interview questions</Link>. 36 questions on fundamentals, Power
         Query, modeling, DAX, the service, and troubleshooting scenarios, each with a model answer, what a strong answer
         adds, and a practice mode that hides the answers.

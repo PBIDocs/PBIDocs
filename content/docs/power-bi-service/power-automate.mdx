@@ -1,0 +1,141 @@
+---
+title: "Power BI and Power Automate"
+description: Connect Power BI and Power Automate both ways. Add the Power Automate visual to run a flow from a report with the user's filtered data, trigger a flow from a data alert, refresh a semantic model after a dataflow finishes, export reports to PDF on a schedule, and know the limits, such as 1,000 records per run.
+---
+
+# Power BI and Power Automate
+
+Power BI shows the numbers; Power Automate does something about them. The two connect in both directions:
+
+```text
+Power BI ──► Power Automate             Power Automate ──► Power BI
+ a button on the report runs a flow      refresh a semantic model
+ a data alert fires a flow               export a report to PDF or PowerPoint
+                                          run a DAX query, add rows to a dataset
+```
+
+| You want to... | Use |
+|---|---|
+| Let readers act on what they see: email a manager, create a task, write back a comment | The **Power Automate visual** |
+| Do something when a number crosses a threshold | A **data alert** that triggers a flow |
+| Refresh a model right after its source finishes loading | The **Refresh a dataset** action |
+| Send a report as PDF or PowerPoint on a schedule, with your own logic | **Export To File for Power BI Reports** |
+
+---
+
+## The Power Automate Visual: Run a Flow From a Report
+
+The visual is a button on the report. When a reader selects it, a flow runs with the data from fields you choose, **filtered the way the reader has filtered the report**. Select the West region, press the button, and the flow receives West.
+
+### Adding It
+
+1. In Power BI Desktop, select **Power Automate** on the **Insert** tab (in the **Power Platform** section), or select its icon in the **Visualizations** pane. In the service, use the **Visualizations** pane.
+2. Add the fields the flow needs to the **Power Automate data** well. These become the flow's dynamic inputs.
+3. Select **More options (...) → Edit**.
+4. Choose an existing flow, or create one: **New → Instant cloud flow**, or start from one of the built-in templates.
+5. Add the flow's steps, using the fields as dynamic content, for example creating a SharePoint list item or sending an email with the region name.
+6. **Save** the flow, then select **Apply** to attach it to the button.
+7. Format the button (text, font, fill) in the **Format** pane.
+
+<Callout type="warn">
+Create the flow **from the visual**, not from the Power Automate website. A flow built directly in Power Automate has no access to the report's data fields, and these flows only run from a Power BI report.
+</Callout>
+
+### Testing It
+
+In edit mode, select **Back to report**, then hold **Ctrl** and select the button. To see whether it worked, open the flow's **Details** for its run history.
+
+### Giving Readers Access
+
+Everyone who presses the button needs permission to **run** the flow. In the flow's details, edit **Run only users** and add the people or a Microsoft Entra group. To let colleagues edit the flow, **Share** it with them as owners.
+
+### Limits
+
+- A run processes at most **1,000 records**. Design the flow around what's selected, not the whole table.
+- A field is only sent to the flow if a step in the flow **uses** it.
+- The button takes no other manual input from the reader.
+- Not supported in **embedded analytics**, **Publish to web**, export scenarios, or Azure Government (GCC and GCC High) tenants.
+- The data is sent to and processed in the geography where the flow is deployed.
+
+### Good Uses
+
+- **Approvals and escalation**: a reader selects an overdue project and sends it to its owner with one click.
+- **Writeback-style comments**: add a row to a SharePoint list or Dataverse table, and show that list back in the report.
+- **Hand-off**: create a ticket or task for the selected customer or asset.
+
+---
+
+## Data Alerts That Trigger a Flow
+
+On a **dashboard**, numeric tiles such as cards and KPIs can have [data alerts](/docs/power-bi-service/dashboards#setting-alerts) that fire when a value crosses a threshold. On its own, an alert sends a notification. With Power Automate, it can do anything a flow can.
+
+1. Set up the data alert on the dashboard tile first.
+2. In Power Automate, select **Create → Automated cloud flow**.
+3. Choose the trigger **When a data driven alert is triggered** from the Power BI connector, and pick your alert in **Alert Id**.
+4. Add the actions: post in Teams, create an Outlook event, open a ticket.
+
+There's also a ready-made template: search the templates for Power BI and pick **Send an e-mail to any audience when a Power BI data alert is triggered**.
+
+---
+
+## Power Automate Acting on Power BI
+
+The Power BI connector in Power Automate has actions that work on your content:
+
+| Action | What it does |
+|---|---|
+| **Refresh a dataset** | Starts a refresh of a semantic model |
+| **Export To File for Power BI Reports** | Exports a report as PDF, PowerPoint (PPTX), or PNG |
+| **Export To File for Paginated Reports** | Exports a [paginated report](/docs/power-bi-service/paginated-reports) to PDF, Excel, Word, CSV, and other formats |
+| **Run a query against a dataset** | Runs a DAX query and returns the rows, to use in later steps |
+| **Add rows to a dataset** | Pushes rows into a push semantic model |
+
+The connector allows **100 calls per connection every 60 seconds**, and it isn't available in sovereign clouds (China, Germany, and US Government).
+
+### Refresh a Model When Its Dataflow Finishes
+
+Scheduling a dataflow at 6:00 and the semantic model at 6:30 works until the dataflow takes 40 minutes. Chain them instead:
+
+1. **Create → Automated cloud flow**, with the trigger **When a dataflow refresh completes**. Set the workspace and the dataflow.
+2. Add a **Condition**: **Refresh Status** *is equal to* **Success**.
+3. Under **If yes**, add **Refresh a dataset** and choose the semantic model.
+4. Under **If no**, notify whoever owns the dataflow.
+
+Now the model always refreshes on fresh data, and never on a half-finished load. See [Dataflows](/docs/power-bi-service/dataflows) for why that race matters.
+
+<Callout type="info">
+A refresh started by Power Automate doesn't send Power BI's refresh failure emails. Add your own failure handling to the flow if you need it. On shared capacity, a semantic model can have up to **eight** scheduled refreshes a day; on Premium, Premium Per User, or Fabric capacity, up to 48. See [Refresh](/docs/power-bi-service/refresh).
+</Callout>
+
+### Send a Report as PDF With Your Own Logic
+
+[Subscriptions](/docs/power-bi-service/report-delivery) cover most "email me the report" needs. Use a flow when you need something they don't do: send only when a condition is met, save the PDF to SharePoint, or send each region its own page. **Export To File for Power BI Reports** produces the file, and the next steps send or store it.
+
+---
+
+## Common Mistakes
+
+### Building the Button's Flow in Power Automate
+
+The trigger has no access to the report's fields. Start from the visual's **Edit** in the report.
+
+### Forgetting Run-Only Users
+
+The button works for you and does nothing for everyone else. Add the readers, or a group, to **Run only users**.
+
+### Expecting the Whole Table
+
+The flow gets what the reader has filtered, up to 1,000 records, and only the fields a step uses. Filter the report or the visual to what the flow should act on.
+
+### Scheduling Refreshes a Fixed Time Apart
+
+When the upstream load runs late, the model refreshes on old data. Trigger the model's refresh from the dataflow's completion instead.
+
+---
+
+## Next Steps
+
+- [Dashboards](/docs/power-bi-service/dashboards) — tiles and data alerts.
+- [Refresh](/docs/power-bi-service/refresh) — refresh limits and failures.
+- [Dataflows](/docs/power-bi-service/dataflows) — the refresh race that chaining fixes.
+- [Report Delivery](/docs/power-bi-service/report-delivery) — subscriptions and exports without a flow.
