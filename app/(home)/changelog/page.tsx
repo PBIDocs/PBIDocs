@@ -12,6 +12,16 @@ export const metadata: Metadata = {
 
 const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-26',
+    entries: [
+      <>
+        New: <Link href="/interview-questions">Power BI interview questions</Link>. 36 questions on fundamentals, Power
+        Query, modeling, DAX, the service, and troubleshooting scenarios, each with a model answer, what a strong answer
+        adds, and a practice mode that hides the answers.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-25',
     entries: [
       <>
