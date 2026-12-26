@@ -198,6 +198,11 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'INT', category: 'Math', syntax: 'INT(Number)', description: 'Rounds down to a whole number: -12.5 becomes -13.', href: `${D}/round#all-six-side-by-side` },
   { name: 'TRUNC', category: 'Math', syntax: 'TRUNC(Number, [NumDigits])', description: 'Drops the decimals: -12.5 becomes -12.', href: `${D}/round#all-six-side-by-side` },
 
+  { name: 'MOD', category: 'Math', syntax: 'MOD(Number, Divisor)', description: 'The remainder after dividing, with the sign of the divisor. Every Nth row, minutes to hours.', href: `${D}/mod-abs-power-sqrt#mod-the-remainder` },
+  { name: 'ABS', category: 'Math', syntax: 'ABS(Number)', description: 'A number without its sign, for forecast error and absolute variance.', href: `${D}/mod-abs-power-sqrt#abs-size-of-the-miss-not-the-direction` },
+  { name: 'POWER', category: 'Math', syntax: 'POWER(Number, Power)', description: 'Raises a number to a power, same as ^. Used for compound growth (CAGR).', href: `${D}/mod-abs-power-sqrt#power-growth-rates-and-compounding` },
+  { name: 'SQRT', category: 'Math', syntax: 'SQRT(Number)', description: 'The square root; errors on negatives. Root-sum-square tolerance stacks.', href: `${D}/mod-abs-power-sqrt#sqrt-square-roots-and-root-sum-square` },
+
   // Visual calculations
   { name: 'RUNNINGSUM', category: 'Visual calculations', syntax: 'RUNNINGSUM(Column, [Axis], [Blanks], [Reset])', description: 'A running total down the visual.', href: `${D}/visual-calculations#the-core-functions` },
   { name: 'MOVINGAVERAGE', category: 'Visual calculations', syntax: 'MOVINGAVERAGE(Column, WindowSize, ...)', description: 'The average over a window of rows in the visual.', href: `${D}/visual-calculations#the-core-functions` },
@@ -208,4 +213,9 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'BLANK', category: 'Other', syntax: 'BLANK()', description: 'A blank value, and how it differs from zero in comparisons.', href: `${D}/blank-vs-zero` },
   { name: 'EARLIER', category: 'Other', syntax: 'EARLIER(Column, [Number])', description: 'An outer row context from inside a nested one; VAR usually does it better.', href: `${D}/earlier` },
   { name: 'RANKX', category: 'Other', syntax: 'RANKX(Table, Expression, [Value], [Order], [Ties])', description: 'The rank of a value among the results of an expression over a table.', href: `${D}/rankx` },
+  { name: 'PATH', category: 'Other', syntax: 'PATH(ID_Column, Parent_Column)', description: 'The chain of IDs from the top of a parent-child tree down to this row, such as 1|3|4.', href: '/docs/dax-patterns/parent-child-hierarchies' },
+  { name: 'PATHITEM', category: 'Other', syntax: 'PATHITEM(Path, Position, [Type])', description: 'The ID at one level of a path, counted from the top. Builds one column per level.', href: '/docs/dax-patterns/parent-child-hierarchies#one-column-per-level' },
+  { name: 'PATHLENGTH', category: 'Other', syntax: 'PATHLENGTH(Path)', description: 'How many levels deep a row is in a parent-child tree.', href: '/docs/dax-patterns/parent-child-hierarchies#one-column-per-level' },
+  { name: 'PATHITEMREVERSE', category: 'Other', syntax: 'PATHITEMREVERSE(Path, Position, [Type])', description: 'The ID counted from the bottom: position 2 is always the direct parent.', href: '/docs/dax-patterns/parent-child-hierarchies#the-parent-whatever-the-depth' },
+  { name: 'PATHCONTAINS', category: 'Other', syntax: 'PATHCONTAINS(Path, Item)', description: 'TRUE if an ID is anywhere in the path. Lets managers see their whole team in RLS.', href: '/docs/dax-patterns/parent-child-hierarchies#row-level-security-managers-see-their-whole-team' },
 ];

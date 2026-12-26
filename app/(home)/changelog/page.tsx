@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-26',
     entries: [
       <>
+        New DAX page: <Link href="/docs/dax/mod-abs-power-sqrt">MOD, ABS, POWER &amp; SQRT</Link>, with forecast error
+        (MAPE), compound growth (CAGR), and root-sum-square tolerance stacks. The{' '}
+        <Link href="/docs/dax-patterns/parent-child-hierarchies">parent-child hierarchy pattern</Link> now covers
+        PATHITEMREVERSE and PATHCONTAINS, including RLS where managers see their whole team.
+      </>,
+      <>
         New guide: <Link href="/docs/power-bi-service/power-automate">Power BI and Power Automate</Link>. The Power
         Automate visual, data alerts that trigger flows, refreshing a model when its dataflow finishes, and exporting
         reports from a flow.

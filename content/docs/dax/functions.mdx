@@ -175,6 +175,8 @@ See [Date Tables](/docs/modeling/date-tables) for how `CALENDAR`/`CALENDARAUTO` 
 | `ISERROR` | Returns true if an expression would produce an error. |
 | `HASONEVALUE` | Returns true if exactly one value is visible in the current filter context for a column. |
 | [ROUND / ROUNDUP / ROUNDDOWN / MROUND / INT / TRUNC](/docs/dax/round) | Rounding — DAX rounds halves away from zero, unlike Power Query. |
+| [MOD / ABS / POWER / SQRT](/docs/dax/mod-abs-power-sqrt) | Remainders, absolute values, powers and square roots — forecast error, CAGR, and root-sum-square tolerances. |
+| [PATH / PATHITEM / PATHCONTAINS](/docs/dax-patterns/parent-child-hierarchies) | Flatten a parent-child tree (org chart, WBS) into levels, and let managers see their whole team in RLS. |
 | [DIVIDE](/docs/dax/divide) | Divides two numbers, returning blank (or a specified fallback) instead of Infinity or NaN when the denominator is zero or blank. |
 
 `DIVIDE` in particular should be the default over the `/` operator in report-facing measures — see [Best Practices](/docs/dax/performance) for where this comes up.

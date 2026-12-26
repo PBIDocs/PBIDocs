@@ -1,0 +1,179 @@
+---
+title: MOD, ABS, POWER & SQRT
+description: "DAX math functions with real uses: MOD for every Nth row and minutes to hours, ABS for forecast error, POWER for growth rates (CAGR), and SQRT for root-sum-square tolerance stacks, plus the errors each one throws."
+---
+
+# MOD, ABS, POWER & SQRT
+
+Four small math functions that show up in real measures more often than you'd expect:
+
+```dax lineNumbers
+MOD(Number, Divisor)      // the remainder after dividing
+ABS(Number)               // the number without its sign
+POWER(Number, Power)      // Number raised to Power, same as Number ^ Power
+SQRT(Number)              // the square root
+```
+
+<DaxExample
+  name="Abs Error"
+  kind="Calculated column"
+  formula={"ABS(Forecast[Actual] - Forecast[Forecast])"}
+  highlights={[{ text: 'Forecast[Actual] - Forecast[Forecast]', badge: '1' }, { text: 'ABS', badge: '2' }]}
+  title="The Forecast table"
+  columns={['Month', 'Forecast', 'Actual', 'Abs Error']}
+  rows={[['Jan', 100, 92, 8], ['Feb', 100, 107, 7], ['Mar', 100, 100, 0]]}
+  inputCols={[1, 2]}
+  resultCol={3}
+  marks={[{ row: 0, col: 3, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'difference', text: 'Actual minus forecast: -8 in January (under), +7 in February (over).' },
+    { badge: '2', label: 'ABS', text: 'Drops the sign, so a miss in either direction counts as a miss.' },
+    { badge: '✓', label: 'result', text: 'January is off by 8. Adding the raw differences would give -1 and hide both misses.' },
+  ]}
+/>
+
+---
+
+## ABS: Size of the Miss, Not the Direction
+
+```dax lineNumbers
+Abs Error = ABS(Forecast[Actual] - Forecast[Forecast])
+```
+
+The raw differences for January to March are -8, +7, and 0. Their total is -1, which makes a forecast that missed twice look almost perfect. `ABS` keeps the size of each miss.
+
+### Mean Absolute Percentage Error (MAPE)
+
+As a measure, iterate the months and average the percentage misses:
+
+```dax lineNumbers
+MAPE =
+AVERAGEX(
+    Forecast,
+    DIVIDE(ABS(Forecast[Actual] - Forecast[Forecast]), Forecast[Actual])
+)
+```
+
+January is 8 / 92 = 8.7%, February 7 / 107 = 6.5%, March 0%. MAPE is the average: about 5.1%. [DIVIDE](/docs/dax/divide) returns blank for a month with no actual, and `AVERAGEX` skips the blank instead of failing.
+
+### Absolute Variance on a Card
+
+The same idea works with measures: `ABS([Actual] - [Budget])`. Show the absolute size on the card and use the sign, or a separate measure, to color it.
+
+---
+
+## MOD: The Remainder
+
+`MOD` returns what's left after dividing. `MOD(7, 3)` is 1: 3 goes into 7 twice, with 1 left over.
+
+```dax lineNumbers
+MOD(7, 3)     // 1
+MOD(6, 3)     // 0, divides exactly
+MOD(3, 2)     // 1
+MOD(-3, -2)   // -1
+```
+
+The result always has the **same sign as the divisor**. Microsoft defines it as `MOD(n, d) = n - d * INT(n / d)`, so `MOD(-3, 2)` is 1, not -1: `INT(-1.5)` rounds down to -2, and -3 - 2 × (-2) = 1. If the divisor is 0, `MOD` returns an error.
+
+### Every Nth Row
+
+```dax lineNumbers
+Is Even Row = MOD(Orders[RowNumber], 2) = 0
+```
+
+Remainder 0 means the number divides exactly: even rows, every 5th row with `MOD(..., 5)`, or every 4th week with `MOD(WeekNumber, 4)`.
+
+### Minutes to Hours and Minutes
+
+```dax lineNumbers
+Duration Label =
+VAR TotalMinutes = Tickets[Minutes]
+RETURN
+    INT(TotalMinutes / 60) & "h " & MOD(TotalMinutes, 60) & "m"
+```
+
+For 135 minutes: `INT(135 / 60)` is 2 whole hours, and `MOD(135, 60)` is the 15 minutes left over: "2h 15m". [INT](/docs/dax/round#all-six-side-by-side) gives the whole part and `MOD` the remainder, a pair that works for any unit conversion: seconds to minutes, days to weeks, or months to years.
+
+---
+
+## POWER: Growth Rates and Compounding
+
+```dax lineNumbers
+POWER(5, 2)   // 25
+5 ^ 2         // 25, the same thing
+```
+
+`POWER` and the `^` operator do the same thing; use whichever reads better. Both return a decimal number.
+
+### Compound Annual Growth Rate (CAGR)
+
+Sales went from 100 to 150 over 3 years. The yearly rate that compounds to that is:
+
+```dax lineNumbers
+CAGR =
+VAR StartValue = 100
+VAR EndValue = 150
+VAR Years = 3
+RETURN
+    POWER(DIVIDE(EndValue, StartValue), 1 / Years) - 1
+```
+
+150 / 100 is 1.5. Raising it to the power 1/3 takes the cube root: about 1.1447. Subtract 1 for a growth rate of 14.5% a year. It's not 50% / 3 = 16.7%, because each year grows on top of the last.
+
+In a real model, `StartValue` and `EndValue` come from measures over the first and last year, such as `CALCULATE([Sales], 'Date'[Year] = 2023)`.
+
+---
+
+## SQRT: Square Roots and Root Sum Square
+
+```dax lineNumbers
+SQRT(25)        // 5
+SQRT(-4)        // error
+```
+
+A negative number gives an error, not blank. If the input can go negative, test it first: `IF(x >= 0, SQRT(x))`.
+
+### Root-Sum-Square Tolerance Stack-Up
+
+Three parts in a stack have tolerances of ±0.3, ±0.4, and ±1.2 mm. The worst case adds them: ±1.9 mm. Root sum square (RSS) assumes the errors are independent and rarely all at their limit at once:
+
+```dax lineNumbers
+RSS Tolerance =
+SQRT(SUMX(Parts, POWER(Parts[Tolerance], 2)))
+```
+
+`SUMX` squares each tolerance and adds them: 0.09 + 0.16 + 1.44 = 1.69. `SQRT(1.69)` is ±1.3 mm, a tighter and more realistic estimate than the worst case. The same root-sum-square shape combines independent uncertainties in measurements and estimates.
+
+### Standard Deviation by Hand
+
+`SQRT` of a variance is a standard deviation. DAX has [STDEV.S and STDEV.P](/docs/dax/stdev) built in, so use those unless you need a variation they don't offer.
+
+---
+
+## Common Mistakes
+
+### MOD by Zero
+
+`MOD(x, 0)` is an error, which breaks the visual. If the divisor comes from data, guard it: `IF(d <> 0, MOD(n, d))`.
+
+### Expecting MOD of a Negative to Be Negative
+
+The sign follows the divisor, not the number. `MOD(-3, 2)` is 1. If you want the result to follow the number instead, use `n - d * TRUNC(n / d)`, which works from the number towards zero.
+
+### SQRT of a Value That Can Go Negative
+
+A variance computed from rounded data, or a difference of two measures, can come out slightly below zero. `SQRT` then errors for that row. Wrap it in `IF(x >= 0, SQRT(x))` or `SQRT(MAX(x, 0))`.
+
+### Summing Signed Differences
+
+Adding raw `Actual - Forecast` values cancels overs against unders. Wrap each difference in `ABS` inside an iterator like `SUMX` or `AVERAGEX`, not around the total.
+
+---
+
+## Next Steps
+
+- [ROUND, INT & TRUNC](/docs/dax/round)
+- [DIVIDE](/docs/dax/divide)
+- [SUMX](/docs/dax/sumx)
+- [STDEV.S & STDEV.P](/docs/dax/stdev)
+- [Technical Performance Measures](/docs/dax-patterns/tpm-margin)

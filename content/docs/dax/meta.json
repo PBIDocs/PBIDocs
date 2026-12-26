@@ -56,6 +56,7 @@
     "containsstring-search-find",
     "substitute-replace",
     "round",
+    "mod-abs-power-sqrt",
     "blank-vs-zero",
     "trim-upper-lower",
     "datediff",
