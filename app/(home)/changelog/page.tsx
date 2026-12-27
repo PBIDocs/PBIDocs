@@ -15,6 +15,12 @@ const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-26',
     entries: [
       <>
+        New DAX page: <Link href="/docs/dax/firstdate-startofmonth">FIRSTDATE &amp; STARTOFMONTH</Link>. Plus new
+        sections on <Link href="/docs/dax/totalytd-datesytd">DATESMTD and DATESQTD</Link>,{' '}
+        <Link href="/docs/dax/isinscope-hasonevalue">HASONEFILTER</Link>, and{' '}
+        <Link href="/docs/dax/iferror">ISERROR and ISNUMBER</Link>. The function reference now lists 160 functions.
+      </>,
+      <>
         New DAX page: <Link href="/docs/dax/mod-abs-power-sqrt">MOD, ABS, POWER &amp; SQRT</Link>, with forecast error
         (MAPE), compound growth (CAGR), and root-sum-square tolerance stacks. The{' '}
         <Link href="/docs/dax-patterns/parent-child-hierarchies">parent-child hierarchy pattern</Link> now covers

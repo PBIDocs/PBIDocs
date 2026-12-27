@@ -103,6 +103,31 @@ RETURN
 
 ---
 
+## Month and Quarter to Date: DATESMTD & DATESQTD
+
+`DATESMTD` and `DATESQTD` are the month and quarter versions of `DATESYTD`: a table of the dates from the start of the month or quarter up to the last date in context.
+
+```dax lineNumbers
+Sales MTD =
+CALCULATE([Total Sales], DATESMTD('Date'[Date]))
+
+Sales QTD =
+CALCULATE([Total Sales], DATESQTD('Date'[Date]))
+```
+
+On a day row of March 10, Sales MTD adds March 1 to 10. On the March row, it's the whole of March; on a quarter row, the last month of the quarter, because month to date restarts every month. `TOTALMTD([Total Sales], 'Date'[Date])` and `TOTALQTD` give the same results in one function.
+
+```text
+Day          Sales   MTD    QTD
+Mar 1         100    100   1,900   <- QTD carries Jan and Feb
+Mar 2          80    180   1,980
+Apr 1         120    120     120   <- both restart in April
+```
+
+There's no fiscal-year argument here: months and quarters start where the calendar says. Both also accept a calendar for calendar-based time intelligence, such as `DATESMTD(FiscalCalendar)`, and Microsoft discourages them in visual calculations.
+
+---
+
 ## TOTALYTD or DATESYTD?
 
 | | TOTALYTD | CALCULATE + DATESYTD |

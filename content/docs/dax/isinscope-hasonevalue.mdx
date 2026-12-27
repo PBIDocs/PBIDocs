@@ -99,6 +99,21 @@ It doesn't see filters that arrive **through** other columns or tables: filterin
 
 ---
 
+## HASONEFILTER: One Value Picked, Not One Value Left
+
+`HASONEFILTER` is TRUE when the column is **directly** filtered to exactly one value. Microsoft's description: `HASONEVALUE` works on cross-filters, `HASONEFILTER` on a direct filter.
+
+```text
+Slicer on Product[Color] = "Red", and only one product is red
+
+HASONEVALUE(Product[Product])    TRUE    one product is left after the color filter
+HASONEFILTER(Product[Product])   FALSE   nothing filters the Product column itself
+```
+
+Use `HASONEFILTER` when it matters that the user **chose** one value on that column, such as a slicer on Product, and `HASONEVALUE` when it only matters that one value remains, however it got there.
+
+---
+
 ## Common Mistakes
 
 ### Testing the Higher Level First

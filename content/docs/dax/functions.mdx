@@ -50,7 +50,7 @@ See [Filter Context](/docs/dax/filter-context) for how these functions interact 
 |---|---|
 | [SUMX](/docs/dax/sumx) | Evaluates an expression per row, then sums the results. |
 | `AVERAGEX` | Evaluates an expression per row, then averages the results. |
-| `COUNTX` / `COUNTAX` | Evaluates an expression per row, then counts non-blank results. |
+| [COUNTX](/docs/dax/iterator#countx) / `COUNTAX` | Evaluates an expression per row, then counts non-blank results. |
 | `MAXX` / `MINX` | Evaluates an expression per row, then returns the largest or smallest result. |
 | [MAXX / MINX / AVERAGEX](/docs/dax/maxx-minx-averagex) | Evaluate an expression per row and take the highest, lowest, or average result — the best month, the average per customer. |
 | [RANKX](/docs/dax/rankx) | Ranks a value against every other value produced by an expression across a table. |
@@ -73,8 +73,8 @@ All of these evaluate their expression once per row of the given table — see [
 | [PARALLELPERIOD](/docs/dax/dateadd-parallelperiod) | Like `DATEADD`, but always snaps the result out to the entire shifted period, regardless of the current selection's shape. |
 | [DATESBETWEEN](/docs/dax/datesbetween) | The dates from a start to an end date, inclusive — running totals and fixed campaign periods. |
 | [PREVIOUSMONTH / PREVIOUSYEAR / NEXTMONTH](/docs/dax/previousmonth) | The whole previous or next day, month, quarter, or year. |
-| `FIRSTDATE` / `LASTDATE` | The earliest or latest date in the current filter context. |
-| `STARTOFMONTH` / `ENDOFMONTH` | The first or last date of the month containing the current context. |
+| [FIRSTDATE](/docs/dax/firstdate-startofmonth) / `LASTDATE` | The earliest or latest date in the current filter context. |
+| [STARTOFMONTH](/docs/dax/firstdate-startofmonth#startofmonth-startofquarter--startofyear) / `ENDOFMONTH` | The first or last date of the month containing the current context. |
 | `STARTOFYEAR` / `ENDOFYEAR` | The first or last date of the year containing the current context. |
 
 See [Time Intelligence](/docs/dax/time-intelligence) for the full explanation, or the [DAX Time Intelligence Cheat Sheet](/blog/dax-time-intelligence-cheat-sheet) for a fast, scannable version of this same table with examples.
@@ -172,8 +172,8 @@ See [Date Tables](/docs/modeling/date-tables) for how `CALENDAR`/`CALENDARAUTO` 
 | [ISBLANK](/docs/dax/blank-vs-zero) | Returns true if a value is blank — not the same as testing `= 0`, since BLANK() = 0 is also true. |
 | [USERPRINCIPALNAME / USERNAME](/docs/dax/userprincipalname) | The signed-in user, for dynamic row-level security — and why USERNAME differs in Desktop. |
 | [ISEMPTY / CONTAINS](/docs/dax/isempty-contains) | Whether a table has any rows, or a row with given values — customers with no sales. |
-| `ISERROR` | Returns true if an expression would produce an error. |
-| `HASONEVALUE` | Returns true if exactly one value is visible in the current filter context for a column. |
+| [ISERROR / ISNUMBER / ISTEXT](/docs/dax/iferror#iserror-isnumber--the-other-is-functions) | Test for an error or a type instead of replacing it — and why Microsoft says to use them sparingly. |
+| [HASONEFILTER](/docs/dax/isinscope-hasonevalue#hasonefilter-one-value-picked-not-one-value-left) | True when the column itself is filtered to one value, unlike HASONEVALUE, which also counts cross-filters. |
 | [ROUND / ROUNDUP / ROUNDDOWN / MROUND / INT / TRUNC](/docs/dax/round) | Rounding — DAX rounds halves away from zero, unlike Power Query. |
 | [MOD / ABS / POWER / SQRT](/docs/dax/mod-abs-power-sqrt) | Remainders, absolute values, powers and square roots — forecast error, CAGR, and root-sum-square tolerances. |
 | [PATH / PATHITEM / PATHCONTAINS](/docs/dax-patterns/parent-child-hierarchies) | Flatten a parent-child tree (org chart, WBS) into levels, and let managers see their whole team in RLS. |

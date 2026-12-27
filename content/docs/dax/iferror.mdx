@@ -47,6 +47,36 @@ IFERROR(SUM(Sales[Amount]), "N/A")         -> BLANK()        (not caught -- blan
 
 ---
 
+## ISERROR, ISNUMBER & the Other IS Functions
+
+`ISERROR` tests instead of replacing: TRUE if the value is an error.
+
+```dax lineNumbers
+Bad Code = ISERROR(VALUE(Parts[Code]))
+```
+
+As a calculated column, that flags every part whose code doesn't convert to a number, so you can find the bad rows instead of hiding them. `IFERROR(x, y)` is the shorter, more optimized form of `IF(ISERROR(x), y, x)`.
+
+`ISNUMBER` and `ISTEXT` test the **type**, not what the text looks like:
+
+```text
+ISNUMBER(42)       TRUE
+ISNUMBER("42")     FALSE    text that looks like a number is still text
+ISTEXT("42")       TRUE
+```
+
+To ask "would this text convert to a number?", use `NOT ISERROR(VALUE(x))`.
+
+### Use Them Sparingly
+
+Microsoft's guidance is that `ISERROR` and `IFERROR` can significantly slow calculations, because they increase the number of storage engine scans. Prefer, in order:
+
+1. Fix the data in [Power Query](/docs/power-query/error-handling) so the bad values never reach the model.
+2. Test the condition with `IF`, such as `IF([Sales] <> 0, ...)`.
+3. Use a function that can't error, such as [DIVIDE](/docs/dax/divide).
+
+---
+
 ## Common Mistakes
 
 ### Expecting IFERROR to Also Convert Blanks to a Fallback

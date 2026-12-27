@@ -1,0 +1,134 @@
+---
+title: FIRSTDATE, STARTOFMONTH, STARTOFQUARTER & STARTOFYEAR
+description: "DAX FIRSTDATE returns the first date in the current context, such as a customer's first order. STARTOFMONTH, STARTOFQUARTER and STARTOFYEAR return the first date of the period. Why they return a table, and how to use them as a value or a filter."
+---
+
+# FIRSTDATE, STARTOFMONTH, STARTOFQUARTER & STARTOFYEAR
+
+```dax lineNumbers
+FIRSTDATE(Dates)
+STARTOFMONTH(Dates)
+STARTOFQUARTER(Dates)
+STARTOFYEAR(Dates, [YearEndDate])
+```
+
+- `FIRSTDATE` is the **first date in the current context** for a column of dates.
+- `STARTOFMONTH`, `STARTOFQUARTER`, and `STARTOFYEAR` are the **first date of the month, quarter, or year** in the current context.
+- `LASTDATE` and `ENDOFMONTH`, `ENDOFQUARTER`, `ENDOFYEAR` are the mirror images. See [Semi-Additive Measures](/docs/dax-patterns/semi-additive#closing-balance-the-obvious-version) and [EOMONTH vs. ENDOFMONTH](/docs/dax/eomonth#eomonth-vs-endofmonth).
+
+<DaxExample
+  name="First Order"
+  kind="Measure"
+  formula={"FIRSTDATE(Sales[OrderDate])"}
+  highlights={[{ text: 'Sales[OrderDate]', badge: '1' }]}
+  title="A table visual by customer"
+  columns={['Customer', 'Orders', 'First Order']}
+  rows={[['Ann', 3, '2026-02-14'], ['Ben', 1, '2026-05-03'], ['Cara', 2, '2026-01-09']]}
+  inputCols={[0]}
+  resultCol={2}
+  marks={[{ row: 2, col: 2, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'Dates', text: "The order dates in the current context: on Cara's row, only her two orders." },
+    { badge: '✓', label: 'result', text: "Cara's earliest order date. A year slicer would change it to her first order in that year." },
+  ]}
+/>
+
+---
+
+## They Return a Table, Not a Date
+
+All of these return a **table with one column and one row**. That sounds odd, but it means the same result works two ways:
+
+- **As a value.** A one-row, one-column table converts to its single value wherever a date is expected, so `FIRSTDATE(Sales[OrderDate])` shows a date in a table visual or a card.
+- **As a filter.** Inside `CALCULATE`, the table filters to that one date.
+
+```dax lineNumbers
+Sales on First Day =
+CALCULATE([Total Sales], FIRSTDATE('Date'[Date]))
+```
+
+On a month row, that's the sales on the 1st of the month. On a year row, the sales on January 1.
+
+---
+
+## FIRSTDATE: The Earliest Date in Context
+
+The column you pass decides what "first" means:
+
+| Column | On a customer row, FIRSTDATE gives |
+|---|---|
+| `Sales[OrderDate]` | The customer's first order date |
+| `'Date'[Date]` | The first date of whatever period is in context, whether or not they ordered |
+
+On the fact table's date column, `FIRSTDATE` finds the first date that has data. On the date table's column, it finds the first date of the period. That's the difference between "first order" and "first day of the month".
+
+### Days Since First Order
+
+```dax lineNumbers
+Days as Customer =
+DATEDIFF(FIRSTDATE(Sales[OrderDate]), TODAY(), DAY)
+```
+
+The table from `FIRSTDATE` is used as a date here. For Cara, first order 2026-01-09, the measure counts the days from then to today. See [DATEDIFF](/docs/dax/datediff).
+
+### FIRSTDATE vs. MIN
+
+`MIN(Sales[OrderDate])` returns the same date as a plain value. Use `MIN` when you only need the date to display or compare, and `FIRSTDATE` when you want a table to filter `CALCULATE` with.
+
+---
+
+## STARTOFMONTH, STARTOFQUARTER & STARTOFYEAR
+
+Each returns the first date of its period, so they read clearly in a measure built for one level of a matrix:
+
+```dax lineNumbers
+Quarter Label =
+"Quarter starting " & FORMAT(STARTOFQUARTER('Date'[Date]), "d mmm yyyy")
+```
+
+On the Q2 2026 row: "Quarter starting 1 Apr 2026". On a month row from a full date table, `STARTOFMONTH('Date'[Date])` and `FIRSTDATE('Date'[Date])` give the same date; pick the one whose name says what you mean.
+
+### Fiscal Years
+
+`STARTOFYEAR` takes an optional year-end date, like [TOTALYTD](/docs/dax/totalytd-datesytd#fiscal-years-the-year-end-argument):
+
+```dax lineNumbers
+Fiscal Year Start =
+STARTOFYEAR('Date'[Date], "6/30")
+```
+
+With the year ending June 30, the fiscal year that runs July 2025 to June 2026 starts on July 1, 2025. Write the date the way your model's locale does: `"6/30"` is US format.
+
+---
+
+## Calendars and DirectQuery
+
+- Every one of these also accepts a **calendar** instead of a date column, such as `FIRSTDATE(FiscalCalendar)`, for calendar-based time intelligence. With a calendar, `STARTOFYEAR` takes no year-end date, because the calendar defines the year.
+- They're **not supported in DirectQuery mode** when used in calculated columns or row-level security rules.
+- Microsoft discourages them in visual calculations, where they likely return meaningless results.
+
+---
+
+## Common Mistakes
+
+### Using the Fact Table's Date When You Meant the Period
+
+`FIRSTDATE(Sales[OrderDate])` on a month row is the first day **with an order**, not the 1st of the month. If nobody ordered on the 1st, the two differ. Use `'Date'[Date]` for the period's first day.
+
+### Expecting an Opening Balance
+
+Stock on the first day of a month isn't the opening balance if snapshots aren't taken every day: the first day may have no snapshot at all, and the result is blank. The [opening balance pattern](/docs/dax-patterns/semi-additive#opening-balance) takes the last snapshot before the period starts instead.
+
+### No Date Table
+
+Like all time intelligence, these need a complete, marked [date table](/docs/modeling/date-tables) for the period versions to be reliable.
+
+---
+
+## Next Steps
+
+- [TOTALYTD & DATESYTD](/docs/dax/totalytd-datesytd), including month and quarter to date
+- [Semi-Additive Measures](/docs/dax-patterns/semi-additive): opening and closing balances
+- [EOMONTH vs. ENDOFMONTH](/docs/dax/eomonth)
+- [Time Intelligence](/docs/dax/time-intelligence)
+- [New vs. Returning Customers](/docs/dax-patterns/new-returning-customers): built on each customer's first order

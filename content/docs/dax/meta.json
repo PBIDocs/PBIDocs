@@ -63,6 +63,7 @@
     "calendar-calendarauto",
     "generateseries",
     "eomonth",
+    "firstdate-startofmonth",
     "date-parts",
     "networkdays",
     "dateadd-parallelperiod",
