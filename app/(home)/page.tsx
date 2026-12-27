@@ -52,6 +52,7 @@ import { RiskMatrixGrid } from '@/components/risk-matrix-anatomy-diagram';
 import { source } from '@/lib/source';
 import { getBlogPosts } from '@/lib/blog-source';
 import { changelog } from '@/lib/changelog';
+import { HeroDotGrid } from '@/components/hero-dot-grid';
 import { getTutorials } from '@/lib/tutorial-source';
 import docsMeta from '@/content/docs/meta.json';
 
@@ -281,7 +282,7 @@ export default function HomePage() {
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {/* Hero background: a faint dot grid that fades out at the edges, plus one glow behind the
             Formula Builder (or behind the headline on narrow screens, where the columns stack). */}
-        <div className="absolute inset-x-0 top-0 h-[1100px] [background-image:radial-gradient(rgba(0,0,0,0.13)_1.2px,transparent_1.3px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,#000_30%,transparent_85%)] dark:[background-image:radial-gradient(rgba(255,255,255,0.14)_1.2px,transparent_1.3px)]" />
+        <HeroDotGrid />
         <div className="absolute right-[12%] top-[160px] hidden h-[420px] w-[620px] rounded-full bg-fd-primary/15 blur-[90px] lg:block" />
         <div className="absolute left-1/2 top-[-120px] h-[420px] w-[700px] -translate-x-1/2 rounded-full bg-fd-primary/10 blur-3xl lg:hidden" />
       </div>
