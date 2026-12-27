@@ -51,6 +51,7 @@ import { LookupValueAnatomyDiagram } from '@/components/lookupvalue-anatomy-diag
 import { RiskMatrixGrid } from '@/components/risk-matrix-anatomy-diagram';
 import { source } from '@/lib/source';
 import { getBlogPosts } from '@/lib/blog-source';
+import { changelog } from '@/lib/changelog';
 import { getTutorials } from '@/lib/tutorial-source';
 import docsMeta from '@/content/docs/meta.json';
 
@@ -232,6 +233,19 @@ const engineeringTutorials = [
 ];
 
 export default function HomePage() {
+  // Freshness line under the hero stats: the latest changelog date, and how many entries
+  // landed in the 7 days up to it.
+  const lastUpdated = changelog[0].date;
+  const weekStart = new Date(`${lastUpdated}T00:00:00Z`).getTime() - 6 * 86_400_000;
+  const recentAdditions = changelog
+    .filter((d) => new Date(`${d.date}T00:00:00Z`).getTime() >= weekStart)
+    .reduce((n, d) => n + d.entries.length, 0);
+  const lastUpdatedLabel = new Date(`${lastUpdated}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
   const [latestTutorial] = getTutorials();
   const latestPosts = getBlogPosts().slice(0, 2);
 
@@ -338,6 +352,14 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+
+        <p className="mt-8 text-center text-sm text-fd-muted-foreground">
+          Updated <time dateTime={lastUpdated}>{lastUpdatedLabel}</time> · {recentAdditions} additions in the last
+          week ·{' '}
+          <Link href="/changelog" className="font-medium text-fd-primary hover:underline">
+            See what&apos;s new
+          </Link>
+        </p>
       </section>
 
       {/* Function Ticker */}

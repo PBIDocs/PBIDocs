@@ -185,6 +185,7 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   // Text
   { name: 'FORMAT', category: 'Text', syntax: 'FORMAT(Value, FormatString, [LocaleName])', description: 'A number or date as text, such as "Jan 2026", for labels and titles.', href: `${D}/format` },
   { name: 'CONCATENATEX', category: 'Text', syntax: 'CONCATENATEX(Table, Expression, [Delimiter], [OrderBy], [Order])', description: 'Joins the values of a table into one string, for titles that list selections.', href: `${D}/concatenatex` },
+  { name: 'CONCATENATE', category: 'Text', syntax: 'CONCATENATE(Text1, Text2)', description: 'Joins exactly two values. The & operator does the same with any number.', href: `${D}/concatenatex#concatenatex-vs-concatenate-and-` },
   { name: 'SEARCH', category: 'Text', syntax: 'SEARCH(FindText, WithinText, [StartPosition], [NotFoundValue])', description: 'Where text starts, ignoring case, with wildcards.', href: `${D}/containsstring-search-find#where-in-the-text-search-and-find` },
   { name: 'FIND', category: 'Text', syntax: 'FIND(FindText, WithinText, [StartPosition], [NotFoundValue])', description: 'Where text starts, matching case, without wildcards.', href: `${D}/containsstring-search-find#where-in-the-text-search-and-find` },
   { name: 'LEFT', category: 'Text', syntax: 'LEFT(Text, [NumberOfCharacters])', description: 'The first characters of a text value.', href: `${D}/mid-left-right` },
@@ -193,6 +194,7 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'TRIM', category: 'Text', syntax: 'TRIM(Text)', description: 'Removes leading and trailing spaces, and collapses double spaces inside.', href: `${D}/trim-upper-lower#trim-also-collapses-internal-spaces` },
   { name: 'LEN', category: 'Text', syntax: 'LEN(Text)', description: 'The number of characters in text, spaces included.', href: `${D}/len-value#len-counting-characters` },
   { name: 'VALUE', category: 'Text', syntax: 'VALUE(Text)', description: 'Turns text that looks like a number into a number.', href: `${D}/len-value#value-text-to-number` },
+  { name: 'DATEVALUE', category: 'Date and time', syntax: 'DATEVALUE(DateText)', description: 'Text to a date, read with the model locale: 1/8 can be January 8 or August 1.', href: `${D}/len-value#datevalue-text-to-date` },
   { name: 'UPPER', category: 'Text', syntax: 'UPPER(Text)', description: 'Converts text to upper case.', href: `${D}/trim-upper-lower` },
   { name: 'LOWER', category: 'Text', syntax: 'LOWER(Text)', description: 'Converts text to lower case.', href: `${D}/trim-upper-lower` },
 
@@ -212,6 +214,9 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'MOD', category: 'Math', syntax: 'MOD(Number, Divisor)', description: 'The remainder after dividing, with the sign of the divisor. Every Nth row, minutes to hours.', href: `${D}/mod-abs-power-sqrt#mod-the-remainder` },
   { name: 'ABS', category: 'Math', syntax: 'ABS(Number)', description: 'A number without its sign, for forecast error and absolute variance.', href: `${D}/mod-abs-power-sqrt#abs-size-of-the-miss-not-the-direction` },
   { name: 'POWER', category: 'Math', syntax: 'POWER(Number, Power)', description: 'Raises a number to a power, same as ^. Used for compound growth (CAGR).', href: `${D}/mod-abs-power-sqrt#power-growth-rates-and-compounding` },
+  { name: 'PRODUCTX', category: 'Math', syntax: 'PRODUCTX(Table, Expression)', description: 'Multiplies an expression down a table: chained growth rates, series reliability.', href: `${D}/mod-abs-power-sqrt#multiplying-down-a-table-productx` },
+  { name: 'PRODUCT', category: 'Math', syntax: 'PRODUCT(Column)', description: 'Multiplies the numbers in a column, ignoring blanks.', href: `${D}/mod-abs-power-sqrt#multiplying-down-a-table-productx` },
+  { name: 'CONVERT', category: 'Math', syntax: 'CONVERT(Expression, Datatype)', description: 'Converts a value to a given type, such as DOUBLE or INTEGER; errors if it cannot.', href: `${D}/len-value#convert-any-type-to-any-type` },
   { name: 'SQRT', category: 'Math', syntax: 'SQRT(Number)', description: 'The square root; errors on negatives. Root-sum-square tolerance stacks.', href: `${D}/mod-abs-power-sqrt#sqrt-square-roots-and-root-sum-square` },
 
   // Visual calculations

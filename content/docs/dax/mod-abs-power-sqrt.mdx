@@ -122,6 +122,25 @@ RETURN
 
 In a real model, `StartValue` and `EndValue` come from measures over the first and last year, such as `CALCULATE([Sales], 'Date'[Year] = 2023)`.
 
+### Multiplying Down a Table: PRODUCTX
+
+`POWER` compounds one rate. When every period has its own rate, multiply them with `PRODUCTX`:
+
+```dax lineNumbers
+Chained Growth =
+PRODUCTX(Quarters, 1 + Quarters[Growth]) - 1
+```
+
+Quarterly growth of +5%, -2%, and +3% chains to 1.05 × 0.98 × 1.03 = 1.0599: about 6.0% overall. Adding the rates also gives 6% here, but with bigger swings the two drift apart: +50% then -50% adds to 0%, yet chains to 1.5 × 0.5 = 0.75, a 25% loss.
+
+The same shape gives the reliability of parts **in series**, where the system works only if every part does:
+
+```dax lineNumbers
+System Reliability = PRODUCTX(Components, Components[Reliability])
+```
+
+Three components at 0.99, 0.98, and 0.995 give 0.965: the system is less reliable than its weakest part. `PRODUCT(Column)` does the same for a plain column. Both ignore blanks, logical values, and text, so a component with a blank reliability silently drops out of the product instead of making it zero.
+
 ---
 
 ## SQRT: Square Roots and Root Sum Square
@@ -174,6 +193,7 @@ Adding raw `Actual - Forecast` values cancels overs against unders. Wrap each di
 
 - [ROUND, INT & TRUNC](/docs/dax/round)
 - [DIVIDE](/docs/dax/divide)
+- [Reliability: MTBF & MTTR](/docs/dax-patterns/reliability-mtbf-mttr)
 - [SUMX](/docs/dax/sumx)
 - [STDEV.S & STDEV.P](/docs/dax/stdev)
 - [Technical Performance Measures](/docs/dax-patterns/tpm-margin)

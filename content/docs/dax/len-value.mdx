@@ -96,6 +96,42 @@ Better still, fix the type in Power Query: change the column to a number type, a
 
 ---
 
+## DATEVALUE: Text to Date
+
+```dax lineNumbers
+Ship Date = DATEVALUE(Import[ShipDateText])
+```
+
+`DATEVALUE` reads the text using the **model's locale** and date settings. The same text can mean two different dates:
+
+```text
+"1/8/2026"   month/day/year model  ->  January 8, 2026
+"1/8/2026"   day/month/year model  ->  August 1, 2026
+```
+
+If the locale's format fails, `DATEVALUE` tries other formats, so in one column some rows can be read one way and others another: `"20/4/2026"` can only be April 20, while `"5/4/2026"` is read as the locale says. A mixed column like that is safest fixed in Power Query, where you can set the locale for the type change. If the year is missing, `DATEVALUE` uses the current year.
+
+For a fixed date in a formula, skip the text entirely and write a literal: `dt"2026-01-08"`.
+
+## CONVERT: Any Type to Any Type
+
+```dax lineNumbers
+CONVERT(Expression, Datatype)
+```
+
+`Datatype` is one of `BOOLEAN`, `CURRENCY`, `DATETIME`, `DOUBLE`, `INTEGER`, or `STRING` (with `LOGICAL`, `DECIMAL`, `INT64`, and `TEXT` as alternate names). A value that can't be converted is an error.
+
+Its most common use is forcing one type when a result could come back as two. A calculated column must have a single type, and Microsoft's example is a median over whole numbers, which can be a decimal:
+
+```dax lineNumbers
+Median Quantity =
+MEDIANX(Sales, CONVERT(Sales[Order Quantity], DOUBLE))
+```
+
+For everyday text-to-number work, `VALUE` reads more clearly; `CONVERT` is for when you need a specific type.
+
+---
+
 ## Converting the Other Way
 
 To turn a number or date into text, use [FORMAT](/docs/dax/format), which also controls how it looks:
