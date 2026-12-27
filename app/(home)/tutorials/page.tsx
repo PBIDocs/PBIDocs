@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Calendar } from 'lucide-react';
 import { getTutorials, type Tutorial } from '@/lib/tutorial-source';
+import { HeroDotGrid } from '@/components/hero-dot-grid';
 
 export const metadata: Metadata = {
   title: 'Tutorials',
@@ -46,7 +47,8 @@ export default function TutorialsIndexPage() {
   return (
     <div className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-0 h-[400px] w-[100%] -translate-x-1/2 rounded-full bg-fd-primary/10 blur-3xl" />
+        <HeroDotGrid height={760} />
+        <div className="absolute left-1/2 top-0 h-[360px] w-[70%] -translate-x-1/2 rounded-full bg-fd-primary/10 blur-3xl" />
       </div>
 
       <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">

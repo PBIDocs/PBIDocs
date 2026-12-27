@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Rss } from 'lucide-react';
 import { getBlogPosts, type BlogPost } from '@/lib/blog-source';
 import { BlogPostGrid, type BlogPostSummary } from '@/components/blog-post-grid';
+import { HeroDotGrid } from '@/components/hero-dot-grid';
 
 // BlogPost carries the full fumadocs collection entry (body renderer,
 // getText/getMDAST helpers, etc.) which include functions -- those can't
@@ -44,7 +45,8 @@ export default function BlogIndexPage() {
   return (
     <div className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-0 h-[400px] w-[100%] -translate-x-1/2 rounded-full bg-fd-primary/10 blur-3xl" />
+        <HeroDotGrid height={760} />
+        <div className="absolute left-1/2 top-0 h-[360px] w-[70%] -translate-x-1/2 rounded-full bg-fd-primary/10 blur-3xl" />
       </div>
 
       <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">

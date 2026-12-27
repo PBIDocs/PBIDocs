@@ -32,7 +32,7 @@ function toRgb(color: string, fallback: string): string {
   return out;
 }
 
-export function HeroDotGrid() {
+export function HeroDotGrid({ height = 1100 }: { height?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const tint = useRef<HTMLSpanElement>(null);
 
@@ -248,7 +248,8 @@ export function HeroDotGrid() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,#000_30%,transparent_85%)]"
+      className="pointer-events-none absolute inset-x-0 top-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,#000_30%,transparent_85%)]"
+      style={{ height }}
     >
       <canvas ref={ref} className="absolute inset-0 size-full text-fd-foreground" />
       <span ref={tint} className="hidden text-fd-primary" />

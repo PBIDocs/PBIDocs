@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { appName, gitConfig } from '@/lib/shared';
 import { Logo } from '@/components/logo';
 import { GitHubIcon } from '@/components/github-icon';
+import { FooterChart } from '@/components/footer-chart';
 
 const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
@@ -48,8 +49,9 @@ const moreDocs = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-fd-border">
-      <div className="mx-auto max-w-6xl px-6 pt-16">
+    <footer className="relative isolate mt-24 overflow-hidden border-t border-fd-border">
+      <FooterChart />
+      <div className="relative mx-auto max-w-6xl px-6 pt-16">
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           <div className="col-span-2 sm:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2 font-semibold text-fd-foreground">
