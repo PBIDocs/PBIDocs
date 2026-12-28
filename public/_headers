@@ -13,3 +13,8 @@
 
 /health-check/opengraph-image-*
   Content-Type: image/png
+
+# Markdown copies of each docs page, for the Copy Markdown button and AI tools.
+# The HTML page is the one to index, so keep these out of search results.
+/llms.mdx/*
+  X-Robots-Tag: noindex

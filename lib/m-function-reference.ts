@@ -112,6 +112,8 @@ export const M_FUNCTIONS: ReferenceFunction<MCategory>[] = [
 
   // Sources
   { name: 'Csv.Document', category: 'Sources', syntax: 'Csv.Document(Source, [Columns], [Delimiter], ...)', description: 'Reads a CSV file. Every value comes back as text.', href: `${P}/csv-document` },
+  { name: 'Folder.Files', category: 'Sources', syntax: 'Folder.Files(Path)', description: 'One row per file in a folder and its subfolders: the start of Combine Files.', href: `${P}/combine-files-from-folder` },
+  { name: 'SharePoint.Files', category: 'Sources', syntax: 'SharePoint.Files(Url, [Options])', description: 'Every file on a SharePoint site as a flat table. Takes the site URL, not a folder.', href: `${P}/combine-files-from-folder#sharepointfiles-the-same-thing-for-a-sharepoint-site` },
   { name: 'Excel.Workbook', category: 'Sources', syntax: 'Excel.Workbook(Workbook, [UseHeaders], [DelayTypes])', description: 'Lists the sheets and tables in a workbook, and the renamed-sheet problem.', href: `${P}/excel-workbook` },
   { name: 'Sql.Database', category: 'Sources', syntax: 'Sql.Database(Server, Database, [Options])', description: 'Connects to SQL Server, and why a native query stops folding.', href: `${P}/sql-database` },
   { name: 'Json.Document', category: 'Sources', syntax: 'Json.Document(JsonText, [Encoding])', description: 'Parses JSON into records and lists, then into a table.', href: `${P}/json-document` },

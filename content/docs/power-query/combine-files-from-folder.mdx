@@ -1,0 +1,176 @@
+---
+title: "Combine Files from a Folder: Folder.Files() and SharePoint.Files()"
+description: How Combine Files works in Power Query, what the Helper queries do, and why a new or renamed column in next month's file silently goes missing. Plus a hand-written Folder.Files and SharePoint.Files pattern that picks up new columns.
+---
+
+# Combine Files from a Folder: Folder.Files() and SharePoint.Files()
+
+Monthly exports dropped into one folder are one of the most common Power BI sources. **Get Data > Folder** (or **SharePoint folder**) lists the files, and **Combine & Transform Data** stacks them into one table. When the next file arrives, refresh picks it up.
+
+The catch is the rule Microsoft states plainly: the files must have "the same file type and structure (including the same columns)." When one doesn't, Combine Files often doesn't fail. It loads the wrong data quietly.
+
+```powerquery lineNumbers
+Folder.Files(path as text, optional options as nullable record) as table
+SharePoint.Files(url as text, optional options as nullable record) as table
+```
+
+---
+
+## What Folder.Files Returns
+
+`Folder.Files` returns one row per file in the folder **and all its subfolders**. It's a list of files, not their data:
+
+```text
+Content   Name            Extension  Date modified  Folder Path
+[Binary]  Sales Jan.csv   .csv       2026-02-01     C:\Data\Sales\
+[Binary]  Sales Feb.csv   .csv       2026-03-01     C:\Data\Sales\
+[Binary]  Sales Mar.csv   .csv       2026-04-01     C:\Data\Sales\
+[Binary]  Q1 backup.csv   .csv       2026-04-02     C:\Data\Sales\Archive\
+```
+
+`Content` is each file's raw bytes. Everything else is metadata you can filter on. Note the last row: a file in a subfolder is included too, which is how an archive copy ends up counted twice.
+
+---
+
+## What the Combine Files Button Builds
+
+Click **Combine** on the `Content` column, pick the first file as the example, and Power Query creates more than one query:
+
+- A query named **Transform Sample file**, plus a function built from it, in a **Helper queries** group. The sample is "by default, the first file in the list."
+- Your main query, which runs that function on every row, then expands the results into ordinary columns.
+
+The main query keeps the file name in a **Source.Name** column on the left, which is useful for checking which file a row came from. It also gets an automatic **Changed column type** step at the end.
+
+To change how every file is cleaned (skip rows, promote headers, remove a column), edit **Transform Sample file**. Microsoft: "any changes made to the example query is reflected in the function query", which then runs on every file.
+
+---
+
+## When Next Month's File Is Different
+
+The generated expand step lists the column names it found in the sample file. Only those names are expanded, so a file with different columns doesn't raise an error:
+
+<CombineFilesDiagram />
+
+Try each toggle:
+
+- **A new column in a later file is dropped.** March's `Region` never appears, because the expand step doesn't list it.
+- **A renamed column turns into nulls.** February calls it `Sales Amount`, so its `Amount` is null. Totals drop and nothing errors. This is the dangerous one.
+- **A stray file gets combined.** A `.txt` note in a CSV folder goes through the same function. Filter on `Extension` first.
+
+The opposite case, where the *sample* file loses a column, does fail. The Changed column type step names a column that's gone, and you get [The column 'X' of the table wasn't found](/blog/column-of-the-table-wasnt-found-error). Microsoft's advice after changing the sample: "be sure to check the last step of your output query."
+
+---
+
+## Filter the File List First
+
+Add filters right after `Source`, before Combine Files, so only the files you mean end up in the sample and the combine:
+
+```powerquery lineNumbers
+let
+    Source = Folder.Files("C:\Data\Sales"),
+    CsvOnly = Table.SelectRows(
+        Source,
+        each Text.Lower([Extension]) = ".csv"
+            and [Folder Path] = "C:\Data\Sales\"
+    )
+in
+    CsvOnly
+```
+
+`Text.Lower` matters: an export saved as `SALES APR.CSV` has the extension `.CSV`, and `= ".csv"` is case-sensitive. The `Folder Path` test skips subfolders such as `Archive`.
+
+If the filter leaves no files, the sample has nothing to pick and you get [There weren't enough elements in the enumeration](/blog/not-enough-elements-in-enumeration-error).
+
+---
+
+## A Hand-Written Version That Keeps New Columns
+
+You don't need the Helper queries. Parse each file in a column, then let `Table.Combine` stack them:
+
+```powerquery lineNumbers
+let
+    Source = Folder.Files("C:\Data\Sales"),
+    CsvOnly = Table.SelectRows(Source, each Text.Lower([Extension]) = ".csv"),
+    Parsed = Table.AddColumn(
+        CsvOnly,
+        "Data",
+        each Table.AddColumn(
+            Table.PromoteHeaders(Csv.Document([Content]), [PromoteAllScalars = true]),
+            "Source.Name",
+            (row) => [Name]
+        )
+    ),
+    Combined = Table.Combine(Parsed[Data]),
+    Typed = Table.TransformColumnTypes(Combined, {{"Amount", type number}})
+in
+    Typed
+```
+
+When the tables don't all have the same columns, `Table.Combine` takes the union of them. A column missing from one file is null for that file's rows, and a new column is kept. That's the right column of the diagram: a renamed column shows up as a second column you can see, instead of a silent null.
+
+Two details in this code:
+
+- `(row) => [Name]` adds the file name to every row. Inside it, `[Name]` still means the outer `each` row (the file), because the inner function names its own argument `row`.
+- The type step lists only the columns you rely on. Typing every column by name brings back the problem of a step that breaks when a column disappears.
+
+Excel files work the same way with `Excel.Workbook([Content])` in place of `Csv.Document`. One extra break to plan for is a renamed sheet; see [The Renamed-Sheet Problem](/docs/power-query/excel-workbook#the-renamed-sheet-problem).
+
+---
+
+## SharePoint.Files: the Same Thing for a SharePoint Site
+
+For files in SharePoint or a Teams channel, use **Get Data > SharePoint folder**, which uses `SharePoint.Files`. It takes the **site URL**, not the URL of a folder or a file:
+
+```powerquery lineNumbers
+let
+    Source = SharePoint.Files("https://contoso.sharepoint.com/sites/Finance", [ApiVersion = 15]),
+    Monthly = Table.SelectRows(
+        Source,
+        each Text.Contains([Folder Path], "/Shared Documents/Monthly Sales/")
+            and Text.Lower([Extension]) = ".csv"
+    )
+in
+    Monthly
+```
+
+- It returns "one row for each file found at the specified SharePoint site, including files in subfolders," as a flat table with no rows for folders. Filter on `Folder Path` straight away to get the folder you want.
+- `Folder Path` is the full URL of the folder each file sits in.
+- `ApiVersion` can be 14, 15 or `"Auto"`. Version 14 is the default, and non-English SharePoint sites need at least 15.
+- The site URL can't contain a query string or fragment. A classic SharePoint URL page isn't supported, and file names containing `#`, `%` or `$` can cause authentication errors.
+
+The steps after the filter (Combine Files, or the hand-written pattern above) are the same as for a folder.
+
+---
+
+## Folder vs SharePoint After Publishing
+
+A folder on your PC or a file share is on-premises, so scheduled refresh in the Power BI service needs a [data gateway](/docs/power-bi-service/refresh#refresh-requires-a-data-gateway-sometimes) that can reach that path. A path like `C:\Data` must exist on the gateway machine, not on your laptop. SharePoint Online is a cloud source and doesn't need a gateway, which is one reason teams move monthly drops there.
+
+---
+
+## Common Mistakes
+
+### Trusting Combine Files to Catch a Changed Layout
+
+It won't. A new column is dropped and a renamed column becomes null without an error. If the files' layout can change, use the hand-written `Table.Combine` pattern, or check `Source.Name` against totals after each refresh.
+
+### Leaving Other Files in the Folder
+
+Backups, notes, an archive subfolder: `Folder.Files` lists them all. Filter on `Extension` and `Folder Path` before combining.
+
+### Editing the Main Query Instead of Transform Sample File
+
+Cleanup that belongs to each file (header rows, a junk column) goes in **Transform Sample file**, so it runs per file before the combine. Steps in the main query run once, on the combined table.
+
+### Pointing SharePoint.Files at a Folder URL
+
+It needs the site URL, such as `https://contoso.sharepoint.com/sites/Finance`. Pick the folder with a filter on `Folder Path`.
+
+---
+
+## Next Steps
+
+- [Csv.Document()](/docs/power-query/csv-document): what each file looks like before headers and types.
+- [Excel.Workbook()](/docs/power-query/excel-workbook): combining workbooks, and sheets versus tables.
+- [Merge vs Append](/docs/power-query/merge-vs-append): `Table.Combine` for a fixed set of queries.
+- [Error Handling](/docs/power-query/error-handling): `try ... otherwise` for a file that won't parse.

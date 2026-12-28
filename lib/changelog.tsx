@@ -7,6 +7,11 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-28',
     entries: [
       <>
+        New Power Query guide: <Link href="/docs/power-query/combine-files-from-folder">Combine Files from a Folder</Link>{' '}
+        with Folder.Files and SharePoint.Files. Toggle a new column, a renamed column and a stray file to see why
+        Combine Files can drop data without an error, and a hand-written version that keeps new columns.
+      </>,
+      <>
         New: the <Link href="/m-functions">Power Query M Function Reference</Link>. Search 69 M functions by name or by
         what you&apos;re trying to do, from Table.SelectRows and Table.Group to Text.Split and List.Generate, each
         linking to the page or section that explains it.

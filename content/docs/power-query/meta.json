@@ -30,6 +30,7 @@
     "web-contents",
     "sql-database",
     "excel-workbook",
+    "combine-files-from-folder",
     "json-document",
     "error-handling",
     "date-functions",
