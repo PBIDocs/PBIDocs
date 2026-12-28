@@ -4,7 +4,7 @@ import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Braces, ChevronDown, CircleHelp, Dumbbell, FlaskConical, GraduationCap, History, Info, MessagesSquare, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Braces, ChevronDown, Sigma, CircleHelp, Dumbbell, FlaskConical, GraduationCap, History, Info, MessagesSquare, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { tools, type Tool } from '@/lib/tools';
 
@@ -18,7 +18,6 @@ const triggerClass =
 const headingClass = 'mb-2 px-2.5 font-mono text-[0.68rem] tracking-[0.14em] text-fd-muted-foreground/80 uppercase';
 
 const moreLinks: { href: string; title: string; icon: LucideIcon }[] = [
-  { href: '/m-functions', title: 'M Functions', icon: Braces },
   { href: '/errors', title: 'Error Messages', icon: TriangleAlert },
   { href: '/changelog', title: 'Changelog', icon: History },
   { href: '/playground', title: 'Interactive Examples', icon: FlaskConical },
@@ -54,7 +53,7 @@ function ToolLink({ tool }: { tool: Tool }) {
   );
 }
 
-const PANEL_WIDTH: Record<string, number> = { tools: 1072, more: 240 };
+const PANEL_WIDTH: Record<string, number> = { functions: 352, tools: 1072, more: 240 };
 const EDGE = 16;
 
 function ToolsPanel() {
@@ -105,6 +104,38 @@ function ToolsPanel() {
   );
 }
 
+// One card per function reference. Add a future reference (another language) here.
+function FunctionsPanel({ daxCount, mCount }: { daxCount: number; mCount: number }) {
+  const refs = [
+    { href: '/dax-functions', title: 'DAX Functions', icon: Sigma, count: daxCount, blurb: 'Measures, calculated columns, and time intelligence.' },
+    { href: '/m-functions', title: 'M Functions', icon: Braces, count: mCount, blurb: 'Power Query: shaping, cleaning, and loading data.' },
+  ];
+  return (
+    <div className="w-[22rem] p-4">
+      <p className={headingClass}>Function references</p>
+      <ul className="flex flex-col gap-2">
+        {refs.map((r) => (
+          <li key={r.href}>
+            <MenuLink
+              href={r.href}
+              className="group/fn flex items-start gap-3 rounded-lg border border-fd-border bg-fd-background/60 p-3 transition-colors hover:border-fd-primary/50"
+            >
+              <r.icon className="mt-0.5 size-4 shrink-0 text-fd-primary" />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex items-baseline gap-2 text-sm font-medium">
+                  {r.title}
+                  <span className="font-mono text-[0.7rem] text-fd-muted-foreground">{r.count}</span>
+                </span>
+                <span className="text-xs leading-relaxed text-fd-muted-foreground">{r.blurb}</span>
+              </span>
+            </MenuLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function MorePanel() {
   return (
     <div className="w-60 p-4">
@@ -142,9 +173,10 @@ function TopLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-export function SiteNavMenu() {
+export function SiteNavMenu({ daxCount, mCount }: { daxCount: number; mCount: number }) {
   const pathname = usePathname();
   const onTools = pathname === '/tools' || pathname.startsWith('/tools/');
+  const onFunctions = pathname === '/dax-functions' || pathname === '/m-functions';
   const [value, setValue] = useState('');
   const [left, setLeft] = useState<number | null>(null);
   const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -175,7 +207,23 @@ export function SiteNavMenu() {
     <li className="list-none">
       <NavigationMenu.Root value={value} onValueChange={setValue} delayDuration={80} skipDelayDuration={300}>
         <NavigationMenu.List className="flex items-center gap-2 text-sm">
-          <TopLink href="/dax-functions">Functions</TopLink>
+          <NavigationMenu.Item value="functions">
+            <NavigationMenu.Trigger
+              ref={(el) => {
+                triggers.current.functions = el;
+              }}
+              className={cn(triggerClass, onFunctions && 'text-fd-primary')}
+            >
+              Functions
+              <ChevronDown
+                aria-hidden
+                className="size-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180"
+              />
+            </NavigationMenu.Trigger>
+            <NavigationMenu.Content className={contentClass}>
+              <FunctionsPanel daxCount={daxCount} mCount={mCount} />
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
           <NavigationMenu.Item value="tools">
             <NavigationMenu.Trigger
               ref={(el) => {
