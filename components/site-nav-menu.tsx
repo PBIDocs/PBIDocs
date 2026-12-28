@@ -4,7 +4,7 @@ import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ChevronDown, CircleHelp, Dumbbell, FlaskConical, GraduationCap, History, Info, MessagesSquare, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Braces, ChevronDown, CircleHelp, Dumbbell, FlaskConical, GraduationCap, History, Info, MessagesSquare, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { tools, type Tool } from '@/lib/tools';
 
@@ -18,6 +18,7 @@ const triggerClass =
 const headingClass = 'mb-2 px-2.5 font-mono text-[0.68rem] tracking-[0.14em] text-fd-muted-foreground/80 uppercase';
 
 const moreLinks: { href: string; title: string; icon: LucideIcon }[] = [
+  { href: '/m-functions', title: 'M Functions', icon: Braces },
   { href: '/errors', title: 'Error Messages', icon: TriangleAlert },
   { href: '/changelog', title: 'Changelog', icon: History },
   { href: '/playground', title: 'Interactive Examples', icon: FlaskConical },

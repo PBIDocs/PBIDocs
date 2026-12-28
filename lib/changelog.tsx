@@ -4,6 +4,16 @@ import type { ReactNode } from 'react';
 
 export const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-28',
+    entries: [
+      <>
+        New: the <Link href="/m-functions">Power Query M Function Reference</Link>. Search 69 M functions by name or by
+        what you&apos;re trying to do, from Table.SelectRows and Table.Group to Text.Split and List.Generate, each
+        linking to the page or section that explains it.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-27',
     entries: [
       <>

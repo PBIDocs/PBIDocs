@@ -88,7 +88,11 @@ export default function DaxFunctionsPage() {
             <Link href="/errors" className="text-fd-primary hover:underline">
               Power BI Error Messages
             </Link>{" "}
-            explains the error you got.
+            explains the error you got. Working in Power Query? The{" "}
+            <Link href="/m-functions" className="text-fd-primary hover:underline">
+              M Function Reference
+            </Link>{" "}
+            covers the M side.
           </p>
         </div>
       </div>

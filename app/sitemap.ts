@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/changelog`, lastModified: new Date() },
     { url: `${baseUrl}/errors`, lastModified: new Date() },
     { url: `${baseUrl}/dax-functions`, lastModified: new Date() },
+    { url: `${baseUrl}/m-functions`, lastModified: new Date() },
     { url: `${baseUrl}/faq`, lastModified: new Date() },
     { url: `${baseUrl}/about`, lastModified: new Date() },
     { url: `${baseUrl}/contact`, lastModified: new Date() },

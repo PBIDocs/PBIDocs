@@ -23,6 +23,7 @@ const columns: { title: string; links: { label: string; href: string; external?:
     links: [
       { label: 'Blog', href: '/blog' },
       { label: 'DAX Functions', href: '/dax-functions' },
+      { label: 'M Functions', href: '/m-functions' },
       { label: 'Error Messages', href: '/errors' },
       { label: 'Changelog', href: '/changelog' },
       { label: 'FAQ', href: '/faq' },

@@ -31,13 +31,16 @@ export const DAX_CATEGORIES: DaxCategory[] = [
   'Other',
 ];
 
-export interface DaxFunction {
+/** One card in a function reference hub (DAX here, M in lib/m-function-reference.ts). */
+export interface ReferenceFunction<C extends string = string> {
   name: string;
-  category: DaxCategory;
+  category: C;
   syntax: string;
   description: string;
   href: string;
 }
+
+export type DaxFunction = ReferenceFunction<DaxCategory>;
 
 const D = '/docs/dax';
 
