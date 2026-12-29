@@ -132,6 +132,7 @@ import { ReferenceDuplicateDiagram } from './reference-duplicate-diagram';
 import { CombineFilesDiagram } from './combine-files-diagram';
 import { ExportCleanupStepper } from './export-cleanup-stepper';
 import { ExpandJsonDiagram } from './expand-json-diagram';
+import { ListSumNullsDiagram } from './list-sum-nulls-diagram';
 import { CalculationGroupDiagram } from './calculation-group-diagram';
 import { DrillthroughDiagram } from './drillthrough-diagram';
 import { TooltipPageDiagram } from './tooltip-page-diagram';
@@ -283,6 +284,7 @@ export function getMDXComponents(components?: MDXComponents) {
     CombineFilesDiagram,
     ExportCleanupStepper,
     ExpandJsonDiagram,
+    ListSumNullsDiagram,
     CalculationGroupDiagram,
     DrillthroughDiagram,
     TooltipPageDiagram,

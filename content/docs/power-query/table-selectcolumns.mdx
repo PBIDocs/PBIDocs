@@ -54,6 +54,28 @@ These are two different fixes for two different intentions:
 
 ---
 
+## Table.ReorderColumns: the Same Option for Column Order
+
+Dragging a column header in the editor writes a `Table.ReorderColumns` step, which takes the same `MissingField` argument:
+
+```powerquery lineNumbers
+Table.ReorderColumns(table as table, columnOrder as list, optional missingField as nullable number) as table
+```
+
+```powerquery lineNumbers
+Table.ReorderColumns(Source, {"Name", "Phone"})
+```
+
+```text
+CustomerID   Phone      Name     ->   CustomerID   Name   Phone
+```
+
+"Columns that are not specified in the list will not be reordered," so you only need to list the columns you're moving. CustomerID stays first here.
+
+The catch is the step the editor writes. Dragging lists **every** column, and if any listed column is later removed or renamed at the source, the step fails because "the column doesn't exist." Order rarely matters in a Power BI model, since the Data pane sorts fields by name anyway, so the cheapest fix is often to delete the reorder step. If you keep it, list only the columns you moved, or pass `MissingField.Ignore`.
+
+---
+
 ## Common Mistakes
 
 ### Reaching for MissingField.Ignore When the Column Is Actually Required

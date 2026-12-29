@@ -1,0 +1,149 @@
+---
+title: "List.Sum(), List.Max() & List.Count()"
+description: The List aggregates in Power Query M. Sum, average, max and count a column or a row, why [Q1] + [Q2] returns null when one cell is null while List.Sum doesn't, and what each function returns for an empty list.
+---
+
+# List.Sum(), List.Max() & List.Count()
+
+The List aggregates reduce a list to one value: a sum, an average, the largest or smallest item, or a count. In Power Query you meet them in two places. A **column** is a list (`Source[Amount]`), so they total a whole column. And `{[Q1], [Q2], [Q3]}` is a list, so they total **across a row**.
+
+```powerquery lineNumbers
+List.Sum(list as list, optional precision as nullable number) as any
+List.Average(list as list, optional precision as nullable number) as any
+List.Max(list as list, optional default as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as any
+List.Min(list as list, optional default as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as any
+List.Count(list as list) as number
+List.NonNullCount(list as list) as number
+Table.RowCount(table as table) as number
+```
+
+---
+
+## Adding Across Columns: + vs List.Sum
+
+The most useful thing to know about these functions is how they treat null. The `+` operator returns null if either side is null: in the M specification, a number plus null is null. `List.Sum` returns "the sum of the non-null values in the list." Click cells to compare:
+
+<ListSumNullsDiagram />
+
+```powerquery lineNumbers
+// One null quarter makes the whole total null
+Table.AddColumn(Source, "Year", each [Q1] + [Q2] + [Q3] + [Q4], type number)
+
+// Nulls are skipped; an all-null row is still null
+Table.AddColumn(Source, "Year", each List.Sum({[Q1], [Q2], [Q3], [Q4]}), type number)
+
+// An all-null row becomes 0
+Table.AddColumn(Source, "Year", each List.Sum({[Q1], [Q2], [Q3], [Q4]}) ?? 0, type number)
+```
+
+Whether an empty row should be 0 or null is a modelling choice. Null keeps "no data" distinct from "sold nothing," and DAX `SUM` ignores blanks either way. Use `?? 0` when the number feeds arithmetic in Power Query, such as a percentage.
+
+When a calculated column shows unexpected nulls, look for a null operand first.
+
+---
+
+## Aggregating a Whole Column
+
+`Table[Column]` returns that column as a list, so any List function works on it:
+
+```powerquery lineNumbers
+let
+    Source = Sql.Database("sql01", "Sales"),
+    Orders = Source{[Schema = "dbo", Item = "Orders"]}[Data],
+    Total = List.Sum(Orders[Amount]),
+    Latest = List.Max(Orders[OrderDate]),
+    Rows = Table.RowCount(Orders)
+in
+    [Total = Total, Latest = Latest, Rows = Rows]
+```
+
+A common use is a single value that drives other steps. For example, `List.Max(Orders[OrderDate])` gives the latest order date, to filter another table to the same period, or to show as a "data as of" date.
+
+For totals by group (per customer or per month), use [Table.Group()](/docs/power-query/table-group), which runs these same aggregates once per group. To total in a report, use a DAX measure. A Power Query total is fixed at refresh and doesn't respond to slicers.
+
+---
+
+## Empty Lists and All-Null Lists
+
+Each function has its own answer when there's nothing to aggregate:
+
+| Function | With nothing to aggregate |
+|---|---|
+| `List.Sum` | `null` when there are no non-null values, so an all-null list too |
+| `List.Average` | `null` when the list is empty |
+| `List.Max` / `List.Min` | the `default` argument, if you pass one |
+| `List.Count` / `List.NonNullCount` | a count, so 0 for an empty list |
+
+Pass a `default` to `List.Max` and `List.Min` whenever the list could be empty, such as a filtered column on a day with no rows:
+
+```powerquery lineNumbers
+List.Max({}, -1)                       // -1
+List.Max(Filtered[OrderDate], #date(1900, 1, 1))
+```
+
+**List.Count vs List.NonNullCount.** `List.Count` returns "the number of items" in the list. `List.NonNullCount` returns "the number of non-null items." For "how many customers have an email," it's `List.NonNullCount(Customers[Email])`.
+
+`List.Average` "only works with number, date, time, datetime, datetimezone and duration values," and returns the same type. The average of three dates is a date.
+
+---
+
+## Precision: 0.1 + 0.2
+
+`List.Sum` and `List.Average` take an optional `precision`. Microsoft's example:
+
+```text
+List.Sum({0.1, 0.2}, Precision.Double)    -> 0.30000000000000004
+List.Sum({0.1, 0.2}, Precision.Decimal)   -> 0.3
+```
+
+Use `Precision.Decimal` when a total is compared with an exact decimal value, as in a reconciliation step that checks `= 0.3`.
+
+---
+
+## Comparing by Something Else: comparisonCriteria
+
+`List.Max` and `List.Min` can transform each value before comparing, with `comparisonCriteria`. Microsoft's example finds the latest of a list of German-format date texts:
+
+```powerquery lineNumbers
+List.Max(
+    {"12.02.2024", "15.05.2025", "10.10.2021"},
+    #date(2000, 1, 1),
+    each Date.FromText(_, [Culture = "de-DE"])
+)
+// "15.05.2025"
+```
+
+The result is the original item, the text `"15.05.2025"`, not a date. The function only decides the order.
+
+---
+
+## Common Mistakes
+
+### Adding Columns With + When Some Cells Are Null
+
+A total that's null whenever any part is null. Use `List.Sum({...})`. See the diagram above.
+
+### A Running Total With List.Sum and List.FirstN
+
+```powerquery lineNumbers
+Table.AddColumn(Indexed, "Running", each List.Sum(List.FirstN(Indexed[Amount], [Index] + 1)))
+```
+
+This works, but each row re-sums every row before it, so the work grows with the square of the row count, and it can re-read `Indexed` for each row. For more than a few thousand rows, do the running total in DAX, or build it in one pass with [List.Generate()](/docs/power-query/list-generate) over a [buffered](/docs/power-query/table-buffer) list.
+
+### Forgetting the default on List.Max
+
+A filter that leaves no rows gives `List.Max` an empty list. Pass a default and decide what that case should show.
+
+### Totalling in Power Query What Should Be a Measure
+
+A total computed in Power Query is one number per refresh. If users slice by date or region, it belongs in a [DAX measure](/docs/dax/sum-average-min-max).
+
+---
+
+## Next Steps
+
+- [Table.Group()](/docs/power-query/table-group): the same aggregates, per group.
+- [List.Accumulate()](/docs/power-query/list-accumulate): building your own aggregate.
+- [Value.Type(), Value.Is() & Comparing to null](/docs/power-query/value-type-null): more on how null behaves in M.
+- [SUM, AVERAGE, MIN & MAX in DAX](/docs/dax/sum-average-min-max): the report-side equivalents.

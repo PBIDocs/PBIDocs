@@ -7,6 +7,13 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-29',
     entries: [
       <>
+        New Power Query page: <Link href="/docs/power-query/list-sum-max-count">List.Sum, List.Max &amp; List.Count</Link>.
+        Click cells to see why [Q1] + [Q2] goes null when one quarter is empty and List.Sum doesn&apos;t, plus what each
+        aggregate returns for an empty list. New sections on{' '}
+        <Link href="/docs/power-query/table-selectcolumns#tablereordercolumns-the-same-option-for-column-order">Table.ReorderColumns</Link>{' '}
+        and <Link href="/docs/power-query/table-addcolumn#tableduplicatecolumn-a-copy-to-change">Table.DuplicateColumn</Link>.
+      </>,
+      <>
         New Power Query pages: <Link href="/docs/power-query/table-promoteheaders-filldown">Table.PromoteHeaders &amp; Table.FillDown</Link>{' '}
         for cleaning report-style exports (step through it, and see why Fill Down ignores empty text), and{' '}
         <Link href="/docs/power-query/table-expandrecordcolumn">Table.ExpandRecordColumn &amp; Table.ExpandListColumn</Link>{' '}

@@ -47,6 +47,7 @@
     "table-firstn-skip",
     "table-promoteheaders-filldown",
     "datetime-localnow",
-    "list-distinct-contains"
+    "list-distinct-contains",
+    "list-sum-max-count"
   ]
 }

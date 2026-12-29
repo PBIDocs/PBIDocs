@@ -38,6 +38,8 @@ Not a single function, but the concept behind every `each` expression and every 
 | [Table.CombineColumns](/docs/power-query/table-splitcolumn-combinecolumns) | Merges multiple columns into one, with a separator. |
 | [Table.Pivot / Table.Unpivot](/docs/power-query/table-pivot-unpivot) | Turns row values into columns, or columns into rows. |
 | [Table.PromoteHeaders / Table.FillDown](/docs/power-query/table-promoteheaders-filldown) | Makes the first row the headers, and copies a group label down into the blank (null) cells below it. |
+| [Table.ReorderColumns](/docs/power-query/table-selectcolumns#tablereordercolumns-the-same-option-for-column-order) | Moves columns; the step a header drag writes. |
+| [Table.DuplicateColumn](/docs/power-query/table-addcolumn#tableduplicatecolumn-a-copy-to-change) | Copies a column with its type. |
 | [Table.ReplaceValue](/docs/power-query/table-replacevalue) | Replaces specific values throughout a column. |
 | [Table.Buffer](/docs/power-query/table-buffer) | Loads a table fully into memory, useful for stabilizing a source before repeated reads. |
 
@@ -78,7 +80,7 @@ Not sure whether a given problem calls for a merge or an append? See [Merge vs. 
 | Function | Description |
 |---|---|
 | [List.Select](/docs/power-query/m-language) | Filters a list to values matching a condition. |
-| `List.Sum` / `List.Average` / `List.Count` | Aggregates the values in a list. |
+| [List.Sum / List.Max / List.Count](/docs/power-query/list-sum-max-count) | Aggregates a list, such as a column or a row's values. List.Sum skips nulls, where + returns null. |
 | [List.Distinct](/docs/power-query/list-distinct-contains) | Removes duplicate values from a list — case-sensitive by default, like Text.Contains. |
 | [List.Contains](/docs/power-query/list-distinct-contains#the-fix-comparerordinalignorecase) | Returns true if a list contains a given value — also case-sensitive by default. |
 | [List.Transform](/docs/power-query/list-transform) | Applies a function to every value in a list. |

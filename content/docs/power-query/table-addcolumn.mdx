@@ -81,6 +81,24 @@ Reaching for `Table.TransformColumns` to combine two columns into a new one does
 
 ---
 
+## Table.DuplicateColumn: a Copy to Change
+
+**Add Column > Duplicate Column** writes `Table.DuplicateColumn`. The new column's "values and type" are copied from the original:
+
+```powerquery lineNumbers
+Table.DuplicateColumn(table as table, columnName as text, newColumnName as text, optional columnType as nullable type) as table
+```
+
+```powerquery lineNumbers
+#"Duplicated" = Table.DuplicateColumn(Source, "OrderDate", "OrderDate - Copy")
+```
+
+It's the usual first step when you want to keep the original and transform a copy, such as splitting a duplicate of a full name while keeping the name intact. The copy is placed as the last column. It's equivalent to `Table.AddColumn(Source, "OrderDate - Copy", each [OrderDate])` with the type kept, so use whichever reads better.
+
+Rename the copy straight away. `OrderDate - Copy` is what lands in the model's field list otherwise.
+
+---
+
 ## Common Mistakes
 
 ### Referencing a Column That Doesn't Exist Yet in This Step
