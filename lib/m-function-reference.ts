@@ -52,6 +52,7 @@ export const M_FUNCTIONS: ReferenceFunction<MCategory>[] = [
   { name: 'Table.RowCount', category: 'Table', syntax: 'Table.RowCount(Table)', description: 'The number of rows in a table.', href: `${P}/list-sum-max-count#aggregating-a-whole-column` },
   { name: 'Table.ReorderColumns', category: 'Table', syntax: 'Table.ReorderColumns(Table, ColumnOrder, [MissingField])', description: 'The step a column drag writes, and why it breaks when a column is removed.', href: `${P}/table-selectcolumns#tablereordercolumns-the-same-option-for-column-order` },
   { name: 'Table.DuplicateColumn', category: 'Table', syntax: 'Table.DuplicateColumn(Table, ColumnName, NewColumnName, [ColumnType])', description: 'Copies a column with its type, to transform the copy.', href: `${P}/table-addcolumn#tableduplicatecolumn-a-copy-to-change` },
+  { name: 'Table.Profile', category: 'Table', syntax: 'Table.Profile(Table, [AdditionalAggregates])', description: 'Min, max, nulls and distinct counts per column, over every row.', href: `${P}/editor#tableprofile-the-profile-as-a-query` },
   { name: 'Table.Skip', category: 'Table', syntax: 'Table.Skip(Table, [CountOrCondition])', description: 'Skips the first N rows, such as junk header lines in an export.', href: `${P}/table-firstn-skip` },
   { name: 'Table.SplitColumn', category: 'Table', syntax: 'Table.SplitColumn(Table, SourceColumn, Splitter, [ColumnNames], ...)', description: 'Splits one column into several by delimiter or position.', href: `${P}/table-splitcolumn-combinecolumns` },
   { name: 'Table.CombineColumns', category: 'Table', syntax: 'Table.CombineColumns(Table, SourceColumns, Combiner, Column)', description: 'Merges columns into one with a separator.', href: `${P}/table-splitcolumn-combinecolumns#tablecombinecolumns-the-reverse-with-no-ambiguity` },
@@ -66,6 +67,7 @@ export const M_FUNCTIONS: ReferenceFunction<MCategory>[] = [
   { name: 'Table.ExpandTableColumn', category: 'Merge and combine', syntax: 'Table.ExpandTableColumn(Table, Column, ColumnNames, [NewColumnNames])', description: 'Expands the nested column after a merge into ordinary columns.', href: `${P}/merge-queries` },
   { name: 'Table.ExpandRecordColumn', category: 'Merge and combine', syntax: 'Table.ExpandRecordColumn(Table, Column, FieldNames, [NewColumnNames])', description: 'Turns a column of records (nested JSON) into one column per field.', href: `${P}/table-expandrecordcolumn` },
   { name: 'Table.ExpandListColumn', category: 'Merge and combine', syntax: 'Table.ExpandListColumn(Table, Column)', description: 'One row per list item, repeating every other column, totals included.', href: `${P}/table-expandrecordcolumn#tableexpandlistcolumn-one-row-per-item` },
+  { name: 'Table.Join', category: 'Merge and combine', syntax: 'Table.Join(Table1, Key1, Table2, Key2, [JoinKind], [JoinAlgorithm])', description: 'A flat join with no expand step. Defaults to inner, unlike Merge Queries.', href: `${P}/merge-queries#tablejoin-the-flat-alternative` },
   { name: 'Table.Combine', category: 'Merge and combine', syntax: 'Table.Combine(Tables, [Columns])', description: 'Append Queries: stacks tables, matching columns by name.', href: `${P}/merge-vs-append` },
 
   // Text
@@ -119,6 +121,11 @@ export const M_FUNCTIONS: ReferenceFunction<MCategory>[] = [
 
   // Type and value
   { name: 'Value.Type', category: 'Type and value', syntax: 'Value.Type(Value)', description: 'The type of a value, for debugging type errors.', href: `${P}/value-type-null` },
+  { name: 'Record.Field', category: 'Type and value', syntax: 'Record.Field(Record, Field)', description: 'A field by a name held in text, such as a column picked by a parameter. Errors if missing.', href: `${P}/record-field` },
+  { name: 'Record.FieldOrDefault', category: 'Type and value', syntax: 'Record.FieldOrDefault(Record, Field, [Default])', description: 'The same lookup, returning null or a default when the field is missing.', href: `${P}/record-field#recordfield-vs-recordfieldordefault` },
+  { name: 'Record.FieldNames', category: 'Type and value', syntax: 'Record.FieldNames(Record)', description: 'The field names as a list: every column of the current row.', href: `${P}/record-field#every-column-that-matches-a-pattern` },
+  { name: 'Record.FieldValues', category: 'Type and value', syntax: 'Record.FieldValues(Record)', description: 'The values of every field, as a list.', href: `${P}/record-field#every-column-that-matches-a-pattern` },
+  { name: 'Record.HasFields', category: 'Type and value', syntax: 'Record.HasFields(Record, Fields)', description: 'True if the record has the field, or all of a list of fields.', href: `${P}/record-field#recordfield-vs-recordfieldordefault` },
   { name: 'Value.Is', category: 'Type and value', syntax: 'Value.Is(Value, Type)', description: 'Whether a value is of a type, such as a number.', href: `${P}/value-type-null#valueis-for-checking-a-type` },
   { name: 'Replacer.ReplaceValue', category: 'Type and value', syntax: 'Replacer.ReplaceValue', description: 'Replaces whole cells only. Compared with Replacer.ReplaceText.', href: `${P}/table-replacevalue#replacerreplacevalue-vs-replacerreplacetext` },
   { name: 'Replacer.ReplaceText', category: 'Type and value', syntax: 'Replacer.ReplaceText', description: 'Replaces matching text inside cells.', href: `${P}/table-replacevalue#replacerreplacevalue-vs-replacerreplacetext` },

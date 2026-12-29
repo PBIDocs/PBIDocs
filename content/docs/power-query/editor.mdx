@@ -64,6 +64,28 @@ Applied Steps: Source -> [Filtered Rows] -> Renamed Columns
 
 Right-clicking a column header in the preview exposes most common transformations directly — remove, rename, change type, filter, split, and more — without needing the ribbon.
 
+### Column Profiling Is Based on 1,000 Rows
+
+**View > Column quality**, **Column distribution** and **Column profile** show valid, error and empty percentages and value counts above each column. "By default, Power Query performs this data profiling over the first 1,000 rows of your data." A column can show 100% valid while row 50,000 holds an error. To profile every row, click **Column profiling based on top 1000 rows** in the status bar at the bottom left and switch to **Column profiling based on entire data set**.
+
+### Table.Profile: the Profile as a Query
+
+`Table.Profile` returns the same kind of statistics as a table, one row per column, so you can load it, check it in a step, or keep it as a data-quality query:
+
+```powerquery lineNumbers
+Table.Profile(table as table, optional additionalAggregates as nullable list) as table
+```
+
+```powerquery lineNumbers
+let
+    Source = Sales,
+    Profile = Table.Profile(Source)
+in
+    Profile
+```
+
+For each column it returns, where they apply, the minimum, maximum, average, standard deviation, count, null count and distinct count. It runs over the whole table you pass, not a preview sample. A profile query that you refresh with the model can catch a key column that suddenly has nulls or duplicates, before the totals go wrong.
+
 ---
 
 ## Applied Steps Pane

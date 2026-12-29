@@ -7,6 +7,13 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: '2026-12-29',
     entries: [
       <>
+        New Power Query page: <Link href="/docs/power-query/record-field">Record.Field &amp; Record.FieldNames</Link>, for
+        reading columns by a name held in text, with a playground for missing and wrong-case fields. Plus{' '}
+        <Link href="/docs/power-query/merge-queries#tablejoin-the-flat-alternative">Table.Join vs Merge Queries</Link>{' '}
+        (it defaults to an inner join) and{' '}
+        <Link href="/docs/power-query/editor#column-profiling-is-based-on-1000-rows">column profiling and Table.Profile</Link>.
+      </>,
+      <>
         New Power Query page: <Link href="/docs/power-query/list-sum-max-count">List.Sum, List.Max &amp; List.Count</Link>.
         Click cells to see why [Q1] + [Q2] goes null when one quarter is empty and List.Sum doesn&apos;t, plus what each
         aggregate returns for an empty list. New sections on{' '}

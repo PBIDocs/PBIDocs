@@ -53,6 +53,7 @@ See [Transformations](/docs/power-query/transformations) for most of these appli
 |---|---|
 | [Table.NestedJoin](/docs/power-query/merge-queries) | Joins two tables on matching columns, producing a column of nested tables. |
 | [Table.ExpandTableColumn](/docs/power-query/merge-queries) | Expands a nested-table column (typically from a merge) into regular columns. |
+| [Table.Join](/docs/power-query/merge-queries#tablejoin-the-flat-alternative) | A flat join with no nested column to expand. Defaults to an inner join. |
 | [Table.Combine](/docs/power-query/merge-vs-append) | Stacks multiple tables with matching columns into one — the function behind **Append Queries**. |
 | `Table.NestedJoin` (Left Anti) | The same merge function, with a join kind that returns only unmatched rows — see [Merge Queries](/docs/power-query/merge-queries#left-anti-finding-unmatched-rows). |
 
@@ -119,6 +120,16 @@ Not sure whether a given problem calls for a merge or an append? See [Merge vs. 
 | [Value.Type](/docs/power-query/value-type-null) | Returns the type of a value — useful for debugging unexpected type errors. |
 | [Value.Is](/docs/power-query/value-type-null#valueis-for-checking-a-type) | Tests whether a value matches a given type. |
 | `Value.ReplaceType` | Overrides the declared type of a value without changing the value itself. |
+
+---
+
+## Record & Profiling Functions
+
+| Function | Description |
+|---|---|
+| [Record.Field / Record.FieldOrDefault](/docs/power-query/record-field) | Reads a field by a name held in text; FieldOrDefault returns a default instead of an error. |
+| [Record.FieldNames / Record.FieldValues](/docs/power-query/record-field#every-column-that-matches-a-pattern) | Lists a record's field names or values, such as every column of the current row. |
+| [Table.Profile](/docs/power-query/editor#tableprofile-the-profile-as-a-query) | Profiles every column: min, max, nulls, distinct count. |
 
 ---
 

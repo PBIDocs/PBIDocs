@@ -48,6 +48,7 @@
     "table-promoteheaders-filldown",
     "datetime-localnow",
     "list-distinct-contains",
-    "list-sum-max-count"
+    "list-sum-max-count",
+    "record-field"
   ]
 }

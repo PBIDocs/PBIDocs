@@ -1,0 +1,111 @@
+---
+title: "Record.Field() & Record.FieldNames()"
+description: Read a column by a name held in text in Power Query M. Every row inside each is a record, so Record.Field, Record.FieldOrDefault and Record.FieldNames let a step pick columns by name, sum every Q column, or survive a field that isn't there.
+---
+
+# Record.Field() & Record.FieldNames()
+
+Inside `each`, the current row is a **record**: field names and values, such as `[CustomerID = 1, Name = "Bob", Q1 = 120]`. Writing `[Name]` reads one field, but only a name you type into the code. The Record functions take the name as **text**, so the name can come from a parameter, a list, or the row itself.
+
+```powerquery lineNumbers
+Record.Field(record as record, field as text) as any
+Record.FieldOrDefault(record as nullable record, field as text, optional defaultValue as any) as any
+Record.FieldNames(record as record) as list
+Record.FieldValues(record as record) as list
+Record.HasFields(record as record, fields as any) as logical
+```
+
+---
+
+## Record.Field vs Record.FieldOrDefault
+
+`Record.Field` returns the value of a field. "If the field is not found, an error is raised." `Record.FieldOrDefault` returns the optional `defaultValue` instead, or null if you don't pass one. Try a field that doesn't exist:
+
+<RecordFieldPlayground />
+
+Use `Record.Field` when the field must be there, so a missing one stops the refresh with an error you'll see. Use `Record.FieldOrDefault` when the field is genuinely optional, such as a JSON property that an API leaves out.
+
+`Record.HasFields` checks first, for one name or a list: `Record.HasFields(_, {"CustomerID", "Address"})` is true only if both exist.
+
+---
+
+## Picking a Column by a Name in a Parameter
+
+Say a report parameter `MetricName` holds `"Q2"` and the query should return that column as `Value`:
+
+```powerquery lineNumbers
+Table.AddColumn(Source, "Value", each Record.Field(_, MetricName), type number)
+```
+
+`_` is the whole row, so this works for any column name the parameter holds. `[MetricName]` would look for a column literally named MetricName.
+
+---
+
+## Every Column That Matches a Pattern
+
+`Record.FieldNames` returns the names "as text," in a list. Filter that list and look each name up, and a row-wise total picks up new columns without editing the step:
+
+```powerquery lineNumbers
+Table.AddColumn(
+    Source,
+    "Year total",
+    each
+        let
+            QNames = List.Select(Record.FieldNames(_), (n) => Text.StartsWith(n, "Q"))
+        in
+            List.Sum(List.Transform(QNames, (n) => Record.Field(_, n))),
+    type number
+)
+```
+
+Two details:
+
+- The inner functions name their argument `n`, so `_` inside them still means the row. With `each` inside `each`, the inner `_` would be the name instead.
+- [List.Sum](/docs/power-query/list-sum-max-count#adding-across-columns--vs-listsum) skips null quarters, where `[Q1] + [Q2] + ...` would return null.
+
+When a month or quarter column is added every period, this is the alternative to rewriting the step. Often a better fix is to [unpivot](/docs/power-query/table-pivot-unpivot#unpivot-columns-vs-unpivot-other-columns) the quarter columns into rows, so a new quarter is a new row, not a new column.
+
+`Record.FieldValues` returns all the values, so `List.Sum(Record.FieldValues(_))` adds every field in the row. That includes ID columns, so it's rarely what you want on a real table.
+
+---
+
+## Records Outside a Row
+
+The same functions work on any record, such as a settings record or one item of an API response:
+
+```powerquery lineNumbers
+let
+    Settings = [Server = "sql01", Database = "Sales", Timeout = 30],
+    Db = Record.Field(Settings, "Database"),
+    Keys = Record.FieldNames(Settings)
+in
+    Keys
+// {"Server", "Database", "Timeout"}
+```
+
+`Record.ToList` and `Record.FromList(list, fields)` convert between a record and a list of values, and the field names for a new record.
+
+---
+
+## Common Mistakes
+
+### Getting the Case Wrong
+
+Field names in M are case-sensitive. `Record.Field(_, "name")` fails on a row whose field is `Name`. When names come from a source that varies, normalize the column names first, for example to lower case with `Table.TransformColumnNames(Source, Text.Lower)`, and use lower-case names in later steps.
+
+### Using FieldOrDefault to Hide a Required Column
+
+If the refresh must have `Amount`, a default of 0 turns a missing column into a report full of zeros that nobody notices. Let `Record.Field` raise the error.
+
+### Nesting each Inside each
+
+`each` is shorthand for a function whose argument is `_`. A second `each` inside the first shadows the row. Use a named argument, `(n) => ...`, for the inner function.
+
+---
+
+## Next Steps
+
+- [Table.AddColumn()](/docs/power-query/table-addcolumn): `each`, `_` and the row record.
+- [List.Sum, List.Max & List.Count](/docs/power-query/list-sum-max-count): aggregating the values you looked up.
+- [Table.ExpandRecordColumn()](/docs/power-query/table-expandrecordcolumn): turning a column of records into columns.
+- [Custom Functions](/docs/power-query/custom-functions): named arguments instead of `each`.

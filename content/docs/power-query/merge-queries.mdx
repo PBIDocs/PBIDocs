@@ -138,6 +138,41 @@ This is one of the most common sources of inflated totals after a merge — alwa
 
 ---
 
+## Table.Join: the Flat Alternative
+
+**Merge Queries** writes `Table.NestedJoin`, which puts the matches in a nested table column that you then expand. `Table.Join` returns the joined columns directly, one row per matching pair, with no nested column:
+
+```powerquery lineNumbers
+Table.Join(
+    table1 as table, key1 as any,
+    table2 as table, key2 as any,
+    optional joinKind as nullable number,
+    optional joinAlgorithm as nullable number,
+    optional keyEqualityComparers as nullable list
+) as table
+```
+
+```powerquery lineNumbers
+Joined = Table.Join(Sales, "CustomerID", Table.PrefixColumns(Customers, "Customer"), "Customer.CustomerID", JoinKind.LeftOuter)
+```
+
+Three differences that matter:
+
+| | Table.NestedJoin (Merge Queries) | Table.Join |
+|---|---|---|
+| Default join kind | Left outer | **Inner** |
+| Result | A nested table column to expand | Flat columns from both tables |
+| Same column name in both tables | No clash: the right table is nested | Rename one side first, as Microsoft's example does with `Table.PrefixColumns` |
+| Join algorithm | Not a parameter | Optional `joinAlgorithm` |
+
+The default join kind is the one to watch. Swap a merge for `Table.Join` without passing `JoinKind.LeftOuter`, and every sale with no matching customer disappears.
+
+**`joinAlgorithm`** chooses how the join runs: `JoinAlgorithm.Dynamic` picks one by inspecting the tables, the hash options buffer one side, and the index options query the other table in batches. `JoinAlgorithm.SortMerge` assumes both tables are already sorted by the key and, per Microsoft, returns incorrect results if they aren't. Leave it unset unless you've measured a slow join and know which side is small.
+
+Use `Table.NestedJoin` (the UI) for most merges: it's what the editor writes and can show as steps. `Table.Join` is handy in hand-written M when you want every column of both tables and no expand step.
+
+---
+
 ## Best Practices
 
 - Confirm the merge-with table's key column is unique before merging, to avoid row duplication (fan-out).
