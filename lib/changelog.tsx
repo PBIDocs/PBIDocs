@@ -4,6 +4,18 @@ import type { ReactNode } from 'react';
 
 export const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-29',
+    entries: [
+      <>
+        New Power Query pages: <Link href="/docs/power-query/table-promoteheaders-filldown">Table.PromoteHeaders &amp; Table.FillDown</Link>{' '}
+        for cleaning report-style exports (step through it, and see why Fill Down ignores empty text), and{' '}
+        <Link href="/docs/power-query/table-expandrecordcolumn">Table.ExpandRecordColumn &amp; Table.ExpandListColumn</Link>{' '}
+        for nested JSON, including how expanding a list double-counts totals. Plus{' '}
+        <Link href="/docs/power-query/date-functions#start-and-end-of-a-month-quarter-or-week">Date.StartOfMonth and Date.EndOfMonth</Link>.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-28',
     entries: [
       <>

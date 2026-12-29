@@ -130,6 +130,8 @@ import { SharingRlsDiagram } from './sharing-rls-diagram';
 import { SemiAdditiveDiagram } from './semi-additive-diagram';
 import { ReferenceDuplicateDiagram } from './reference-duplicate-diagram';
 import { CombineFilesDiagram } from './combine-files-diagram';
+import { ExportCleanupStepper } from './export-cleanup-stepper';
+import { ExpandJsonDiagram } from './expand-json-diagram';
 import { CalculationGroupDiagram } from './calculation-group-diagram';
 import { DrillthroughDiagram } from './drillthrough-diagram';
 import { TooltipPageDiagram } from './tooltip-page-diagram';
@@ -279,6 +281,8 @@ export function getMDXComponents(components?: MDXComponents) {
     SemiAdditiveDiagram,
     ReferenceDuplicateDiagram,
     CombineFilesDiagram,
+    ExportCleanupStepper,
+    ExpandJsonDiagram,
     CalculationGroupDiagram,
     DrillthroughDiagram,
     TooltipPageDiagram,

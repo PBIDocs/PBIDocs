@@ -45,6 +45,10 @@ export const M_FUNCTIONS: ReferenceFunction<MCategory>[] = [
   { name: 'Table.Sort', category: 'Table', syntax: 'Table.Sort(Table, ComparisonCriteria)', description: 'Sorts by one or more columns, and why text numbers sort 1, 10, 2.', href: `${P}/table-sort` },
   { name: 'Table.Distinct', category: 'Table', syntax: 'Table.Distinct(Table, [EquationCriteria])', description: 'Removes duplicate rows, keeping the first row of each.', href: `${P}/table-distinct` },
   { name: 'Table.FirstN', category: 'Table', syntax: 'Table.FirstN(Table, CountOrCondition)', description: 'The first N rows, or rows while a condition holds, which is not a filter.', href: `${P}/table-firstn-skip` },
+  { name: 'Table.PromoteHeaders', category: 'Table', syntax: 'Table.PromoteHeaders(Table, [Options])', description: 'Makes the first row the column names. Dates in it are skipped unless PromoteAllScalars.', href: `${P}/table-promoteheaders-filldown#tablepromoteheaders-the-first-row-becomes-column-names` },
+  { name: 'Table.DemoteHeaders', category: 'Table', syntax: 'Table.DemoteHeaders(Table)', description: 'Moves the column names back down into the first row.', href: `${P}/table-promoteheaders-filldown#tablepromoteheaders-the-first-row-becomes-column-names` },
+  { name: 'Table.FillDown', category: 'Table', syntax: 'Table.FillDown(Table, Columns)', description: 'Copies a group label into the null cells below it. Empty text is not null.', href: `${P}/table-promoteheaders-filldown#tablefilldown-only-null-is-empty` },
+  { name: 'Table.FillUp', category: 'Table', syntax: 'Table.FillUp(Table, Columns)', description: 'Copies the next value up into the null cells above it.', href: `${P}/table-promoteheaders-filldown#tablefilldown-only-null-is-empty` },
   { name: 'Table.Skip', category: 'Table', syntax: 'Table.Skip(Table, [CountOrCondition])', description: 'Skips the first N rows, such as junk header lines in an export.', href: `${P}/table-firstn-skip` },
   { name: 'Table.SplitColumn', category: 'Table', syntax: 'Table.SplitColumn(Table, SourceColumn, Splitter, [ColumnNames], ...)', description: 'Splits one column into several by delimiter or position.', href: `${P}/table-splitcolumn-combinecolumns` },
   { name: 'Table.CombineColumns', category: 'Table', syntax: 'Table.CombineColumns(Table, SourceColumns, Combiner, Column)', description: 'Merges columns into one with a separator.', href: `${P}/table-splitcolumn-combinecolumns#tablecombinecolumns-the-reverse-with-no-ambiguity` },
@@ -57,6 +61,8 @@ export const M_FUNCTIONS: ReferenceFunction<MCategory>[] = [
   // Merge and combine
   { name: 'Table.NestedJoin', category: 'Merge and combine', syntax: 'Table.NestedJoin(Table1, Key1, Table2, Key2, NewColumnName, [JoinKind])', description: 'Merge Queries: matching rows from another table as a nested column.', href: `${P}/merge-queries` },
   { name: 'Table.ExpandTableColumn', category: 'Merge and combine', syntax: 'Table.ExpandTableColumn(Table, Column, ColumnNames, [NewColumnNames])', description: 'Expands the nested column after a merge into ordinary columns.', href: `${P}/merge-queries` },
+  { name: 'Table.ExpandRecordColumn', category: 'Merge and combine', syntax: 'Table.ExpandRecordColumn(Table, Column, FieldNames, [NewColumnNames])', description: 'Turns a column of records (nested JSON) into one column per field.', href: `${P}/table-expandrecordcolumn` },
+  { name: 'Table.ExpandListColumn', category: 'Merge and combine', syntax: 'Table.ExpandListColumn(Table, Column)', description: 'One row per list item, repeating every other column, totals included.', href: `${P}/table-expandrecordcolumn#tableexpandlistcolumn-one-row-per-item` },
   { name: 'Table.Combine', category: 'Merge and combine', syntax: 'Table.Combine(Tables, [Columns])', description: 'Append Queries: stacks tables, matching columns by name.', href: `${P}/merge-vs-append` },
 
   // Text
@@ -85,6 +91,9 @@ export const M_FUNCTIONS: ReferenceFunction<MCategory>[] = [
   { name: 'Date.Year', category: 'Date and time', syntax: 'Date.Year(DateTime)', description: 'The year of a date. Date.Month and Date.Day work the same way.', href: `${P}/date-functions` },
   { name: 'Date.Month', category: 'Date and time', syntax: 'Date.Month(DateTime)', description: 'The month number of a date, 1 to 12.', href: `${P}/date-functions` },
   { name: 'Date.Day', category: 'Date and time', syntax: 'Date.Day(DateTime)', description: 'The day of the month.', href: `${P}/date-functions` },
+  { name: 'Date.StartOfMonth', category: 'Date and time', syntax: 'Date.StartOfMonth(DateTime)', description: 'The first day of the month: a month key that sorts as a date.', href: `${P}/date-functions#start-and-end-of-a-month-quarter-or-week` },
+  { name: 'Date.EndOfMonth', category: 'Date and time', syntax: 'Date.EndOfMonth(DateTime)', description: 'The last day of the month, or its last tick when there is a time.', href: `${P}/date-functions#start-and-end-of-a-month-quarter-or-week` },
+  { name: 'Date.StartOfWeek', category: 'Date and time', syntax: 'Date.StartOfWeek(DateTime, [FirstDayOfWeek])', description: 'The start of the week. Pass Day.Monday rather than rely on the default.', href: `${P}/date-functions#start-and-end-of-a-month-quarter-or-week` },
   { name: 'Date.AddDays', category: 'Date and time', syntax: 'Date.AddDays(DateTime, NumberOfDays)', description: 'Shifts a date by a number of days.', href: `${P}/date-functions#adding-and-subtracting-time` },
   { name: 'Date.AddMonths', category: 'Date and time', syntax: 'Date.AddMonths(DateTime, NumberOfMonths)', description: 'Shifts a date by months, and what happens to January 31.', href: `${P}/date-functions#the-month-end-edge-case` },
   { name: 'Date.AddYears', category: 'Date and time', syntax: 'Date.AddYears(DateTime, NumberOfYears)', description: 'Shifts a date by years.', href: `${P}/date-functions#adding-and-subtracting-time` },

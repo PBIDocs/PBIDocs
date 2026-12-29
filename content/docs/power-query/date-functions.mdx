@@ -67,6 +67,48 @@ Start on January 31 and add 1 month — it clamps to February 28 instead of erro
 
 ---
 
+## Start and End of a Month, Quarter or Week
+
+`Date.StartOfMonth` and `Date.EndOfMonth` return the first and last moment of the month a value falls in. The `StartOf`/`EndOf` family also covers `Week`, `Quarter` and `Year`, and the return type matches the input type:
+
+```text
+Date.StartOfMonth(#datetime(2011, 10, 10, 8, 10, 32))   -> #datetime(2011, 10, 1, 0, 0, 0)
+Date.EndOfMonth(#date(2011, 5, 14))                     -> #date(2011, 5, 31)
+Date.EndOfQuarter(#datetime(2011, 10, 10, 8, 0, 0))     -> #datetime(2011, 12, 31, 23, 59, 59.9999999)
+```
+
+Two things to know:
+
+- **With a time, the end is the last tick of the day,** `23:59:59.9999999`, not midnight. So `[Timestamp] <= Date.EndOfMonth([Timestamp])` keeps the whole last day, and a filter written as `< Date.EndOfMonth(...)` on a `date` drops the last day.
+- **`Date.StartOfMonth` accepts a `date` or `datetime`,** per Microsoft's reference, while `Date.EndOfMonth` also accepts a `datetimezone`. Convert a `datetimezone` with `DateTimeZone.RemoveZone` before `Date.StartOfMonth`.
+
+The most common use is a month key for grouping or for joining to a monthly budget table. It's a real date, so it sorts correctly, unlike month-name text:
+
+```powerquery lineNumbers
+Table.AddColumn(Source, "Month", each Date.StartOfMonth([OrderDate]), type date)
+```
+
+And last month's range, relative to today:
+
+```powerquery lineNumbers
+let
+    Today = Date.From(DateTime.LocalNow()),
+    LastMonthStart = Date.StartOfMonth(Date.AddMonths(Today, -1)),
+    LastMonthEnd = Date.EndOfMonth(LastMonthStart)
+in
+    Table.SelectRows(Source, each [OrderDate] >= LastMonthStart and [OrderDate] <= LastMonthEnd)
+```
+
+`DateTime.LocalNow()` is the clock of the machine running the refresh, which in the service isn't your time zone. See [the Desktop-vs-Service trap](/docs/power-query/datetime-localnow).
+
+**Weeks need a first day.** `Date.StartOfWeek(dateTime, optional firstDayOfWeek)` takes a `Day` value. Microsoft's example without it returns a Sunday, and the same date with `Day.Monday` returns the Monday. Pass the first day every time, so the week doesn't depend on a default:
+
+```powerquery lineNumbers
+Date.StartOfWeek([OrderDate], Day.Monday)
+```
+
+---
+
 ## Subtracting Two Dates Produces a Duration, Not a Number
 
 ```powerquery lineNumbers

@@ -32,6 +32,7 @@
     "excel-workbook",
     "combine-files-from-folder",
     "json-document",
+    "table-expandrecordcolumn",
     "error-handling",
     "date-functions",
     "number-functions",
@@ -44,6 +45,7 @@
     "value-type-null",
     "table-selectcolumns",
     "table-firstn-skip",
+    "table-promoteheaders-filldown",
     "datetime-localnow",
     "list-distinct-contains"
   ]

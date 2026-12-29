@@ -1,0 +1,107 @@
+---
+title: "Table.ExpandRecordColumn() & Table.ExpandListColumn()"
+description: Flatten nested JSON and API data in Power Query. A record column expands into new columns, a list column into new rows, and that second one repeats every other value, which is how an order total gets counted three times.
+---
+
+# Table.ExpandRecordColumn() & Table.ExpandListColumn()
+
+After [Json.Document()](/docs/power-query/json-document) and `Table.FromRecords`, an API response is a table with columns that still hold **Record** and **List** values. The expand button (the two arrows in the column header) flattens them, using one of two functions:
+
+```powerquery lineNumbers
+Table.ExpandRecordColumn(
+    table as table,
+    column as text,
+    fieldNames as list,
+    optional newColumnNames as nullable list
+) as table
+
+Table.ExpandListColumn(table as table, column as text) as table
+```
+
+The two behave very differently. A record expands **sideways** into columns, with the same number of rows. A list expands **downward** into rows.
+
+<ExpandJsonDiagram />
+
+---
+
+## Table.ExpandRecordColumn: One Column per Field
+
+`Table.ExpandRecordColumn` "creates a table with a column for each field in the record." You list which fields to expand, and optionally the names of the new columns:
+
+```powerquery lineNumbers
+Expanded = Table.ExpandRecordColumn(
+    Orders,
+    "customer",
+    {"name", "city"},
+    {"customer.name", "customer.city"}
+)
+```
+
+```text
+id    customer                        id    customer.name   customer.city
+A-1   [name="Contoso", city=...]  ->  A-1   Contoso         Redmond
+A-2   [name="Fabrikam", city=...]     A-2   Fabrikam        Tempe
+```
+
+`newColumnNames` exists "to ensure unique names for the columns in the new table," and the new names can't duplicate a column that's already there. Expanding a `name` field into a table that already has a `name` column needs it.
+
+**The field list is fixed when you click.** The expand dialog writes the field names it saw in the preview into `fieldNames`. If the API later adds a field, such as `customer.country`, it isn't expanded until you edit the step. To expand whatever fields are there, build the list from the data:
+
+```powerquery lineNumbers
+Fields = List.Union(List.Transform(Orders[customer], Record.FieldNames)),
+Expanded = Table.ExpandRecordColumn(Orders, "customer", Fields)
+```
+
+`List.Union` collects the field names from every record without duplicates. The trade-off is the same as for [Combine Files](/docs/power-query/combine-files-from-folder#when-next-months-file-is-different): steps after this that name columns will still need the names they expect.
+
+---
+
+## Table.ExpandListColumn: One Row per Item
+
+`Table.ExpandListColumn` "splits the list into a row for each value. Values in the other columns are duplicated in each new row created."
+
+```text
+id    total   lines                           id    total   lines
+A-1   100     {"Bolts","Nuts","Washers"}  ->  A-1   100     Bolts
+A-2   50      {"Bolts"}                       A-1   100     Nuts
+                                              A-1   100     Washers
+                                              A-2   50      Bolts
+```
+
+That duplication is the trap shown in the diagram. `total` belongs to the order, but after the expand it sits on every line row. A `SUM(total)` in the model reports 350 for two orders worth 150.
+
+Two ways to avoid it:
+
+- **Split into two tables.** Keep an Orders table at one row per order (with `total`), and build an Order Lines table by expanding `lines` and keeping only `id` and the line columns. Relate them on `id` in the model. This is the [star schema](/docs/modeling/star-schema) way, and it's the right one for most API data.
+- **Aggregate the list instead of expanding it.** If you only need a count or a sum of the items, compute it per row and never expand: `Table.AddColumn(Orders, "Line count", each List.Count([lines]), Int64.Type)`.
+
+When a list holds records, as line items usually do (`[product="Bolts", qty=2]`), expand the list first, then expand the resulting record column. `Table.ExpandListColumn` can also expand a nested **table**, "by treating them as lists of records."
+
+---
+
+## Common Mistakes
+
+### Expanding a List Next to a Number You'll Sum
+
+Any column that belongs to the parent, such as an order total, shipping fee or budget, is repeated on every new row. Split the tables, or leave the list unexpanded.
+
+### Expanding Two Lists in the Same Table
+
+Expand `lines`, then expand `payments` in the same table, and every line is paired with every payment. Three lines and two payments give six rows. Each list belongs in its own table, keyed by the parent `id`.
+
+### Clicking Expand on a Column That Mixes Records and Nulls
+
+An API that omits a field sends `null` for some rows. Check the column for nulls and errors after the expand, and see [Inconsistent Fields Across Records](/docs/power-query/json-document#inconsistent-fields-across-records) for the same issue one level up.
+
+### Using the Default Column Names
+
+Without `newColumnNames`, the new columns are named after the fields, so `name` from a customer record and `name` from a product record would clash. Prefix them (`customer.name`), as the expand dialog does when **Use original column name as prefix** is ticked.
+
+---
+
+## Next Steps
+
+- [Json.Document()](/docs/power-query/json-document): parsing the response and finding the list inside a wrapper object.
+- [Web.Contents()](/docs/power-query/web-contents): calling the API in a way that refreshes in the service.
+- [Merge Queries](/docs/power-query/merge-queries): `Table.ExpandTableColumn` for the nested table a merge produces.
+- [Star Schema](/docs/modeling/star-schema): why orders and order lines are two tables.

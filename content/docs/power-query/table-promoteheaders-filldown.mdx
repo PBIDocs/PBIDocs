@@ -1,0 +1,108 @@
+---
+title: "Table.PromoteHeaders() & Table.FillDown()"
+description: Clean a report-style export in Power Query. Promote the real header row, fill a grouped column down, and why Fill Down does nothing when the blank cells are empty text instead of null.
+---
+
+# Table.PromoteHeaders() & Table.FillDown()
+
+Exports from finance and ERP systems are laid out for printing, not for loading. They have a title above the headers, and a group value such as Region typed once, with blanks under it until the next group. Two functions undo that layout: `Table.PromoteHeaders` makes a row into column names, and `Table.FillDown` copies a value into the empty cells below it.
+
+```powerquery lineNumbers
+Table.PromoteHeaders(table as table, optional options as nullable record) as table
+Table.FillDown(table as table, columns as list) as table
+Table.FillUp(table as table, columns as list) as table
+```
+
+---
+
+## The Whole Cleanup
+
+Step through a typical export. Then tick **Skip the blank → null step** and go to the last step:
+
+<ExportCleanupStepper />
+
+```powerquery lineNumbers
+let
+    Source = Csv.Document(File.Contents("C:\Data\Sales by Region.csv")),
+    Skipped = Table.Skip(Source, 2),
+    Promoted = Table.PromoteHeaders(Skipped, [PromoteAllScalars = true]),
+    Nulls = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"Region"}),
+    Filled = Table.FillDown(Nulls, {"Region"}),
+    Typed = Table.TransformColumnTypes(Filled, {{"Amount", type number}})
+in
+    Typed
+```
+
+The order matters. Skip the title rows first, so the row you promote is the real header row. Fill down before any sort or filter, because Fill Down copies from the row above, and that has to be the row the export put there.
+
+---
+
+## Table.PromoteHeaders: the First Row Becomes Column Names
+
+`Table.PromoteHeaders` promotes "the first row of values as the new column headers." By default, "only text or number values are promoted." Any other value in the first row, such as a date, isn't used, and that column keeps its default name:
+
+```text
+First row:   Column1 = "CustomerID"   Column2 = "Name"   Column3 = #date(1980, 1, 1)
+
+Table.PromoteHeaders(Source)
+Columns:     CustomerID   Name   Column3      <- the date wasn't promoted
+```
+
+With `[PromoteAllScalars = true]`, all scalar values in the first row are promoted, converted to text using the `Culture` option if given, or the current document locale if not. The same date becomes a column named `1/1/1980` under `en-US`. For a value that can't be converted to text, a default column name is used.
+
+**Headers that change break later steps.** After promoting, every later step that names a column depends on the exact header text. If next month's export says `Amount ` with a trailing space, a typed step that names `Amount` fails with [The column 'Amount' of the table wasn't found](/blog/column-of-the-table-wasnt-found-error).
+
+`Table.DemoteHeaders` does the reverse. It moves the column names down into the first row and names the columns `Column1`, `Column2` and so on. It's useful before appending files whose header text differs.
+
+---
+
+## Table.FillDown: Only null Is Empty
+
+`Table.FillDown` propagates the value of a previous cell "to the null-valued cells below" in the columns you list. `Table.FillUp` does the same upward, using the next cell's value.
+
+```text
+Place   Name             Table.FillDown(Source, {"Place"})     Place   Name
+1       Bob                                                    1       Bob
+null    John                                                   1       John
+2       Brad                                                   2       Brad
+3       Mark                                                   3       Mark
+null    Tom                                                    3       Tom
+null    Adam                                                   3       Adam
+```
+
+The catch is the word **null**. A cell that looks blank can hold empty text (`""`), which isn't null, so Fill Down skips it. CSV files give you `""` for every empty field, because [Csv.Document returns every value as text](/docs/power-query/csv-document#every-value-comes-back-as-text). Microsoft's Fill Up walkthrough hits the same thing. Its column "doesn't have null values. Instead it has what appears to be empty cells," and the fix is **Transform > Replace values**, with **Value to find** left blank and **Replace with** set to `null`. That's the `Table.ReplaceValue` step above.
+
+To check which kind of blank a column has, click a blank cell. Power Query shows `null` in italics for a real null, and nothing for empty text.
+
+---
+
+## Common Mistakes
+
+### Promoting Before Skipping the Title Rows
+
+`Table.PromoteHeaders` always uses the first row. If a title line is still on top, the columns are named after the title, such as `Sales by Region`, `Column2`, `Column3`. Skip with [Table.Skip()](/docs/power-query/table-firstn-skip) first.
+
+### Filling Down After a Sort
+
+Fill Down copies from whatever row is above now. Sort first, and the blank rows of East's group can end up under West, and get filled as West. Fill down straight after the source steps, while the rows are still in export order.
+
+### Filling a Column Where Blank Means "None"
+
+Fill Down is right for a group label that the export printed only once. It's wrong for a column that is truly empty for some rows, such as a discount code. There it invents values. Check what a blank means before filling it.
+
+### Leaving the Subtotal Rows In
+
+Report-style exports often have `East Total` rows between groups. After filling down, filter them out, or they double the totals in the model:
+
+```powerquery lineNumbers
+NoTotals = Table.SelectRows(Filled, each not Text.EndsWith([Product] ?? "", " Total"))
+```
+
+---
+
+## Next Steps
+
+- [Table.FirstN() & Table.Skip()](/docs/power-query/table-firstn-skip): dropping title rows by count or by condition.
+- [Table.ReplaceValue()](/docs/power-query/table-replacevalue): the replace step that turns `""` into null.
+- [Csv.Document()](/docs/power-query/csv-document): why CSV blanks are text.
+- [Pivot & Unpivot](/docs/power-query/table-pivot-unpivot): the next fix for a report-style layout with months across the top.
