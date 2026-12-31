@@ -412,3 +412,20 @@ figure.shiki[data-wrap] pre {
 .footer-chart[data-state='armed'] polyline {
   clip-path: inset(-10px 100% -10px 0);
 }
+
+/* Small tablets (home layout): Fumadocs brings the link list back at 40rem, but
+   ours needs about 51rem beside the switch, search and menu button, so the bar
+   ran off the right edge. Until it fits, keep the phone header and give the
+   opened menu its phone layout, with every link in it. */
+@media (width >= 40rem) and (width < 54rem) {
+  #nd-nav ul.max-sm\:hidden {
+    display: none;
+  }
+  #nd-nav .sm\:flex-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #nd-nav .sm\:flex-row > .sm\:hidden {
+    display: inline-flex;
+  }
+}
