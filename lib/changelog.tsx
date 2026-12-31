@@ -8,6 +8,15 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     entries: [
       <>
         New post:{" "}
+        <Link href="/blog/power-query-best-practices">
+          Power Query Best Practices: Microsoft&apos;s 12 Rules
+        </Link>
+        , with the M you probably have and the M to write instead, from the
+        right connector and filtering early to future-proofing and custom
+        functions.
+      </>,
+      <>
+        New post:{" "}
         <Link href="/blog/dax-best-practices">
           DAX Best Practices: Microsoft&apos;s 8 Rules
         </Link>

@@ -1,0 +1,97 @@
+---
+title: "Power Query Best Practices: Microsoft's 12 Rules, With Before and After"
+description: "Microsoft's Power Query best practices: the right connector, filter early, expensive steps last, a subset while developing, correct types, profiling, naming, modules, groups, future-proofing, parameters and functions. Each with the M you probably have and the M to write instead."
+date: "2026-12-31"
+tags: ["Power Query", "Cheat Sheet"]
+card:
+  label: "Checklist"
+  text: "Twelve rules from Microsoft's Power Query guidance, each with the query you probably have now and the one to replace it with."
+faq:
+  - question: "What are the Power Query best practices?"
+    answer: "Microsoft's list: choose the purpose-built connector, filter data early, do expensive operations such as sorts last, use a data subset while developing, set correct data types, profile your data, document steps and queries with meaningful names, split large queries into referenced modules, organize queries into groups, future-proof queries against source changes, use parameters for reused values, and create reusable custom functions."
+  - question: "Why should I filter early in Power Query?"
+    answer: "Filtering early reduces the number of rows that later steps process. With a connector that supports query folding, Power Query can push the filter back to the data source, so the rows are never transferred at all."
+  - question: "Why is my Power Query preview slow?"
+    answer: "Often because an expensive step such as a sort comes early. A sort has to read all the rows before it can return any, while filters work in a streaming way. Microsoft recommends doing streaming operations first and expensive ones last."
+  - question: "How do I make a Power Query query not break when the source changes?"
+    answer: "Use transformations that tolerate change: Choose columns to keep only the columns you need instead of removing named ones, Remove bottom rows to drop a fixed footer, Unpivot only selected columns when the column count varies, and remove rows that fail a type conversion."
+---
+
+Microsoft keeps one [Power Query best practices](https://learn.microsoft.com/en-us/power-query/best-practices) page, the Power Query version of its [DAX best practices](/blog/dax-best-practices). It has twelve rules. Some make refresh faster, some make the editor faster while you work, and some are about the next person who opens the query, which is often you in six months.
+
+Pick a rule and flip between **Before** and **After**:
+
+<PowerQueryBestPractices />
+
+---
+
+## Speed: Rules 1–4
+
+These four decide how much data moves, and when.
+
+**Use the purpose-built connector.** `Sql.Database` for SQL Server, not a generic ODBC data source pointing at the same server. Microsoft: "Choose the purpose-built connector for your data source when one is available."
+
+**Filter early.** "Filter data as early as possible to reduce the number of rows that Power Query processes in later transformations." With a source that supports [query folding](/docs/power-query/query-folding), "Power Query can push filters back to the data source," so the excluded rows never leave the database. Type-specific filters like **In the previous** give a filter that moves with the calendar, such as the last 3 months.
+
+**Do expensive operations last.** This one is about the editor. A sort "must first read *all* the rows" before it can show any, because the first sorted rows might be at the end of the source. Filters work "in a 'streaming' fashion" and only read enough to fill the preview. Put the sort after the filters and each new step previews faster.
+
+**Develop against a subset.** Add **Keep First Rows** while you build the query, and remove it before you finish. Forget to remove it and the model loads 1,000 rows, which is easy to miss because the report still works.
+
+---
+
+## Correctness: Rules 5, 6 and 10
+
+**Set the data types.** Types make "type-specific transformations and filters available": date filters for a date column, number filters for a number. Databases bring their types with them; for TXT and CSV files "it's important that you set the correct data types," because a [CSV gives you text](/docs/power-query/csv-document#every-value-comes-back-as-text). Pass a culture when the file's dates or decimals don't match your locale; see [Table.TransformColumnTypes()](/docs/power-query/table-transformcolumntypes).
+
+**Profile before you transform.** Turn on **Column quality**, **Column distribution** and **Column profile** in the View tab. They profile only the first 1,000 rows by default, so [switch to the entire data set](/docs/power-query/editor#column-profiling-is-based-on-1000-rows) before you trust a column that shows 100% valid.
+
+**Future-proof the query.** "Design queries to handle expected changes in the source data so future refreshes continue to succeed." Microsoft pairs each kind of change with a transformation:
+
+| When the source... | Use |
+|---|---|
+| Has more or fewer rows, with a fixed number of footer rows | **Remove bottom rows** |
+| Adds or drops columns you don't need | **Choose columns** |
+| Changes its column count, but only some columns are unpivoted | **Unpivot only selected columns** |
+| Has values that fail a type conversion | Remove the rows that contain errors |
+
+The common thread: name what you keep, not what you throw away. `Table.RemoveColumns(Source, {"Notes"})` fails when `Notes` disappears; `Table.SelectColumns` with the columns you need doesn't care what else arrives. More on the missing-column options in [Table.SelectColumns()](/docs/power-query/table-selectcolumns).
+
+---
+
+## Maintenance: Rules 7–9, 11 and 12
+
+**Name things.** `#"Changed Type1"` and `#"Filtered Rows2"` say what the editor did, not why. Rename steps to say what they're for, and add a description in the step's **Properties**.
+
+**Split big queries.** "Split a large Power Query query into smaller referenced queries." Right-click a step and choose **Extract Previous** to move everything above it into its own query. A cleaned staging query that several queries reference is the pattern from [Reference vs Duplicate](/docs/power-query/reference-vs-duplicate).
+
+**Group queries.** Folders in the Queries pane, such as Parameters, Staging, Functions and Model. Groups can be nested, and queries dragged between them.
+
+**Use parameters** for anything typed into more than one query: a server name, a folder path, a start date. Change it once in **Manage Parameters**, and every query that uses it follows. [Deployment rules](/docs/power-bi-service/deployment-pipelines#deployment-rules) can override a parameter's value per stage, so the same query points at a test server in Test and the production server in Production.
+
+**Write a function** when the same steps apply to several queries or values. Right-click a query and choose **Create Function**, or write one; see [Custom Functions](/docs/power-query/custom-functions). It's also how [Combine Files](/docs/power-query/combine-files-from-folder) applies one file's cleanup to every file in a folder.
+
+---
+
+## The Checklist
+
+1. Purpose-built connector, not generic ODBC.
+2. Filters near the top, before added columns.
+3. Sorts and other full-table steps at the end.
+4. Keep First Rows while building, removed before publishing.
+5. A type for every column, with a culture for CSV dates and decimals.
+6. Column profiling on, based on the entire data set.
+7. Steps and queries named for what they do.
+8. Long queries split into referenced queries.
+9. Queries in groups.
+10. Choose columns, remove bottom rows, and the other future-proof steps.
+11. Parameters for values used in more than one place.
+12. Custom functions for repeated steps.
+
+---
+
+## Next Steps
+
+- [Query Folding](/docs/power-query/query-folding): why rule 2 matters most against a database.
+- [DAX Best Practices](/blog/dax-best-practices): Microsoft's eight rules for measures.
+- [Power Query Custom Column vs DAX Calculated Column](/blog/power-query-custom-column-vs-dax-calculated-column): where a new column should go.
+- [M Function Reference](/m-functions): every M function PBIDocs covers.

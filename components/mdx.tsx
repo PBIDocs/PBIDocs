@@ -137,6 +137,7 @@ import { RecordFieldPlayground } from './record-field-playground';
 import { LookupChooser } from './lookup-chooser';
 import { ColumnPlacementChooser } from './column-placement-chooser';
 import { DaxBestPractices } from './dax-best-practices';
+import { PowerQueryBestPractices } from './power-query-best-practices';
 import { CalculationGroupDiagram } from './calculation-group-diagram';
 import { DrillthroughDiagram } from './drillthrough-diagram';
 import { TooltipPageDiagram } from './tooltip-page-diagram';
@@ -293,6 +294,7 @@ export function getMDXComponents(components?: MDXComponents) {
     LookupChooser,
     ColumnPlacementChooser,
     DaxBestPractices,
+    PowerQueryBestPractices,
     CalculationGroupDiagram,
     DrillthroughDiagram,
     TooltipPageDiagram,
