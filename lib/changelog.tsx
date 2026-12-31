@@ -4,6 +4,16 @@ import type { ReactNode } from 'react';
 
 export const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: '2026-12-31',
+    entries: [
+      <>
+        New post: <Link href="/blog/lookupvalue-vs-related">LOOKUPVALUE vs RELATED: Which One to Use</Link>. Answer two
+        questions (where the formula is, and whether there&apos;s a relationship) and get the function, the reason and the
+        DAX, including the cases where neither is the answer.
+      </>,
+    ],
+  },
+  {
     date: '2026-12-29',
     entries: [
       <>

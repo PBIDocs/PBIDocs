@@ -1,0 +1,149 @@
+---
+title: "LOOKUPVALUE vs RELATED in DAX: Which One to Use"
+description: "RELATED follows a relationship you already have; LOOKUPVALUE searches a table with no relationship at all. Here's which to use in a calculated column, in an iterator and in a measure, with a two-question picker, and the cases where neither is the answer."
+date: "2026-12-31"
+tags: ["DAX", "Data Modeling"]
+card:
+  label: "Decision"
+  text: "Two functions both fetch a value from another table. One needs a relationship and one doesn't, and that changes which you should reach for."
+faq:
+  - question: "What is the difference between LOOKUPVALUE and RELATED in DAX?"
+    answer: "RELATED follows an existing many-to-one relationship from the current row to the table on the one side, and needs a row context. LOOKUPVALUE searches a table for the row whose columns match the values you give it, and doesn't need a relationship. It can match on several columns and return a default when nothing matches."
+  - question: "Is RELATED faster than LOOKUPVALUE?"
+    answer: "Microsoft's LOOKUPVALUE reference says that if a relationship exists between the tables, in most cases using RELATED instead of LOOKUPVALUE is more efficient and gives better performance."
+  - question: "Can I use RELATED in a measure?"
+    answer: "Only inside an iterator such as SUMX or FILTER, which gives it a current row. A measure on its own has no current row. It usually doesn't need a lookup at all, because filters already flow across the relationship."
+  - question: "When should I use LOOKUPVALUE?"
+    answer: "When there's no relationship and there can't be a regular one: the match is on several columns, the relationship would be many-to-many, or you need a value through an inactive relationship in a calculated column. Also in a measure that looks up the one value a user selected."
+---
+
+Both functions fetch a value from another table. Writing a price into each sale row, or a currency rate, or a target for the selected product, you can usually get there with either. They aren't interchangeable, though, and picking the wrong one costs you either speed or a model that's harder to use.
+
+The short version:
+
+- **RELATED** follows a relationship you already have, from the current row to the "one" side.
+- **LOOKUPVALUE** searches a table for the row that matches, with no relationship at all.
+
+```dax lineNumbers
+Price = RELATED ( 'Product'[Price] )
+
+Price =
+LOOKUPVALUE ( PriceList[Price], PriceList[ProductKey], Sales[ProductKey] )
+```
+
+---
+
+## Pick One in Two Questions
+
+<LookupChooser />
+
+The rest of this post is the reasoning behind each answer.
+
+---
+
+## When There's a Relationship, Use RELATED
+
+RELATED "follows an existing many-to-one relationship" and "requires that a relationship exists between the current table and the table with related information." When that relationship is there, Microsoft's own LOOKUPVALUE reference says to prefer RELATED:
+
+> If a relationship exists between the table that contains the result column and tables that contain the search columns, in most cases, using the RELATED function instead of LOOKUPVALUE is more efficient and gives better performance.
+
+If there's no relationship but there **could** be one (one key column, unique on the lookup side), the better fix isn't LOOKUPVALUE. Create the relationship. A LOOKUPVALUE column helps one formula; a relationship helps every visual, slicer and measure that touches both tables. See [Relationships](/docs/modeling/relationships).
+
+---
+
+## RELATED Needs a Row
+
+RELATED "needs a row context," so it works in two places: a calculated column, and inside an iterator.
+
+```dax lineNumbers
+-- Calculated column on Sales: one price per sale row
+Price = RELATED ( 'Product'[Price] )
+
+-- Measure: SUMX gives RELATED a current row
+Revenue =
+SUMX ( Sales, Sales[Qty] * RELATED ( 'Product'[Price] ) )
+```
+
+A measure without an iterator has no current row, so `RELATED` on its own in a measure fails. It usually isn't needed there. If a card should show the target for the product picked in a slicer, and `Targets` is related to `Product`, the slicer already filters `Targets`:
+
+```dax lineNumbers
+Target = SUM ( Targets[Target] )
+```
+
+That's often the fix when a lookup in a measure feels hard: the relationship already does the lookup. More on why: [RELATED vs RELATEDTABLE](/docs/dax/related) and [row context](/docs/dax/row-context).
+
+---
+
+## When LOOKUPVALUE Is the Right Tool
+
+LOOKUPVALUE earns its place when a regular relationship can't do the job:
+
+**The match is on several columns.** An exchange rate depends on currency **and** month. A relationship uses one column per side; LOOKUPVALUE takes as many pairs as you need:
+
+```dax lineNumbers
+Rate =
+LOOKUPVALUE (
+    FxRates[Rate],
+    FxRates[Currency], Sales[Currency],
+    FxRates[Month], Sales[Month],
+    1
+)
+```
+
+The last argument, `1`, is `alternateResult`: what to return when no row matches, instead of BLANK. It also replaces the error you'd otherwise get when several rows match with different values. Microsoft calls `alternateResult` "the most reliable and highest-performing way to handle the error." Without it, that error is [A table of multiple values was supplied where a single value was expected](/blog/table-of-multiple-values-supplied-error).
+
+**The relationship would be limited.** "The RELATED DAX function can't be used to retrieve the 'one' side column values" across a [limited relationship](/docs/modeling/many-to-many): a many-to-many one, or one between source groups in a [composite model](/docs/modeling/composite-models).
+
+**The relationship is inactive.** RELATED follows the active relationship. A calculated column that needs the month of the ship date, when the active relationship is on order date, can match on the other key directly:
+
+```dax lineNumbers
+Ship Month =
+LOOKUPVALUE ( 'Date'[Month], 'Date'[Date], Sales[ShipDate] )
+```
+
+In a measure, the usual answer is `CALCULATE` with [USERELATIONSHIP](/docs/dax/userelationship) instead.
+
+**A measure looking up the user's selection**, from a table with no relationship:
+
+```dax lineNumbers
+Target =
+LOOKUPVALUE (
+    Targets[Target],
+    Targets[Product], SELECTEDVALUE ( 'Product'[Product] )
+)
+```
+
+With several products selected, `SELECTEDVALUE` returns blank and so does this. [TREATAS](/docs/dax/treatas) "applies the result of a table expression as filters to columns from an unrelated table," which handles a multi-select. For example, `CALCULATE ( SUM ( Targets[Target] ), TREATAS ( VALUES ( 'Product'[Product] ), Targets[Product] ) )`.
+
+---
+
+## Two Things to Watch With LOOKUPVALUE
+
+**DirectQuery.** LOOKUPVALUE "is not supported for use in DirectQuery mode when used in calculated columns or row-level security (RLS) rules." If the model might move to DirectQuery, don't build on it in those places.
+
+**It can be slow against a big table.** In a calculated column it runs once per row. Looking up a small price list is fine; looking up a large fact table from another large table is where calculated columns get slow. Often the better place for a static attribute is Power Query: a [merge](/docs/power-query/merge-queries) adds the column before it loads, and the model just stores it.
+
+**RELATED has its own quirk.** It "examines all values in the specified table regardless of any filters that may have been applied." That's what you want in a row-by-row lookup, but it means a slicer on `Product` doesn't change what RELATED returns for a row.
+
+---
+
+## Side by Side
+
+| | RELATED | LOOKUPVALUE |
+|---|---|---|
+| Needs a relationship | Yes, many-to-one, active | No |
+| Needs a row context | Yes: calculated column or iterator | No |
+| Match on several columns | One relationship, one key | Any number of column pairs |
+| No match | BLANK | BLANK, or `alternateResult` |
+| Several matches | Can't happen: the one side is unique | Error, unless they agree or `alternateResult` is set |
+| Across a limited relationship | No | Doesn't use relationships |
+| Performance with a relationship | Microsoft: "in most cases" more efficient | Searches the table |
+
+---
+
+## Next Steps
+
+- [LOOKUPVALUE()](/docs/dax/lookupvalue): no match, several matches, and finding keys that don't match.
+- [RELATED() & RELATEDTABLE()](/docs/dax/related): the one-side value and the many-side rows.
+- [Relationships](/docs/modeling/relationships): creating the relationship that makes RELATED possible.
+- [The DAX Function Reference](/dax-functions): every DAX function PBIDocs covers.

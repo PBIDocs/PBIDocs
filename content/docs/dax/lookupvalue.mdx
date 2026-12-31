@@ -120,7 +120,7 @@ Case isn't the problem: DAX compares text without regard to case, so `"abc"` mat
 | `RELATED()` | Yes | Pulling a value across an existing, modeled relationship |
 | `LOOKUPVALUE()` | No | Pulling a value from a table intentionally left unrelated, or matched on columns a relationship can't represent |
 
-If a relationship already exists and could be used, `RELATED()` is simpler and typically performs better — reach for `LOOKUPVALUE()` specifically when there's no relationship to rely on.
+If a relationship already exists and could be used, `RELATED()` is simpler and typically performs better — reach for `LOOKUPVALUE()` specifically when there's no relationship to rely on. For which one to use in a calculated column, an iterator or a measure, see [LOOKUPVALUE vs RELATED: Which One to Use](/blog/lookupvalue-vs-related).
 
 ---
 
