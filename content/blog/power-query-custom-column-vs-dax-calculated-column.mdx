@@ -1,0 +1,112 @@
+---
+title: "Power Query Custom Column vs DAX Calculated Column: Where Should It Go?"
+description: "Microsoft's guidance is to add columns in Power Query whenever possible: DAX calculated columns typically compress less well and can extend refresh. Here's when DAX is still the right place, with a pick-a-column chooser."
+date: "2026-12-31"
+tags: ["Power Query", "DAX", "Data Modeling"]
+card:
+  label: "Decision"
+  text: "The same column can be added in Power Query or with DAX. One is usually the better place, and Microsoft says which."
+faq:
+  - question: "Should I create a column in Power Query or as a DAX calculated column?"
+    answer: "In Power Query whenever possible. Microsoft's data reduction guidance says DAX calculated columns typically achieve less efficient compression and are built after all Power Query tables load, which can extend refresh. Use a DAX calculated column when the formula evaluates a measure or needs modelling functionality only DAX has."
+  - question: "Are calculated columns slower than Power Query columns?"
+    answer: "They're computed at refresh and stored, like Power Query columns, so they don't slow down queries in Import mode. But Microsoft says their data structures typically compress less efficiently, and they're built only once all Power Query tables are loaded, which can result in extended refresh times."
+  - question: "When do I need a DAX calculated column?"
+    answer: "When the formula involves evaluating measures, such as a customer segment based on total sales, or requires modelling functionality only supported in DAX, such as PATH for parent-child hierarchies."
+  - question: "Is a calculated column the same as a measure?"
+    answer: "No. A calculated column stores one value per row at refresh, for use in slicers, rows and axes. A measure is computed at query time for whatever filters apply, for use in values and totals."
+---
+
+You need a new column: a line total, a size band, a customer segment. Power BI gives you two places to add it, **Add Column > Custom Column** in Power Query, or **New column** in DAX. Both end up as a column in the table, and for many formulas both work.
+
+Microsoft's guidance picks one:
+
+> Whenever possible, preference creating custom columns in Power Query.
+
+That's from the [data reduction guidance for Import models](https://learn.microsoft.com/en-us/power-bi/guidance/import-modeling-data-reduction#preference-for-custom-columns). The exceptions are specific, and they're where DAX is genuinely the right place.
+
+---
+
+## Pick a Column
+
+<ColumnPlacementChooser />
+
+---
+
+## Why Power Query by Default
+
+Microsoft gives two reasons for the preference:
+
+- **Compression.** VertiPaq stores DAX calculated columns "just like regular Power Query-sourced columns," but "the internal data structures are stored slightly differently, and typically achieve less efficient compression." A bigger model is more to load, scan and refresh.
+- **Refresh.** Calculated columns' "data structures are built once all Power Query tables are loaded, which can result in extended data refresh times."
+
+Neither reason is about query speed. In Import mode a calculated column is materialized, its values "derived at refresh time," so a visual reads it like any other column.
+
+**Further upstream is better still.** When the source is a database, the same calculation "can be defined in the SQL statement," or stored as a column in the source. Then Power Query just loads it, and other reports using that source get it too. See [Sql.Database()](/docs/power-query/sql-database).
+
+---
+
+## When DAX Is the Right Place
+
+Microsoft names two cases: "when the formula involves evaluating measures, or it requires specific modeling functionality only supported in DAX functions."
+
+**The formula evaluates a measure.** A segment based on each customer's total sales:
+
+```dax lineNumbers
+Segment = IF ( [Total Sales] >= 50000, "Key", "Standard" )
+```
+
+Power Query runs before the model exists, so it has no measures to call. In a calculated column, the measure is evaluated for each customer row through [context transition](/docs/dax/row-context#context-transition).
+
+**It needs DAX-only functionality.** [PATH](/docs/dax-patterns/parent-child-hierarchies) for an org chart, or a rank by a measure with [RANKX](/docs/dax/rankx):
+
+```dax lineNumbers
+Path = PATH ( Employee[EmployeeID], Employee[ManagerID] )
+```
+
+A calculated column also works on "data you've already loaded into the model," so it can use relationships with [RELATED](/docs/dax/related). That's convenient, but on its own it isn't a reason to choose DAX: a Power Query [merge](/docs/power-query/merge-queries) can bring the same value in. And often neither is needed, because the relationship already lets `Customer[Region]` filter the sales.
+
+---
+
+## Check It's Not a Measure
+
+Before adding a column at all, check whether it should be a column. A column stores one value per row, fixed at refresh, for slicers, rows, axes and legends. Something that should change with the filters, such as a total, a percentage or a year-to-date, is a [measure](/docs/dax/measures), and building it as a column gives numbers that don't respond to slicers. See [Measures vs Calculated Columns](/docs/dax/calculated-columns#measures-vs-calculated-columns).
+
+---
+
+## Side by Side
+
+| | Power Query custom column | DAX calculated column |
+|---|---|---|
+| Written in | M | DAX |
+| Computed | Before load, during refresh | After all Power Query tables load |
+| Compression | Like any loaded column | "typically" less efficient |
+| Can use measures | No | Yes |
+| Can use relationships | No; merge the table instead | Yes, with RELATED |
+| DAX-only functions (PATH, RANKX) | No | Yes |
+| Microsoft's default | "Whenever possible" | When the formula needs the model |
+
+---
+
+## Common Mistakes
+
+### Adding Every Column in DAX Because It's Familiar
+
+DAX feels natural if you write measures all day, so every helper column ends up as a calculated column. Move the ones that only use their own row into Power Query: it's usually a direct translation, `Sales[Qty] * Sales[Price]` to `each [Qty] * [Price]`.
+
+### Moving a Measure-Based Column Into Power Query
+
+A segment or rank that depends on a measure can't move. If you rebuild it in Power Query with a [Group By](/docs/power-query/table-group) and merge, it works, but it's a second definition of "total sales" to keep in step with the measure.
+
+### Forgetting the Column Type in Power Query
+
+`Table.AddColumn` without a type gives a column of type **any**, and a later step that needs a number or a date may need a Changed Type step anyway. Pass the type as the last argument, such as `type number`. See [Table.AddColumn()](/docs/power-query/table-addcolumn#the-optional-column-type).
+
+---
+
+## Next Steps
+
+- [Calculated Columns](/docs/dax/calculated-columns): how they evaluate, and when not to use them.
+- [Table.AddColumn()](/docs/power-query/table-addcolumn): the Power Query side.
+- [Model Size](/docs/modeling/model-size): finding which columns take the space.
+- [LOOKUPVALUE vs RELATED](/blog/lookupvalue-vs-related): the other "which one" question for columns.

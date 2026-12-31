@@ -135,6 +135,7 @@ import { ExpandJsonDiagram } from './expand-json-diagram';
 import { ListSumNullsDiagram } from './list-sum-nulls-diagram';
 import { RecordFieldPlayground } from './record-field-playground';
 import { LookupChooser } from './lookup-chooser';
+import { ColumnPlacementChooser } from './column-placement-chooser';
 import { CalculationGroupDiagram } from './calculation-group-diagram';
 import { DrillthroughDiagram } from './drillthrough-diagram';
 import { TooltipPageDiagram } from './tooltip-page-diagram';
@@ -289,6 +290,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ListSumNullsDiagram,
     RecordFieldPlayground,
     LookupChooser,
+    ColumnPlacementChooser,
     CalculationGroupDiagram,
     DrillthroughDiagram,
     TooltipPageDiagram,
