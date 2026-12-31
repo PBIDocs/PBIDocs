@@ -5,6 +5,7 @@ interface D1Result {
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   run(): Promise<D1Result>;
+  first<T = unknown>(): Promise<T | null>;
 }
 
 interface D1Database {
@@ -13,11 +14,31 @@ interface D1Database {
 
 interface Env {
   DB: D1Database;
+  // Service binding to the pbidocs-notify Worker (workers/notify), which emails the site owner.
+  NOTIFY?: { fetch(input: string, init?: RequestInit): Promise<Response> };
 }
 
 interface RequestContext {
   request: Request;
   env: Env;
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+async function notifyNewSubscriber(env: Env, email: string): Promise<void> {
+  if (!env.NOTIFY) return;
+  try {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM subscribers").first<{ n: number }>();
+    await env.NOTIFY.fetch("https://notify/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        subject: `New PBIDocs subscriber (${row?.n ?? "?"} total)`,
+        text: `${email} signed up for PBIDocs updates.\n\nTotal subscribers: ${row?.n ?? "unknown"}`,
+      }),
+    });
+  } catch {
+    // An alert failure must never break the signup.
+  }
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,7 +50,7 @@ function json(body: unknown, status: number): Response {
   });
 }
 
-export async function onRequestPost({ request, env }: RequestContext): Promise<Response> {
+export async function onRequestPost({ request, env, waitUntil }: RequestContext): Promise<Response> {
   let email: unknown;
   try {
     const body = (await request.json()) as { email?: unknown };
@@ -49,6 +70,7 @@ export async function onRequestPost({ request, env }: RequestContext): Promise<R
 
   try {
     await env.DB.prepare('INSERT INTO subscribers (email) VALUES (?)').bind(normalized).run();
+    waitUntil(notifyNewSubscriber(env, normalized));
   } catch (err) {
     const message = err instanceof Error ? err.message : '';
     if (!message.toUpperCase().includes('UNIQUE')) {
