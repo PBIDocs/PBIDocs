@@ -1,0 +1,127 @@
+---
+title: "RAND & RANDBETWEEN: Random Numbers in DAX"
+description: How the DAX RAND and RANDBETWEEN functions work, how to scale RAND to any range, and why a random measure changes on every click while a random calculated column only changes at refresh.
+---
+
+# RAND & RANDBETWEEN: Random Numbers in DAX
+
+`RAND` returns a random decimal between 0 and 1. `RANDBETWEEN` returns a random whole number between two numbers you give it. Both are easy to call. The part that trips people up is *when* the number gets drawn again, and that depends on whether the formula lives in a calculated column or a measure.
+
+```dax lineNumbers
+RAND ()
+RANDBETWEEN ( <bottom>, <top> )
+```
+
+<DaxExample
+  name="Roll"
+  kind="Calculated column"
+  formula={"RANDBETWEEN(1, 6)"}
+  highlights={[{ text: '1', badge: '1' }, { text: '6', badge: '2' }]}
+  title="The Tasks table (your rolls will differ)"
+  columns={['Task', 'Roll']}
+  rows={[['Design', 4], ['Build', 2], ['Test', 6], ['Deploy', 3]]}
+  inputCols={[0]}
+  resultCol={1}
+  marks={[{ row: 2, col: 1, badge: '✓' }]}
+  notes={[
+    { badge: '1', label: 'bottom', text: 'The smallest whole number RANDBETWEEN will return.' },
+    { badge: '2', label: 'top', text: 'The largest whole number it will return.' },
+    { badge: '✓', label: 'result', text: 'Each row gets its own roll, drawn at refresh and stored with the table.' },
+  ]}
+/>
+
+---
+
+## RAND: A Decimal From 0 to 1
+
+```dax lineNumbers
+Random Value = RAND ()
+```
+
+`RAND` takes no arguments and returns a decimal number. Microsoft documents the range as greater than or equal to 0 and less than 1, evenly distributed, and adds that RAND won't return exactly zero, so it's safe to divide by. It never returns 1.
+
+To get a random number in another range, scale it:
+
+```dax lineNumbers
+-- A decimal between a and b
+Random Between = RAND () * ( b - a ) + a
+
+-- A whole number from 0 to 99
+Random Whole = INT ( RAND () * 100 )
+```
+
+These are the patterns Microsoft gives on the RAND page. Use `RAND` when you need a decimal, such as a probability to feed into an inverse distribution function like `BETA.INV` or `NORM.INV`.
+
+---
+
+## RANDBETWEEN: A Whole Number in a Range
+
+```dax lineNumbers
+Roll = RANDBETWEEN ( 1, 6 )
+```
+
+`RANDBETWEEN` returns a whole number. Microsoft describes `bottom` as the smallest integer the function will return and `top` as the largest, so `RANDBETWEEN(1, 6)` behaves like a die. Use it when you need an integer, such as a random ID, a test quantity, or a dice roll. Use `RAND` with scaling when you need decimals.
+
+---
+
+## When the Number Is Drawn Again
+
+<RandRecalcDiagram />
+
+The same formula behaves very differently in two places:
+
+- **Calculated column.** The value is computed when the column is calculated and stored in the model. Microsoft's RAND page notes that running a query or filtering usually won't recalculate these functions. The column gets new values when the whole column is recalculated, which happens on a data refresh.
+- **Measure.** Microsoft states that RAND is always recalculated when it's used in a measure. Every query runs the measure again, so a slicer click or opening the page draws new numbers. Two visuals on the same page send separate queries, so they each draw their own number and won't agree.
+
+If you want one fixed set of random values that every visual reads, put the random draw in a calculated column or a [calculated table](/docs/dax/calculated-tables), not in a measure.
+
+---
+
+## Practical Uses
+
+### Test Data
+
+```dax lineNumbers
+Test Quantity = RANDBETWEEN ( 1, 50 )
+```
+
+A calculated column of random quantities is a quick way to fill a prototype table with plausible numbers while you build visuals. Delete it before the model goes to real users.
+
+### A Random Sample of Rows
+
+```dax lineNumbers
+Sample Customers =
+TOPN ( 10, Customers, RAND () )
+```
+
+As a calculated table, this keeps 10 customers chosen at random each time the table is calculated. `RAND()` is evaluated once per customer row, and [TOPN](/docs/dax/topn) keeps the 10 highest draws.
+
+### Simulation
+
+A calculated table built with [GENERATESERIES](/docs/dax/generateseries) and `RAND()` can draw thousands of random outcomes at refresh. The [Monte Carlo schedule risk tutorial](/tutorials/build-a-schedule-risk-monte-carlo-dashboard) uses this to turn task estimates into a finish-date distribution, all in DAX.
+
+---
+
+## Common Mistakes
+
+### Putting RAND in a Measure and Expecting a Stable Number
+
+The number changes on every interaction, and two visuals show different values. If the random value is meant to be a fixed input to other calculations, draw it in a calculated column or table instead.
+
+### Expecting a Calculated Column to Roll Again When You Filter
+
+Filtering doesn't recalculate a stored column. The values change only when the column is recalculated, such as at the next refresh.
+
+### Using RANDBETWEEN in DirectQuery Calculated Columns or RLS
+
+Microsoft's RANDBETWEEN page states that the function is not supported in DirectQuery mode when it's used in calculated columns or row-level security rules.
+
+---
+
+## Next Steps
+
+- [Calculated Columns](/docs/dax/calculated-columns)
+- [Measures](/docs/dax/measures)
+- [TODAY() & NOW()](/docs/dax/today-now), the same column-vs-measure timing for dates
+- [Build a Schedule Risk Monte Carlo Dashboard](/tutorials/build-a-schedule-risk-monte-carlo-dashboard)
+- [DAX Function Reference](/docs/dax/functions)

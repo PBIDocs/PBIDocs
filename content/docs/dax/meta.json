@@ -57,6 +57,7 @@
     "substitute-replace",
     "round",
     "mod-abs-power-sqrt",
+    "rand-randbetween",
     "blank-vs-zero",
     "trim-upper-lower",
     "datediff",

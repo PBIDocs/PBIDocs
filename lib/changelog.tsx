@@ -7,6 +7,13 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: "2026-12-31",
     entries: [
       <>
+        New page:{" "}
+        <Link href="/docs/dax/rand-randbetween">RAND &amp; RANDBETWEEN</Link>.
+        Click a slicer, open the page or refresh, and see which random values
+        get drawn again: a measure on every query, a calculated column only at
+        refresh.
+      </>,
+      <>
         New post:{" "}
         <Link href="/blog/power-query-best-practices">
           Power Query Best Practices: Microsoft&apos;s 12 Rules

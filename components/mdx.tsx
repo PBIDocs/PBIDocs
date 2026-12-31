@@ -33,6 +33,7 @@ import { CalendarAutoPlayground } from './calendarauto-playground';
 import { DateAddParallelPeriodPlayground } from './dateadd-parallelperiod-playground';
 import { UnionPlayground } from './union-playground';
 import { TodayNowPlayground } from './today-now-playground';
+import { RandRecalcDiagram } from './rand-recalc-diagram';
 import { KeepFiltersPlayground } from './keepfilters-playground';
 import { ValuesDistinctPlayground } from './values-distinct-playground';
 import { AddColumnsSelectColumnsPlayground } from './addcolumns-selectcolumns-playground';
@@ -190,6 +191,7 @@ export function getMDXComponents(components?: MDXComponents) {
     DateAddParallelPeriodPlayground,
     UnionPlayground,
     TodayNowPlayground,
+    RandRecalcDiagram,
     KeepFiltersPlayground,
     ValuesDistinctPlayground,
     AddColumnsSelectColumnsPlayground,

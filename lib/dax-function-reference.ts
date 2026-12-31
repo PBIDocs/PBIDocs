@@ -214,6 +214,8 @@ export const DAX_FUNCTIONS: DaxFunction[] = [
   { name: 'INT', category: 'Math', syntax: 'INT(Number)', description: 'Rounds down to a whole number: -12.5 becomes -13.', href: `${D}/round#all-six-side-by-side` },
   { name: 'TRUNC', category: 'Math', syntax: 'TRUNC(Number, [NumDigits])', description: 'Drops the decimals: -12.5 becomes -12.', href: `${D}/round#all-six-side-by-side` },
 
+  { name: 'RAND', category: 'Math', syntax: 'RAND()', description: 'A random decimal from 0 to 1. Stored at refresh in a column, redrawn on every query in a measure.', href: `${D}/rand-randbetween#rand-a-decimal-from-0-to-1` },
+  { name: 'RANDBETWEEN', category: 'Math', syntax: 'RANDBETWEEN(Bottom, Top)', description: 'A random whole number from Bottom to Top, such as a dice roll or test quantity.', href: `${D}/rand-randbetween#randbetween-a-whole-number-in-a-range` },
   { name: 'MOD', category: 'Math', syntax: 'MOD(Number, Divisor)', description: 'The remainder after dividing, with the sign of the divisor. Every Nth row, minutes to hours.', href: `${D}/mod-abs-power-sqrt#mod-the-remainder` },
   { name: 'ABS', category: 'Math', syntax: 'ABS(Number)', description: 'A number without its sign, for forecast error and absolute variance.', href: `${D}/mod-abs-power-sqrt#abs-size-of-the-miss-not-the-direction` },
   { name: 'POWER', category: 'Math', syntax: 'POWER(Number, Power)', description: 'Raises a number to a power, same as ^. Used for compound growth (CAGR).', href: `${D}/mod-abs-power-sqrt#power-growth-rates-and-compounding` },
