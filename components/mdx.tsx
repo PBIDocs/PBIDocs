@@ -152,6 +152,7 @@ import { RlsMatrixAnatomyDiagram } from './rls-matrix-anatomy-diagram';
 import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
 import { FieldParametersAnatomyDiagram } from './field-parameters-anatomy-diagram';
+import { WhatIfPlayground } from './what-if-playground';
 import { AwsCostsCta } from './aws-costs-cta';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -310,6 +311,7 @@ export function getMDXComponents(components?: MDXComponents) {
     VariablesAnatomyDiagram,
     DateTableAnatomyDiagram,
     FieldParametersAnatomyDiagram,
+    WhatIfPlayground,
     ...components,
   } satisfies MDXComponents;
 }

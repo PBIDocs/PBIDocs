@@ -8,6 +8,12 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     entries: [
       <>
         New page:{" "}
+        <Link href="/docs/visuals/what-if-parameters">What-If Parameters</Link>.
+        Move a discount slicer and watch the measure recalculate, see what the
+        Numeric range dialog adds to the model, and the 1,000-value limit.
+      </>,
+      <>
+        New page:{" "}
         <Link href="/docs/dax/rand-randbetween">RAND &amp; RANDBETWEEN</Link>.
         Click a slicer, open the page or refresh, and see which random values
         get drawn again: a measure on every query, a calculated column only at

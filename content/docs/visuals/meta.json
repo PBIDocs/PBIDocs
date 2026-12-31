@@ -6,6 +6,7 @@
     "tables",
     "slicers",
     "field-parameters",
+    "what-if-parameters",
     "bookmarks",
     "drillthrough",
     "tooltips",

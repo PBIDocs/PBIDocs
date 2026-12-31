@@ -1,0 +1,116 @@
+---
+title: "What-If Parameters (Numeric Range)"
+description: How to create a Power BI what-if parameter with Modeling > New parameter > Numeric range, what it adds to the model, how to use its value in a measure, and the limits to know, such as the 1,000-value cap.
+---
+
+# What-If Parameters (Numeric Range)
+
+A what-if parameter puts a number in the report reader's hands: a discount, a growth rate, a price change. They move a slicer, and every measure that uses the number recalculates. Power BI Desktop now calls these **Numeric range** parameters. The older name, what-if parameters, is still the one most people search for.
+
+<WhatIfPlayground />
+
+---
+
+## Create One
+
+1. On the **Modeling** tab, select **New parameter**, then **Numeric range**.
+2. Fill in the dialog. Microsoft's example uses:
+   - **Name:** Discount percentage
+   - **Data type:** Decimal number
+   - **Minimum:** 0
+   - **Maximum:** 0.50 (50%)
+   - **Increment:** 0.05 (5%). The increment is how far the value moves each step.
+3. Leave **Add slicer to this page** selected if you want the slicer added for you.
+4. Select **Create**.
+
+Type decimals with a leading zero, `0.50` not `.50`. Microsoft notes that Power BI can't validate a value without it, and the **Create** button stays unavailable.
+
+The same dialog's other option, **Fields**, makes a [field parameter](/docs/visuals/field-parameters), which swaps the fields a visual shows instead of supplying a number.
+
+---
+
+## What It Adds to the Model
+
+<span className="mr-1 inline-flex size-5 items-center justify-center rounded-full bg-sky-500/15 text-[11px] font-bold text-sky-600 dark:text-sky-400">1</span> **A table of values.** A calculated table, built with [GENERATESERIES](/docs/dax/generateseries), with one row per step from the minimum to the maximum. 0 to 0.50 in steps of 0.05 is 11 rows. It has no relationship to your fact tables, so selecting a value filters nothing on its own.
+
+<span className="mr-1 inline-flex size-5 items-center justify-center rounded-full bg-violet-500/15 text-[11px] font-bold text-violet-600 dark:text-violet-400">2</span> **A measure that reads the selection.** Microsoft's example creates **Discount percentage Value**. It uses [SELECTEDVALUE](/docs/dax/selectedvalue), which returns the selected value when exactly one is selected, and its alternate result when none or several are.
+
+<span className="mr-1 inline-flex size-5 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">3</span> **Your measure that uses it.** This part is yours to write. Nothing changes in the report until a measure multiplies, adds or compares with the parameter value.
+
+The table and the measure are part of the model, so they're available on every page. If you delete the slicer, add it back by dragging the parameter column onto the page.
+
+---
+
+## Use the Value in a Measure
+
+Microsoft's example, written as a new measure:
+
+```dax lineNumbers
+Sales after Discount =
+SUM ( Sales[SalesAmount] )
+    - SUM ( Sales[SalesAmount] ) * 'Discount percentage'[Discount percentage Value]
+```
+
+Put `SalesAmount` and `Sales after Discount` side by side in a column chart by `OrderDate`. At 0.30 on the slicer, the discounted bars are 30% shorter every month.
+
+### Two Parameters in One Scenario
+
+Parameters combine like any other measures. A price change and a volume change make a simple revenue scenario:
+
+```dax lineNumbers
+Scenario Revenue =
+VAR PriceChange = [Price Change Value]
+VAR VolumeChange = [Volume Change Value]
+RETURN
+    [Total Revenue] * ( 1 + PriceChange ) * ( 1 + VolumeChange )
+```
+
+Create each parameter with its own dialog, for example `-0.20` to `0.20` in steps of `0.01`, and give each a slicer.
+
+---
+
+## Build It Yourself
+
+The dialog is a shortcut. Writing the pieces by hand gives the same result, with your own table and column names:
+
+```dax lineNumbers
+Discount Options = GENERATESERIES ( 0, 0.5, 0.05 )
+```
+
+```dax lineNumbers
+Discount Value = SELECTEDVALUE ( 'Discount Options'[Value], 0 )
+```
+
+Then add a slicer on `'Discount Options'[Value]` and use `[Discount Value]` in your measures. Setting the alternate result to `0` means a cleared slicer shows the no-discount numbers instead of a blank.
+
+---
+
+## Limits
+
+- **1,000 values at most.** Microsoft states that a parameter can have at most 1,000 unique values. Beyond that, the values are evenly sampled. 0 to 100 in steps of 0.01 is 10,001 values, so widen the increment.
+- **Measures only.** Microsoft says parameters are designed for measures within visuals. Used in a dimension calculation, the parameter value might be calculated incorrectly. A [calculated column](/docs/dax/calculated-columns) is computed at refresh, so it can't react to the slicer anyway.
+
+---
+
+## Common Mistakes
+
+### Expecting the Slicer to Change the Report on Its Own
+
+The parameter table has no relationship to anything. Until a measure reads `[Discount percentage Value]`, moving the slicer has no effect.
+
+### Getting a Blank or a Surprise Value With No Selection
+
+When the slicer is cleared, or several values are selected, `SELECTEDVALUE` returns its alternate result. Check what the generated measure returns in that case, and set it to something sensible like `0`.
+
+### Relating the Parameter Table to a Fact Table
+
+A relationship makes the slicer filter the facts to rows that match the parameter value, which is almost never what you want. Keep the parameter table disconnected.
+
+---
+
+## Next Steps
+
+- [GENERATESERIES()](/docs/dax/generateseries), the function behind the parameter table
+- [SELECTEDVALUE()](/docs/dax/selectedvalue), reading the chosen value
+- [Field Parameters](/docs/visuals/field-parameters), the other kind of parameter
+- [Slicers](/docs/visuals/slicers)
