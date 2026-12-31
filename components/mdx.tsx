@@ -136,6 +136,7 @@ import { ListSumNullsDiagram } from './list-sum-nulls-diagram';
 import { RecordFieldPlayground } from './record-field-playground';
 import { LookupChooser } from './lookup-chooser';
 import { ColumnPlacementChooser } from './column-placement-chooser';
+import { DaxBestPractices } from './dax-best-practices';
 import { CalculationGroupDiagram } from './calculation-group-diagram';
 import { DrillthroughDiagram } from './drillthrough-diagram';
 import { TooltipPageDiagram } from './tooltip-page-diagram';
@@ -291,6 +292,7 @@ export function getMDXComponents(components?: MDXComponents) {
     RecordFieldPlayground,
     LookupChooser,
     ColumnPlacementChooser,
+    DaxBestPractices,
     CalculationGroupDiagram,
     DrillthroughDiagram,
     TooltipPageDiagram,

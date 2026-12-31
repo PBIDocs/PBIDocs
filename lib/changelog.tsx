@@ -8,6 +8,15 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     entries: [
       <>
         New post:{" "}
+        <Link href="/blog/dax-best-practices">
+          DAX Best Practices: Microsoft&apos;s 8 Rules
+        </Link>
+        . Pick a rule and flip between the formula you probably have and the one
+        Microsoft recommends, with the reason in Microsoft&apos;s words, plus
+        where KEEPFILTERS fits in.
+      </>,
+      <>
+        New post:{" "}
         <Link href="/blog/power-query-custom-column-vs-dax-calculated-column">
           Power Query Custom Column vs DAX Calculated Column
         </Link>

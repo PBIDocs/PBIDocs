@@ -1,0 +1,104 @@
+---
+title: "DAX Best Practices: Microsoft's 8 Rules, With Before and After"
+description: "Microsoft publishes eight DAX best-practice rules: DIVIDE, no IFERROR, keep BLANK, Boolean filters in CALCULATE, COUNTROWS, SELECTEDVALUE, variables, and how to reference columns and measures. Each one here with the before and after DAX and the reason, in Microsoft's words."
+date: "2026-12-31"
+tags: ["DAX", "Cheat Sheet"]
+card:
+  label: "Checklist"
+  text: "Eight rules from Microsoft's own DAX guidance, each with the formula you probably have now and the one to replace it with."
+faq:
+  - question: "What are Microsoft's DAX best practices?"
+    answer: "Microsoft's DAX guidance has eight articles: use DIVIDE when the denominator could be zero or blank; avoid ISERROR and IFERROR; don't convert BLANK to values; pass Boolean filter arguments to CALCULATE instead of FILTER on a table; use COUNTROWS instead of COUNT to count rows; use SELECTEDVALUE instead of HASONEVALUE with VALUES; use variables; and always qualify column references but never measure references."
+  - question: "Should I use IFERROR in DAX?"
+    answer: "Microsoft recommends avoiding ISERROR and IFERROR, because they can significantly degrade performance by increasing the number of storage engine scans. Prevent the error instead, for example with DIVIDE for division."
+  - question: "Is FILTER bad in CALCULATE?"
+    answer: "Microsoft recommends passing filter arguments as Boolean expressions whenever possible, because Import tables are optimized to filter columns that way. To keep the behavior of FILTER on a table, which respects an existing filter on that column, wrap the Boolean in KEEPFILTERS."
+  - question: "Should a measure return 0 or BLANK?"
+    answer: "BLANK, when there's no meaningful value. Visuals drop groupings whose measures are all BLANK, so returning 0 instead keeps every empty row in tables and charts. Microsoft calls those designs inefficient."
+---
+
+Microsoft keeps a short set of [DAX best-practice articles](https://learn.microsoft.com/en-us/dax/best-practices/dax-divide-function-operator) next to the function reference. There are eight, each a single rule with a formula to stop writing and one to write instead. Most models break several of them, usually the same few.
+
+Pick a rule and flip between **Before** and **After**:
+
+<DaxBestPractices />
+
+The rest of this post covers what each rule changes in practice, and where two of them interact.
+
+---
+
+## 1–3: One Formula, Three Rules
+
+The first three rules all land on the same formula:
+
+```dax lineNumbers
+Profit Margin =
+DIVIDE ( [Profit], [Sales] )
+```
+
+- **Not `IF ( [Sales] = 0, ... )` around a `/`.** Use DIVIDE "whenever the denominator is an expression that *could* return zero or BLANK."
+- **Not `IFERROR ( [Profit] / [Sales], BLANK () )`.** ISERROR and IFERROR "can significantly degrade the performance of calculations," because they "increase the number of storage engine scans required." Microsoft's advice is to "apply defensive strategies" so the error can't happen, rather than catch it.
+- **Not `DIVIDE ( [Profit], [Sales], 0 )`.** The third argument turns BLANK into 0, and Microsoft recommends measures "return BLANK when a meaningful value cannot be returned." Report visuals "eliminate groupings when summarizations are BLANK." Return 0, and a table of 500 products shows all 500, including the 480 with no sales. See [BLANK vs Zero](/docs/dax/blank-vs-zero).
+
+---
+
+## 4: Boolean Filters, With KEEPFILTERS
+
+```dax lineNumbers
+Red Sales =
+CALCULATE ( [Sales], KEEPFILTERS ( 'Product'[Color] = "Red" ) )
+```
+
+Microsoft recommends you "pass filter arguments as Boolean expressions, whenever possible," because Import tables "are explicitly optimized to efficiently filter columns in this way." `FILTER ( 'Product', ... )` iterates the whole table instead.
+
+The `KEEPFILTERS` is the part people drop. A plain `'Product'[Color] = "Red"` **replaces** any color filter from a slicer, so Red Sales shows red sales even when the slicer says Blue. `FILTER ( 'Product', ... )` didn't do that, since it starts from the already-filtered table. `KEEPFILTERS` keeps that behavior: with Blue selected, Red Sales is blank. Which one you want is a report question; see [KEEPFILTERS()](/docs/dax/keepfilters).
+
+FILTER is still the tool when the condition needs a measure or more than one column at a time, such as `FILTER ( Customer, [Total Sales] > 1000 )`. See [FILTER()](/docs/dax/filter).
+
+---
+
+## 5: COUNTROWS Counts Rows
+
+`COUNT ( Sales[OrderDate] )` counts the non-blank values in one column, so any row with a blank order date drops out of the count. COUNTROWS "doesn't consider BLANKs contained in any column of the table," and it's "more efficient." If you really mean non-blank values in a column, COUNT is right; if you mean rows, it's COUNTROWS. See [COUNTROWS()](/docs/dax/countrows).
+
+---
+
+## 6: SELECTEDVALUE
+
+The old pattern guarded `VALUES` with `HASONEVALUE`, because without it "comparing a table of multiple rows to a scalar value results in an error." That error is [A table of multiple values was supplied](/blog/table-of-multiple-values-supplied-error). SELECTEDVALUE returns the value when exactly one is selected and BLANK (or an alternate result you pass) otherwise, in one call. See [SELECTEDVALUE()](/docs/dax/selectedvalue).
+
+---
+
+## 7: Variables
+
+A measure that repeats an expression evaluates it twice. "This formula is inefficient, as it requires Power BI to evaluate the same expression twice." A variable computes it once and names it, which also makes the measure easier to read and debug: return the variable on its own to check its value.
+
+One trap: a variable is evaluated where it's defined, so a variable used inside `CALCULATE` doesn't see CALCULATE's new filters. See [the VAR-in-CALCULATE trap](/docs/dax/variables).
+
+---
+
+## 8: Column and Measure References
+
+"Always use fully qualified column references" (`Orders[Sales]`), and "never use fully qualified measure references" (`[Profit]`, not `Orders[Profit]`). The reasons are practical: a reader can tell columns from measures at a glance, and a qualified measure reference "will break" if the measure's home table changes. To format a measure and check its syntax, paste it into the [DAX syntax checker](/tools/dax-syntax-checker).
+
+---
+
+## The Checklist
+
+1. Division by anything that could be zero or blank: `DIVIDE`.
+2. No `IFERROR` or `ISERROR` to hide errors; prevent them.
+3. Let measures return BLANK; no `DIVIDE ( ..., 0 )` or anything else that turns BLANK into 0.
+4. `CALCULATE` filters as Booleans, with `KEEPFILTERS` when the slicer should still apply.
+5. Counting rows: `COUNTROWS ( Table )`.
+6. One selected value: `SELECTEDVALUE`.
+7. Repeated expressions: `VAR`.
+8. Columns as `Table[Column]`, measures as `[Measure]`.
+
+---
+
+## Next Steps
+
+- [DAX Syntax Checker](/tools/dax-syntax-checker): format and check a measure.
+- [CALCULATE()](/docs/dax/calculate): the filter arguments behind rule 4.
+- [Why Is My Power BI Report Slow?](/blog/power-bi-report-slow): finding the measures worth fixing first.
+- [DAX Function Reference](/dax-functions): every DAX function PBIDocs covers.
