@@ -46,6 +46,7 @@ const moreDocs = [
   { label: 'fabdocs.dev', href: 'https://fabdocs.dev', blurb: 'Microsoft Fabric' },
   { label: 'tsqldocs.com', href: 'https://tsqldocs.com', blurb: 'SQL reference' },
   { label: 'xlsdocs.com', href: 'https://xlsdocs.com', blurb: 'Excel formulas' },
+  { label: 'iedocs.dev', href: 'https://iedocs.dev', blurb: 'Manufacturing calculators' },
 ];
 
 export function SiteFooter() {
@@ -104,7 +105,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-fd-border py-8 text-sm sm:grid-cols-4">
-          <p className="col-span-2 sm:col-span-1 text-xs font-semibold tracking-wider text-fd-muted-foreground/70 uppercase">More docs</p>
+          <p className="col-span-2 sm:col-span-4 text-xs font-semibold tracking-wider text-fd-muted-foreground/70 uppercase">More docs</p>
           <ul className="contents">
             {moreDocs.map((site) => (
               <li key={site.href}>
