@@ -156,6 +156,8 @@ import { WhatIfPlayground } from './what-if-playground';
 import { UnmatchedKeysDiagram } from './unmatched-keys-diagram';
 import { FactTableTypesDiagram } from './fact-table-types-diagram';
 import { WindowOffsetExplorer } from './window-offset-explorer';
+import { FlatVsStarDiagram } from './flat-vs-star-diagram';
+import { StepOrderDiagram } from './step-order-diagram';
 import { AwsCostsCta } from './aws-costs-cta';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -318,6 +320,8 @@ export function getMDXComponents(components?: MDXComponents) {
     UnmatchedKeysDiagram,
     FactTableTypesDiagram,
     WindowOffsetExplorer,
+    FlatVsStarDiagram,
+    StepOrderDiagram,
     ...components,
   } satisfies MDXComponents;
 }

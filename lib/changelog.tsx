@@ -7,6 +7,16 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: "2027-01-01",
     entries: [
       <>
+        New diagram on <Link href="/docs/modeling/dimension-tables">Dimension Tables</Link>:
+        rename one category in a flat table and in a star schema, and see why a missed
+        row splits the totals.
+      </>,
+      <>
+        New diagram on{" "}
+        <Link href="/docs/power-query/transformations">Power Query Transformations</Link>:
+        move Applied Steps up and down and see the exact error each wrong order causes.
+      </>,
+      <>
         New diagram on{" "}
         <Link href="/docs/modeling/referential-integrity">Unmatched Keys and the (Blank) Row</Link>:
         switch between Import, a hidden (Blank), Assume referential integrity and an
