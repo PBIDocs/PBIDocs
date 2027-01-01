@@ -4,6 +4,27 @@ import type { ReactNode } from "react";
 
 export const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: "2027-01-01",
+    entries: [
+      <>
+        New diagram on{" "}
+        <Link href="/docs/modeling/referential-integrity">Unmatched Keys and the (Blank) Row</Link>:
+        switch between Import, a hidden (Blank), Assume referential integrity and an
+        Unknown member, and see where the unmatched rows go and what happens to the total.
+      </>,
+      <>
+        New diagram on <Link href="/docs/modeling/fact-tables">Fact Tables</Link>: slide
+        through four days of one product to compare transaction, periodic snapshot and
+        accumulating snapshot rows.
+      </>,
+      <>
+        New explorer on <Link href="/docs/dax/window-offset">WINDOW() &amp; OFFSET()</Link>:
+        click a month and see which rows OFFSET, a moving average and a running total
+        read, with and without PARTITIONBY.
+      </>,
+    ],
+  },
+  {
     date: "2026-12-31",
     entries: [
       <>

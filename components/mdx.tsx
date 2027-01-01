@@ -153,6 +153,9 @@ import { VariablesAnatomyDiagram } from './variables-anatomy-diagram';
 import { DateTableAnatomyDiagram } from './date-table-anatomy-diagram';
 import { FieldParametersAnatomyDiagram } from './field-parameters-anatomy-diagram';
 import { WhatIfPlayground } from './what-if-playground';
+import { UnmatchedKeysDiagram } from './unmatched-keys-diagram';
+import { FactTableTypesDiagram } from './fact-table-types-diagram';
+import { WindowOffsetExplorer } from './window-offset-explorer';
 import { AwsCostsCta } from './aws-costs-cta';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -312,6 +315,9 @@ export function getMDXComponents(components?: MDXComponents) {
     DateTableAnatomyDiagram,
     FieldParametersAnatomyDiagram,
     WhatIfPlayground,
+    UnmatchedKeysDiagram,
+    FactTableTypesDiagram,
+    WindowOffsetExplorer,
     ...components,
   } satisfies MDXComponents;
 }

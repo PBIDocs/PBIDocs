@@ -51,6 +51,8 @@ Other relationship types behave differently, which can be worse because nothing 
 - In **DirectQuery** with **Assume referential integrity** turned on, Power BI uses an inner join, so unmatched rows silently disappear from both the stores and the total.
 - A **limited relationship** (for example across [composite model](/docs/modeling/composite-models) source groups) also drops unmatched rows instead of showing (Blank).
 
+<UnmatchedKeysDiagram />
+
 ---
 
 ## Finding the Missing Keys
