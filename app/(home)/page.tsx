@@ -41,6 +41,7 @@ import { HeroSearch } from '@/components/hero-search';
 import { SpotlightCard } from '@/components/spotlight-card';
 import { FunctionTicker } from '@/components/function-ticker';
 import { FreeStatsMatrix } from '@/components/free-stats-matrix';
+import { playgroundCount } from '@/lib/playground-entries';
 import { DaxBuilderTeaser } from '@/components/dax-builder-teaser';
 import { tools } from '@/lib/tools';
 import { EXERCISES, LEVELS } from '@/lib/dax-exercises';
@@ -150,6 +151,15 @@ const playgroundPages = (fs.readdirSync(path.join(process.cwd(), 'content/docs')
   .filter((f) => f.endsWith('.mdx'))
   .filter((f) => /<[A-Za-z]+Playground\b/.test(fs.readFileSync(path.join(process.cwd(), 'content/docs', f), 'utf8')))
   .length;
+
+// Distinct anatomy diagrams used anywhere in the content, counted at build time.
+const diagramCount = new Set(
+  (fs.readdirSync(path.join(process.cwd(), 'content'), { recursive: true }) as string[])
+    .filter((f) => f.endsWith('.mdx'))
+    .flatMap((f) =>
+      fs.readFileSync(path.join(process.cwd(), 'content', f), 'utf8').match(/<[A-Za-z]+(?:Diagram|Explorer|Stepper|Chooser|Triage)\b/g) ?? [],
+    ),
+).size;
 
 // Counted from the content at build time, so the dot-matrix display stays true.
 const freeTools = tools.filter((t) => !t.ai);
@@ -446,7 +456,7 @@ export default function HomePage() {
                 href="/playground"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-fd-primary px-5 py-2.5 text-sm font-semibold text-fd-primary-foreground hover:bg-fd-primary/90"
               >
-                Browse all 75 live examples
+                Browse all {playgroundCount} live examples
                 <ArrowRight className="size-4" />
               </Link>
               <Link
@@ -595,7 +605,7 @@ export default function HomePage() {
               A color-coded diagram walks each argument straight from the formula to the exact
               piece of data it touches — numbered badges tying search values to matched rows,
               branches to their results, filters to the rows they keep. No more guessing which
-              argument did what, or where a result came from. 31 of these are live today, across
+              argument did what, or where a result came from. {diagramCount} of these are live today, across
               DAX functions, modeling concepts, and systems-engineering patterns.
             </p>
             <div className="max-w-xl">
@@ -837,8 +847,8 @@ export default function HomePage() {
             <h2 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl">Free from day one</h2>
             <p className="mb-6 max-w-md text-fd-muted-foreground">
               Every doc page, tutorial, and anatomy diagram is free to read, and the {freeTools.length} generators are
-              free to use as often as you like. No account, no trial clock. The tools run in your browser, so nothing
-              you paste ever leaves it.
+              free to use as often as you like. No account, no trial clock. The generators run in your browser. Nothing
+              you paste is sent anywhere unless you choose an AI feature.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
