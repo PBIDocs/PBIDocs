@@ -158,6 +158,7 @@ import { FactTableTypesDiagram } from './fact-table-types-diagram';
 import { WindowOffsetExplorer } from './window-offset-explorer';
 import { FlatVsStarDiagram } from './flat-vs-star-diagram';
 import { StepOrderDiagram } from './step-order-diagram';
+import { HtmlSvgMeasurePlayground } from './html-svg-measure-playground';
 import { AwsCostsCta } from './aws-costs-cta';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -322,6 +323,7 @@ export function getMDXComponents(components?: MDXComponents) {
     WindowOffsetExplorer,
     FlatVsStarDiagram,
     StepOrderDiagram,
+    HtmlSvgMeasurePlayground,
     ...components,
   } satisfies MDXComponents;
 }

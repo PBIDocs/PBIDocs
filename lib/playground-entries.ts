@@ -230,6 +230,11 @@ export const daxPlaygrounds: PlaygroundEntry[] = [
       "Edit one month's sales and watch every running total after it shift, but never the ones before it.",
   },
   {
+    fn: "HTML and SVG measures",
+    href: "/docs/visuals/html-svg-measures#try-it-live",
+    pitch: "Move sales past the target and watch the measure build a different SVG bar and HTML card.",
+  },
+  {
     fn: "What-if parameters",
     href: "/docs/visuals/what-if-parameters",
     pitch:

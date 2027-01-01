@@ -7,6 +7,13 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: "2027-01-01",
     entries: [
       <>
+        New page:{" "}
+        <Link href="/docs/visuals/html-svg-measures">HTML and SVG Measures</Link>.
+        Progress bars in a table with an Image URL measure, KPI cards with the HTML
+        Content visual, and a live example of what the measure returns and what the
+        visual draws.
+      </>,
+      <>
         New diagram on <Link href="/docs/modeling/dimension-tables">Dimension Tables</Link>:
         rename one category in a flat table and in a star schema, and see why a missed
         row splits the totals.

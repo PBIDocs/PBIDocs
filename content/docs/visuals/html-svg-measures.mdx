@@ -1,0 +1,129 @@
+---
+title: "HTML and SVG Measures: Custom Cards and Sparklines"
+description: How to draw custom visuals in Power BI with a DAX measure that returns SVG (shown natively in tables, matrices and the new card with the Image URL data category) or HTML (shown by the HTML Content custom visual), with a live example and the limits of each.
+---
+
+# HTML and SVG Measures: Custom Cards and Sparklines
+
+Power BI has no "HTML dashboard" feature. What people usually mean is a **measure that returns markup**: a DAX measure builds a text string of SVG or HTML, and a visual draws it. It's how reports get progress bars in a table, status badges, and KPI cards that the built-in visuals can't quite produce.
+
+There are two ways to do it:
+
+- **SVG** with the **Image URL** data category. Built in, no custom visual needed. Tables, matrices and a few other visuals draw it as an image.
+- **HTML** with a custom visual such as **HTML Content** from AppSource. More layout freedom, but it's a third-party visual with its own rules.
+
+<HtmlSvgMeasurePlayground />
+
+---
+
+## Which One to Use
+
+| | SVG measure | HTML measure |
+|---|---|---|
+| Needs a custom visual | No | Yes, such as HTML Content |
+| Shown in | Table, matrix, new card, new slicer | The custom visual only |
+| Good for | Bars, sparklines, icons, badges inside rows | Cards and free-form layout |
+| Admin approval | Not needed | Depends on your organization's custom-visual settings |
+
+Start with SVG when the graphic belongs inside a table or matrix. Reach for HTML when you need a block of formatted content that no native visual can lay out.
+
+---
+
+## SVG From a Measure
+
+### 1. Write a Measure That Returns SVG
+
+```dax lineNumbers
+Progress Bar SVG =
+VAR Ratio = DIVIDE ( [Total Sales], [Sales Target], 0 )
+VAR Pct = IF ( Ratio > 1, 1, Ratio )
+VAR BarWidth = ROUND ( Pct * 100, 0 )
+VAR Color = IF ( Ratio >= 1, "#16a34a", "#f59e0b" )
+VAR Svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='16'>"
+        & "<rect width='100' height='16' rx='3' fill='#e5e7eb'/>"
+        & "<rect width='" & BarWidth & "' height='16' rx='3' fill='" & Color & "'/>"
+        & "</svg>"
+RETURN
+    "data:image/svg+xml;utf8," & Svg
+```
+
+The result is a single text value. The `data:image/svg+xml;utf8,` prefix tells Power BI the text is an image. Inside the SVG, use single quotes for attributes so they don't end the DAX string, or double every double quote (`""`).
+
+### 2. Set the Data Category to Image URL
+
+Select the measure, and set **Data category** to **Image URL**. Microsoft documents that a measure can have a data category, the same way a column can. Without it, the visual shows the long text instead of the picture.
+
+### 3. Put It in a Visual That Draws Images
+
+Microsoft's image article covers the **table**, **matrix**, **slicer** and **multi-row card**. SQLBI also lists the **new card** and **new slicer**, plus the scatter chart background. Set the size under **Visual > Image size** (Height and Width) in the Format pane.
+
+Because it's a measure, the bar is calculated for every row with that row's filter context, just like any other measure in a table.
+
+---
+
+## HTML With the HTML Content Visual
+
+No native visual renders HTML, so you need a custom visual. **HTML Content** (from html-content.com, free and MIT licensed) comes in two editions on AppSource:
+
+- **HTML Content**, the regular edition. Not certified. It passes your markup to the Power BI custom-visual sandbox without sanitizing it.
+- **HTML Content Secure**, the certified edition. It sanitizes everything: `<script>`, `<iframe>`, `<form>`, event handlers such as `onclick`, and any tag not on its allowed list are removed. Images must be data URIs; external image URLs are blocked.
+
+Add it with **Insert > More visuals > From AppSource**, then drop a measure into its **Values** field:
+
+```dax lineNumbers
+KPI Card HTML =
+VAR Sales = [Total Sales]
+VAR Pct = DIVIDE ( Sales, [Sales Target] )
+VAR Color = IF ( Pct >= 1, "#16a34a", "#dc2626" )
+RETURN
+    "<div style='font-family:Segoe UI; padding:12px; border:1px solid #ddd; border-radius:8px'>"
+        & "<div style='font-size:12px; color:#666'>Sales vs target</div>"
+        & "<div style='font-size:28px; font-weight:600'>"
+        & FORMAT ( Sales, "$#,0" ) & "</div>"
+        & "<div style='color:" & Color & "'>"
+        & FORMAT ( Pct, "0%" ) & " of target</div>"
+        & "</div>"
+```
+
+### Cross-Filtering Needs the Context Role
+
+With a single measure in Values, the visual has no rows, so clicking it can't filter anything. Put a column, such as `Region`, in the **Context** data role and turn on cross-filtering in the visual's properties (it's off by default). The measure is then evaluated once per region, and clicking one filters the rest of the page.
+
+---
+
+## Limits to Know
+
+- **Export.** The regular HTML Content edition isn't certified, so it doesn't get the certified-visual benefits, such as export to PowerPoint and PDF. The Secure edition is certified.
+- **No iframes or external scripts.** Power BI runs custom visuals in a sandboxed iframe. Power BI Desktop doesn't render `<iframe>` elements inside custom visuals, and `<script>` tags that load externally hosted JavaScript don't work, in either edition.
+- **Custom-visual policy.** Admins can restrict which custom visuals a tenant may use, for example to certified ones only. Check before building a report around the regular edition.
+- **Maintenance.** Long string-building measures are easy to break and hard to review. SQLBI's advice is to check first whether a core visual can do the job, and to keep SVG measures in their own hidden measure table rather than mixing them in with business measures.
+
+---
+
+## Common Mistakes
+
+### Forgetting the Data Category
+
+The table shows `data:image/svg+xml;utf8,<svg ...` as text. Set the measure's data category to **Image URL**.
+
+### Double Quotes Inside the Markup
+
+A `"` inside the SVG or HTML ends the DAX string and the formula breaks. Use single quotes for attributes, or write `""` for each double quote.
+
+### Expecting a Native Card to Render HTML
+
+The native visuals never interpret HTML. They show it as text. HTML needs a custom visual; SVG needs the Image URL data category and a visual that draws images.
+
+### Using the Regular Edition Where Reports Are Exported
+
+If the report goes out as PDF or PowerPoint, choose the certified Secure edition, or use SVG in a native visual instead.
+
+---
+
+## Next Steps
+
+- [Tables & Matrices](/docs/visuals/tables)
+- [Formatting](/docs/visuals/formatting), including conditional formatting, which covers many badge and color needs without markup
+- [FORMAT()](/docs/dax/format), for the numbers inside the string
+- [DIVIDE()](/docs/dax/divide)
