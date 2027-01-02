@@ -159,6 +159,7 @@ import { WindowOffsetExplorer } from './window-offset-explorer';
 import { FlatVsStarDiagram } from './flat-vs-star-diagram';
 import { StepOrderDiagram } from './step-order-diagram';
 import { HtmlSvgMeasurePlayground } from './html-svg-measure-playground';
+import { ConditionalFormattingExplorer } from './conditional-formatting-explorer';
 import { AwsCostsCta } from './aws-costs-cta';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -324,6 +325,7 @@ export function getMDXComponents(components?: MDXComponents) {
     FlatVsStarDiagram,
     StepOrderDiagram,
     HtmlSvgMeasurePlayground,
+    ConditionalFormattingExplorer,
     ...components,
   } satisfies MDXComponents;
 }

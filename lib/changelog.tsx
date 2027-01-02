@@ -4,6 +4,17 @@ import type { ReactNode } from "react";
 
 export const changelog: { date: string; entries: ReactNode[] }[] = [
   {
+    date: "2027-01-02",
+    entries: [
+      <>
+        New page:{" "}
+        <Link href="/docs/visuals/conditional-formatting">Conditional Formatting</Link>.
+        Switch a Margin % column between Gradient, Rules, Field value and data bars,
+        and see why Percent rules don&apos;t mean a percentage value.
+      </>,
+    ],
+  },
+  {
     date: "2027-01-01",
     entries: [
       <>

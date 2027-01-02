@@ -1,0 +1,153 @@
+---
+title: "Conditional Formatting: Gradient, Rules, and Field Value"
+description: How Power BI conditional formatting works in tables and matrices, the difference between Gradient, Rules and Field value, the Percent-versus-Number rule trap, color measures in DAX, data bars, icons, and the limits to know.
+---
+
+# Conditional Formatting: Gradient, Rules, and Field Value
+
+Conditional formatting changes how a cell looks based on a value: its background or font color, a data bar, an icon, or a link. It's set per field, and it overrides any custom background or font color you set by hand.
+
+<ConditionalFormattingExplorer />
+
+---
+
+## Turn It On
+
+In the **Visualizations** pane, right-click the field you want to format, or select the down arrow next to it, then choose **Conditional formatting** and the kind of formatting:
+
+- **Background color** or **Font color**
+- **Data bars**
+- **Icons**
+- **Web URL**
+
+You can combine several on one column, for example a background color and an icon. To undo it, choose **Remove conditional formatting** from the same menu.
+
+---
+
+## Three Format Styles
+
+Background and font color offer three **Format style** options.
+
+### Gradient
+
+Colors each value on a scale between a **Minimum** and a **Maximum**. Both default to the lowest and highest values in the data, or you can enter custom values. Select **Add a middle color** to set a **Center** value with its own color, so the low and high ends don't blend into one muddy middle.
+
+Use a gradient when the point is *relative* size: which rows are high and which are low.
+
+### Rules
+
+Each rule has an **If value** condition, an **and** condition, and a color:
+
+```text
+If value >= 0    and < 0.1  -> red
+If value >= 0.1  and < 0.2  -> amber
+If value >= 0.2             -> green
+```
+
+Use rules when there are fixed thresholds, such as a target margin or an SLA.
+
+### Field Value
+
+Colors come from a field or measure that returns a color. Microsoft accepts hex codes (3, 6 or 8 digits, like `#3E4AFF`), RGB and RGBA, HSL and HSLA, and color names such as `Green` or `SkyBlue`.
+
+```dax lineNumbers
+Margin Color =
+VAR M = [Margin %]
+RETURN
+    SWITCH (
+        TRUE (),
+        M < 0.1, "#dc2626",
+        M < 0.2, "#f59e0b",
+        "#16a34a"
+    )
+```
+
+Then choose **Field value** and base it on `[Margin Color]`. Microsoft's own example maps a text status to a color:
+
+```dax lineNumbers
+StatusColor =
+SWITCH (
+    'Table'[Status],
+    "Accepted", "blue",
+    "Declined", "red",
+    "None", "grey"
+)
+```
+
+Field value is the one to prefer for shared logic. The thresholds live in the model once, so every visual that uses the measure colors the same way, and changing a threshold is one edit.
+
+---
+
+## The Percent Trap in Rules
+
+The dropdown next to each rule offers **Number** and **Percent**. Percent doesn't mean "a value of 10%". It means **a percent of the range** from the minimum to the maximum value in the visual.
+
+Microsoft's example uses values from 100 to 400, where Percent rules color everything below 200 green, 200 to 300 yellow, and above 300 red. The boundaries sit a third and two thirds of the way along the range.
+
+For a field that is already a percentage, such as Margin %, Microsoft's advice is to select **Number** and write the thresholds as decimals: `0.25`, not `25`. Switch the explorer above between Number and Percent to see the difference.
+
+---
+
+## What to Base It On
+
+**What field should we base this on?** defaults to the field you're formatting, but it can be any field in the model with numeric or color data. **Summarization** sets how that field is aggregated.
+
+That's how you color a `Product` column by its `[Margin %]`, or color `Sales` by whether it beat `[Sales Target]`.
+
+Conditional formatting also works on totals and subtotals, in both tables and matrices. In a matrix, *Values* refers to the lowest visible level of the hierarchy.
+
+---
+
+## Data Bars
+
+**Data bars** draw a bar in the cell, scaled between a **Minimum** and a **Maximum** that you can set to custom values, with your choice of colors, direction and axis color. **Show bar only** is off by default, so the number stays visible next to the bar.
+
+## Icons
+
+**Icons** use **Rules** or **Field value**, with icon sets grouped as Directional, Shapes, Indicators and Ratings. **Icon layout** puts the icon left or right of the value, or shows the icon only. You can also use your own icon from an anonymously accessible URL or a OneLake file, in BMP, JPG, JPEG, GIF, PNG or SVG format.
+
+For fully custom graphics in a cell, such as a progress bar, see [HTML and SVG Measures](/docs/visuals/html-svg-measures).
+
+## Web URL
+
+**Web URL** turns a column into links, using another column with the addresses. For example, format `State` as a link based on a `Website` column.
+
+---
+
+## Limits to Know
+
+- **Tables without a grouping.** A table with no grouping column shows as a single row, which doesn't support conditional formatting.
+- **NaN values.** A gradient with automatic min and max, and rules in Percent, fail if the data has NaN values, such as the result of 0 / 0. Microsoft suggests [DIVIDE()](/docs/dax/divide).
+- **An aggregation is required.** Conditional formatting needs an aggregation or a measure behind the value.
+- **Printing.** To print the colors from a browser, turn on *Background graphics* in the print settings.
+
+It isn't only for tables: Microsoft notes that it also works in column and bar charts, button slicers, cards and more.
+
+---
+
+## Common Mistakes
+
+### Rules in Percent on a Percentage Field
+
+Thresholds of 10 and 20 in Percent mode become 10% and 20% of the range, not margins of 10% and 20%. Use Number with decimals.
+
+### Gradients for Pass/Fail Thresholds
+
+A gradient is relative, so the lowest row is always the reddest, even when every row beats the target. Use rules or a color measure when a fixed threshold matters.
+
+### Copying the Same Rules Into Every Visual
+
+Three visuals with hand-typed rules drift apart the first time someone changes a threshold in only one. Put the logic in a color measure and use Field value.
+
+### Color Only, No Other Cue
+
+Red and green alone don't work for every reader. Add an icon or keep the number visible, and see [Report Layout](/docs/visuals/report-layout) for accessibility.
+
+---
+
+## Next Steps
+
+- [Tables and Matrices](/docs/visuals/tables)
+- [Formatting](/docs/visuals/formatting)
+- [SWITCH()](/docs/dax/switch), for color measures
+- [HTML and SVG Measures](/docs/visuals/html-svg-measures)
