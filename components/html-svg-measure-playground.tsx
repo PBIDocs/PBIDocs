@@ -9,10 +9,10 @@ const fmtMoney = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 
 function buildSvg(pct: number) {
   const bar = Math.round(Math.min(pct, 1) * 100);
-  const color = pct >= 1 ? "#16a34a" : "#f59e0b";
+  const color = pct >= 1 ? "rgb(22,163,74)" : "rgb(245,158,11)";
   return (
     "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='16'>" +
-    "<rect width='100' height='16' rx='3' fill='#e5e7eb'/>" +
+    "<rect width='100' height='16' rx='3' fill='rgb(229,231,235)'/>" +
     `<rect width='${bar}' height='16' rx='3' fill='${color}'/>` +
     "</svg>"
   );

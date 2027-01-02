@@ -31,6 +31,8 @@ Start with SVG when the graphic belongs inside a table or matrix. Reach for HTML
 
 ## SVG From a Measure
 
+To skip the hand-writing, the free [SVG Measure Generator](/tools/svg-measure-generator) builds a progress bar, bullet chart, status pill or sparkline measure with your own measures, colors and thresholds.
+
 ### 1. Write a Measure That Returns SVG
 
 ```dax lineNumbers
@@ -38,17 +40,17 @@ Progress Bar SVG =
 VAR Ratio = DIVIDE ( [Total Sales], [Sales Target], 0 )
 VAR Pct = IF ( Ratio > 1, 1, Ratio )
 VAR BarWidth = ROUND ( Pct * 100, 0 )
-VAR Color = IF ( Ratio >= 1, "#16a34a", "#f59e0b" )
+VAR Color = IF ( Ratio >= 1, "rgb(22,163,74)", "rgb(245,158,11)" )
 VAR Svg =
     "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='16'>"
-        & "<rect width='100' height='16' rx='3' fill='#e5e7eb'/>"
+        & "<rect width='100' height='16' rx='3' fill='rgb(229,231,235)'/>"
         & "<rect width='" & BarWidth & "' height='16' rx='3' fill='" & Color & "'/>"
         & "</svg>"
 RETURN
     "data:image/svg+xml;utf8," & Svg
 ```
 
-The result is a single text value. The `data:image/svg+xml;utf8,` prefix tells Power BI the text is an image. Inside the SVG, use single quotes for attributes so they don't end the DAX string, or double every double quote (`""`).
+The result is a single text value. The `data:image/svg+xml;utf8,` prefix tells Power BI the text is an image. The colors are written as `rgb()` rather than hex, because in a URL a `#` starts a fragment, which can cut the image short. Inside the SVG, use single quotes for attributes so they don't end the DAX string, or double every double quote (`""`).
 
 ### 2. Set the Data Category to Image URL
 

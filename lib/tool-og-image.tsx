@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { __iconNode as activity } from 'lucide-react/dist/esm/icons/activity.mjs';
 import { __iconNode as calendarClock } from 'lucide-react/dist/esm/icons/calendar-clock.mjs';
 import { __iconNode as calendarDays } from 'lucide-react/dist/esm/icons/calendar-days.mjs';
+import { __iconNode as chartBarBig } from 'lucide-react/dist/esm/icons/chart-bar-big.mjs';
 import { __iconNode as chartLine } from 'lucide-react/dist/esm/icons/chart-line.mjs';
 import { __iconNode as chartScatter } from 'lucide-react/dist/esm/icons/chart-scatter.mjs';
 import { __iconNode as chartSpline } from 'lucide-react/dist/esm/icons/chart-spline.mjs';
@@ -34,6 +35,7 @@ const ICONS: Record<string, [string, Record<string, string>][]> = {
   activity,
   'calendar-clock': calendarClock,
   'calendar-days': calendarDays,
+  'chart-bar-big': chartBarBig,
   'chart-line': chartLine,
   'chart-scatter': chartScatter,
   'chart-spline': chartSpline,

@@ -7,6 +7,12 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: "2027-01-02",
     entries: [
       <>
+        New tool: the{" "}
+        <Link href="/tools/svg-measure-generator">SVG Measure Generator</Link>. Pick a
+        progress bar, bullet chart, status pill or sparkline, set your measures, colors
+        and thresholds, and copy a DAX measure that draws it in a table or matrix.
+      </>,
+      <>
         New page:{" "}
         <Link href="/docs/visuals/conditional-formatting">Conditional Formatting</Link>.
         Switch a Margin % column between Gradient, Rules, Field value and data bars,

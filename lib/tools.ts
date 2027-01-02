@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, ChartSpline, ClipboardList, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, Receipt, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarClock, ChartBarBig, CalendarDays, ChartColumnDecreasing, ChartLine, ChartScatter, ChartSpline, ClipboardList, Gauge, Grid3x3, Hash, HeartPulse, ListChecks, Receipt, ShieldAlert, SlidersHorizontal, Sparkles, SpellCheck, TrendingUp, Weight, type LucideIcon } from 'lucide-react';
 
 // Shared by the /tools hub, the homepage tools section, and the nav's Tools menu.
 export interface Tool {
@@ -86,6 +86,16 @@ export const tools: Tool[] = [
     badge: 'Free · unlimited',
     icon: Hash,
     iconName: 'hash',
+  },
+  {
+    href: '/tools/svg-measure-generator',
+    group: 'model',
+    title: 'SVG Measure Generator',
+    description:
+      'Progress bars, bullet charts, status pills and sparklines inside a table or matrix, drawn by a DAX measure with no custom visual. Live preview, your colors and thresholds.',
+    badge: 'Free · unlimited',
+    icon: ChartBarBig,
+    iconName: 'chart-bar-big',
   },
   {
     href: '/tools/field-parameter-generator',
