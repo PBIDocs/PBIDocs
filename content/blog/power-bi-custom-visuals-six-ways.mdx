@@ -1,0 +1,73 @@
+---
+title: "Six Ways to Make a Custom Visual in Power BI, and Which to Pick"
+description: "When no built-in chart does what you need, you can bend a core visual, install one from AppSource, draw SVG in a DAX measure, write Deneb, script Python or R, or build your own with the SDK. Here's what each costs, with a picker that rules options out."
+date: "2027-01-02"
+tags: ["Visuals", "DAX"]
+card:
+  label: "Decision"
+  text: "Six routes to a chart Power BI doesn't ship. Tick what you need and watch the options that can't do it fade out."
+faq:
+  - question: "What is the easiest way to make a custom visual in Power BI?"
+    answer: "Start with the core visuals: conditional formatting, error bars, reference lines and small multiples cover a lot of requests. If that isn't enough, an AppSource visual needs no code. SVG in a DAX measure is the next step if the graphic has to sit inside a table or card row."
+  - question: "Are Python and R visuals being retired in Power BI?"
+    answer: "Yes. Microsoft's documentation says R and Python visuals in Power BI, including R-powered custom visuals, retire in May 2027. After that they stop working in reports published to the Power BI service, so don't start new work on them."
+  - question: "Is Deneb certified?"
+    answer: "Yes. The Deneb site says it's certified by Microsoft, which means it doesn't call external services and works with PDF export and email subscriptions. It's free under the MIT license."
+  - question: "Can an SVG measure cross-filter other visuals?"
+    answer: "The image itself isn't a clickable chart. The table or matrix that shows it still cross-filters other visuals when you click a row, because the row is a normal row of that visual."
+---
+
+Sooner or later someone asks for a chart Power BI doesn't have: a bullet chart in every row, a dumbbell plot, a calendar heat map. There are six ways to build one. SQLBI lays them out in [Creating custom visuals in Power BI with DAX](https://www.sqlbi.com/articles/creating-custom-visuals-in-power-bi-with-dax/). This post adds what each one costs and a picker to narrow them down.
+
+## Pick by what the visual has to do
+
+<CustomVisualChooser />
+
+## 1. Core visuals, used creatively
+
+Try this first. Reference lines and error bars can mark targets on a bar or line chart, small multiples repeat a chart per category, and [conditional formatting](/docs/visuals/conditional-formatting) puts data bars, icons and colors into a table. Built-in visuals cross-filter, export and survive Power BI updates with no extra work.
+
+The limit is that you can only use the formatting options Microsoft exposes. When you find yourself stacking three visuals on top of each other to fake one, it's time to move down the list.
+
+## 2. A visual from AppSource
+
+Someone may already have built it. AppSource has free and paid visuals that you configure like built-in ones. Two things to check before you rely on one:
+
+- **Certification.** Some organizations turn on the admin setting *Add and use certified visuals only*, which blocks uncertified visuals. Look for the certified badge.
+- **Who maintains it.** A visual from a small vendor can go stale or change its licensing. You get what its developer built, nothing more.
+
+## 3. SVG in a DAX measure
+
+A measure returns the text of an SVG image, and you set its data category to **Image URL**. Tables, matrices and the new card draw it, one image per row, so you get a progress bar or sparkline inside each row with nothing to install. The [HTML and SVG measures](/docs/visuals/html-svg-measures) page shows the measure string next to what it renders, and the [SVG Measure Generator](/tools/svg-measure-generator) writes the DAX for four common shapes.
+
+The cost is maintenance. A detailed chart becomes a long string of concatenated DAX that's hard to read and harder to change, and the DAX runs once per row, so keep the markup small.
+
+## 4. Deneb
+
+[Deneb](https://deneb.guide/) is a free custom visual where you describe the chart in Vega or Vega-Lite, a JSON grammar for graphics. According to its site it's certified by Microsoft, uses the MIT license, and supports tooltips, cross-filtering and drillthrough. Any chart shape is possible, and it behaves like a real Power BI visual.
+
+The cost is the grammar. Whoever maintains the report has to read Vega-Lite, and that's one more skill on the team.
+
+## 5. Python or R visuals: don't start new ones
+
+Microsoft's docs on [Python visuals](https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-python-visuals) and [R visuals](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-r-visuals) now say that **R and Python visuals, including R-powered custom visuals, retire in May 2027**. After that they stop working in reports published to the service.
+
+They had real limits even before that:
+
+- The script gets at most 150,000 rows and has five minutes to run.
+- The output is a static image. You can't click it to cross-filter.
+- You need Python or R installed locally to author them.
+- In the service, Python visuals run only in Fabric regions.
+
+If you have reports that use them, plan to replace them with Deneb, an SVG measure or an AppSource visual.
+
+## 6. Build your own with the SDK
+
+The Power BI visuals tools let you write a visual in TypeScript and package it as a `.pbiviz` file. You control everything: the rendering, interactions, the formatting pane. It's also a software project, with a build, versioning and updates whenever the visuals API changes. It's worth it for a visual many reports will reuse. For a single report it's too much.
+
+## The short version
+
+- **Inside a table row:** SVG measure, or conditional formatting if data bars or icons are enough.
+- **A whole chart that cross-filters:** an AppSource visual if one exists, otherwise Deneb.
+- **Strict tenant:** built-in visuals, SVG measures, or certified visuals such as Deneb.
+- **Python or R today:** schedule the rewrite before May 2027.

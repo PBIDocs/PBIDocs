@@ -7,6 +7,14 @@ export const changelog: { date: string; entries: ReactNode[] }[] = [
     date: "2027-01-02",
     entries: [
       <>
+        New post:{" "}
+        <Link href="/blog/power-bi-custom-visuals-six-ways">
+          Six Ways to Make a Custom Visual in Power BI
+        </Link>
+        . Tick what your visual needs and see which of core visuals, AppSource, SVG
+        measures, Deneb, Python/R (retiring May 2027) and the SDK still fit.
+      </>,
+      <>
         New tool: the{" "}
         <Link href="/tools/svg-measure-generator">SVG Measure Generator</Link>. Pick a
         progress bar, bullet chart, status pill or sparkline, set your measures, colors

@@ -160,6 +160,7 @@ import { FlatVsStarDiagram } from './flat-vs-star-diagram';
 import { StepOrderDiagram } from './step-order-diagram';
 import { HtmlSvgMeasurePlayground } from './html-svg-measure-playground';
 import { ConditionalFormattingExplorer } from './conditional-formatting-explorer';
+import { CustomVisualChooser } from './custom-visual-chooser';
 import { AwsCostsCta } from './aws-costs-cta';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -326,6 +327,7 @@ export function getMDXComponents(components?: MDXComponents) {
     StepOrderDiagram,
     HtmlSvgMeasurePlayground,
     ConditionalFormattingExplorer,
+    CustomVisualChooser,
     ...components,
   } satisfies MDXComponents;
 }
